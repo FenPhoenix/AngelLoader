@@ -320,6 +320,7 @@ internal static class GameConfigFiles
     /// do the reset work for that game. If false, we skip it.
     /// </param>
     // @CAN_RUN_BEFORE_VIEW_INIT
+    // @T1R: Does T1R require this?
     internal static void ResetGameConfigTempChanges(PerGameGoFlags perGameGoFlags)
     {
         for (int i = 0; i < SupportedGameCount; i++)

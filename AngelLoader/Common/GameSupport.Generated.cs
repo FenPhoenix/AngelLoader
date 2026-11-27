@@ -98,7 +98,7 @@ public static partial class GameSupport
         "T3",
         "SS2",
         "TDM",
-        "T1R_",
+        "R_T1",
     };
 
     public static String GetGamePrefix(GameIndex index) => _gamePrefixes[(byte)index];

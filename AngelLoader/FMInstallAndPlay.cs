@@ -816,8 +816,7 @@ internal static partial class FMInstallAndPlay
         {
             // If SU is not portable, we should be accessing somewhere in the Documents folder, which should not
             // be write-protected and also the alert messages say "game directory" so that would be misleading.
-            // @GENGAMES(Manual game-dir-needs-write-access check): Efficiency, don't do the portable check again
-            if (gameIndex != GameIndex.Thief3 || suIsPortable)
+            if (GameDirNeedsWriteAccess(gameIndex, suIsPortable))
             {
                 Core.Dialogs.ShowError(
                     GetLocalizedGameNameColon(gameIndex) + $"{NL}" +

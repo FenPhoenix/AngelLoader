@@ -1226,65 +1226,21 @@ internal static partial class Ini
                 string valRaw = lineTS.Substring(eqIndex + 1);
                 string valTrimmed = valRaw.Trim();
 
-                // @GENGAMES (ConfigIni prefix detector) - Begin
-
-                // _Extremely_ stupid, but prevents having to run a starts-with check n times per line,
-                // which is the kind of thing we were trying to get rid of in the first place.
-                // Char checks so as to avoid the yet another allocation of substring-ing the prefix itself
-                // and checking it that way.
-
                 GameIndex gameIndex = GameIndex.Thief1;
                 bool ignoreGameIndex = true;
 
-                if (eqIndex >= 2)
+                for (int sgcI = 0; sgcI < SupportedGameCount; sgcI++)
                 {
-                    if (lineTS[0] == 'T')
+                    GameIndex loopGameIndex = (GameIndex)sgcI;
+                    string prefix = GetGamePrefix(loopGameIndex);
+                    if (lineTS.StartsWithFast(prefix))
                     {
-                        switch (lineTS[1])
-                        {
-                            case '1':
-                                if (eqIndex >= 4 && lineTS[2] == 'R' && lineTS[3] == '_')
-                                {
-                                    gameIndex = GameIndex.T1R;
-                                    ignoreGameIndex = false;
-                                    lineTS = lineTS.Substring(4);
-                                }
-                                else
-                                {
-                                    gameIndex = GameIndex.Thief1;
-                                    ignoreGameIndex = false;
-                                    lineTS = lineTS.Substring(2);
-                                }
-                                break;
-                            case '2':
-                                gameIndex = GameIndex.Thief2;
-                                ignoreGameIndex = false;
-                                lineTS = lineTS.Substring(2);
-                                break;
-                            case '3':
-                                gameIndex = GameIndex.Thief3;
-                                ignoreGameIndex = false;
-                                lineTS = lineTS.Substring(2);
-                                break;
-                            case 'D':
-                                if (eqIndex >= 3 && lineTS[2] == 'M')
-                                {
-                                    gameIndex = GameIndex.TDM;
-                                    ignoreGameIndex = false;
-                                    lineTS = lineTS.Substring(3);
-                                }
-                                break;
-                        }
-                    }
-                    else if (eqIndex >= 3 && lineTS[0] == 'S' && lineTS[1] == 'S' && lineTS[2] == '2')
-                    {
-                        gameIndex = GameIndex.SS2;
+                        gameIndex = loopGameIndex;
                         ignoreGameIndex = false;
-                        lineTS = lineTS.Substring(3);
+                        lineTS = lineTS.Substring(prefix.Length);
+                        break;
                     }
                 }
-
-                // @GENGAMES (ConfigIni prefix detector) - End
 
                 if (configDict.TryGetValue(lineTS, out var result))
                 {

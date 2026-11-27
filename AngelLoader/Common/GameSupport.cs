@@ -90,9 +90,8 @@ public static partial class GameSupport
 
         // @T1R: Change as needed before release.
         [FenGenGame(
-            // @Add _ after prefix to prevent bugs if we added a per-game field starting with R, so that we'd
-            // have a line like "T1ReallyCoolNewField" that would be read as "T1R" + "eallyCoolNewField".
-            prefix: "T1R_",
+            // @T1R: "R_T1" to avoid conflicting with "T1", like if we were to make it "T1R"
+            prefix: "R_T1",
             steamId: "4200960",
             editorName: "",
             isDarkEngine: false,
@@ -106,6 +105,17 @@ public static partial class GameSupport
         [FenGenIgnore]
         Unsupported = 1 << 6,
     }
+
+    internal static readonly bool[] PrefixFirstLetters = RunFunc(() =>
+    {
+        bool[] array = new bool[256];
+
+        array[(byte)'T'] = true;
+        array[(byte)'S'] = true;
+        array[(byte)'R'] = true;
+
+        return array;
+    });
 
     #endregion
 
@@ -175,9 +185,10 @@ public static partial class GameSupport
 
     #endregion
 
-    internal static bool GameDirNeedsWriteAccess(GameIndex gameIndex)
+    // @T1R: Does T1R need game dir write access?
+    internal static bool GameDirNeedsWriteAccess(GameIndex gameIndex, bool? suIsPortable = null)
     {
-        return gameIndex != GameIndex.Thief3 || Paths.SneakyUpgradeIsPortable();
+        return gameIndex != GameIndex.Thief3 || (suIsPortable ?? Paths.SneakyUpgradeIsPortable());
     }
 
     internal static string GetLocalizedOpenInEditorMessage(GameIndex gameIndex) => gameIndex switch
