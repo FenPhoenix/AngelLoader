@@ -136,6 +136,9 @@ public enum Game
     SS2,
     /// <summary>The Dark Mod.</summary>
     TDM,
+    // @T1R: Figure out how to detect T1R FMs (if there will be such a thing) when it releases.
+    /// <summary>Thief: The Dark Project Remastered.</summary>
+    Thief1Remastered,
     /// <summary>Invalid or corrupt mission, not a mission, or mission for an unsupported game.</summary>
     Unsupported,
 }
