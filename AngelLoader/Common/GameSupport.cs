@@ -38,7 +38,7 @@ public static partial class GameSupport
             supportsLanguages: true,
             supportsResourceDetection: true,
             requiresBackupPath: true)]
-        Thief1 = 1,
+        Thief1 = 1 << 0,
 
         [FenGenGame(
             prefix: "T2",
@@ -50,7 +50,7 @@ public static partial class GameSupport
             supportsLanguages: true,
             supportsResourceDetection: true,
             requiresBackupPath: true)]
-        Thief2 = 2,
+        Thief2 = 1 << 1,
 
         [FenGenGame(
             prefix: "T3",
@@ -62,7 +62,7 @@ public static partial class GameSupport
             supportsLanguages: false,
             supportsResourceDetection: false,
             requiresBackupPath: true)]
-        Thief3 = 4,
+        Thief3 = 1 << 2,
 
         [FenGenGame(
             prefix: "SS2",
@@ -74,7 +74,7 @@ public static partial class GameSupport
             supportsLanguages: true,
             supportsResourceDetection: true,
             requiresBackupPath: true)]
-        SS2 = 8,
+        SS2 = 1 << 3,
 
         [FenGenGame(
             prefix: "TDM",
@@ -86,10 +86,25 @@ public static partial class GameSupport
             supportsLanguages: false,
             supportsResourceDetection: false,
             requiresBackupPath: false)]
-        TDM = 16,
+        TDM = 1 << 4,
+
+        // @T1R: Change as needed before release.
+        [FenGenGame(
+            // @Add _ after prefix to prevent bugs if we added a per-game field starting with R, so that we'd
+            // have a line like "T1ReallyCoolNewField" that would be read as "T1R" + "eallyCoolNewField".
+            prefix: "T1R_",
+            steamId: "4200960",
+            editorName: "",
+            isDarkEngine: false,
+            supportsMods: false,
+            supportsImport: false,
+            supportsLanguages: false,
+            supportsResourceDetection: false,
+            requiresBackupPath: false)]
+        T1R = 1 << 5,
 
         [FenGenIgnore]
-        Unsupported = 32,
+        Unsupported = 1 << 6,
     }
 
     #endregion

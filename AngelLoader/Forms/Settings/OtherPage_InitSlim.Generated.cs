@@ -20,16 +20,19 @@ sealed partial class OtherPage
         this.PlayFMOnDCOrEnterGroupBox = new AngelLoader.Forms.CustomControls.DarkGroupBox();
         this.ConfirmPlayOnDCOrEnterCheckBox = new AngelLoader.Forms.CustomControls.DarkCheckBox();
         this.WebSearchGroupBox = new AngelLoader.Forms.CustomControls.DarkGroupBox();
+        this.T1RWebSearchUrlLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
         this.TDMWebSearchUrlLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
         this.SS2WebSearchUrlLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
         this.T3WebSearchUrlLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
         this.T2WebSearchUrlLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
+        this.T1RWebSearchUrlResetButton = new AngelLoader.Forms.CustomControls.DarkButton();
         this.T1WebSearchUrlLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
         this.TDMWebSearchUrlResetButton = new AngelLoader.Forms.CustomControls.DarkButton();
         this.SS2WebSearchUrlResetButton = new AngelLoader.Forms.CustomControls.DarkButton();
         this.T3WebSearchUrlResetButton = new AngelLoader.Forms.CustomControls.DarkButton();
         this.T2WebSearchUrlResetButton = new AngelLoader.Forms.CustomControls.DarkButton();
         this.T1WebSearchUrlResetButton = new AngelLoader.Forms.CustomControls.DarkButton();
+        this.T1RWebSearchUrlTextBox = new AngelLoader.Forms.CustomControls.DarkTextBox();
         this.WebSearchTitleExplanationLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
         this.TDMWebSearchUrlTextBox = new AngelLoader.Forms.CustomControls.DarkTextBox();
         this.SS2WebSearchUrlTextBox = new AngelLoader.Forms.CustomControls.DarkTextBox();
@@ -75,7 +78,7 @@ sealed partial class OtherPage
         this.TagsGroupBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
         | System.Windows.Forms.AnchorStyles.Right)));
         this.TagsGroupBox.Controls.Add(this.AlwaysShowPresetTagsCheckBox);
-        this.TagsGroupBox.Location = new System.Drawing.Point(8, 812);
+        this.TagsGroupBox.Location = new System.Drawing.Point(8, 852);
         this.TagsGroupBox.MinimumSize = new System.Drawing.Size(424, 0);
         this.TagsGroupBox.Size = new System.Drawing.Size(424, 56);
         this.TagsGroupBox.TabIndex = 6;
@@ -95,7 +98,7 @@ sealed partial class OtherPage
         this.FilteringGroupBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
         | System.Windows.Forms.AnchorStyles.Right)));
         this.FilteringGroupBox.Controls.Add(this.EnableFuzzySearchCheckBox);
-        this.FilteringGroupBox.Location = new System.Drawing.Point(8, 744);
+        this.FilteringGroupBox.Location = new System.Drawing.Point(8, 784);
         this.FilteringGroupBox.MinimumSize = new System.Drawing.Size(424, 0);
         this.FilteringGroupBox.Size = new System.Drawing.Size(424, 56);
         this.FilteringGroupBox.TabIndex = 5;
@@ -153,7 +156,7 @@ sealed partial class OtherPage
         this.PlayFMOnDCOrEnterGroupBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
         | System.Windows.Forms.AnchorStyles.Right)));
         this.PlayFMOnDCOrEnterGroupBox.Controls.Add(this.ConfirmPlayOnDCOrEnterCheckBox);
-        this.PlayFMOnDCOrEnterGroupBox.Location = new System.Drawing.Point(8, 676);
+        this.PlayFMOnDCOrEnterGroupBox.Location = new System.Drawing.Point(8, 716);
         this.PlayFMOnDCOrEnterGroupBox.MinimumSize = new System.Drawing.Size(424, 0);
         this.PlayFMOnDCOrEnterGroupBox.Size = new System.Drawing.Size(424, 56);
         this.PlayFMOnDCOrEnterGroupBox.TabIndex = 4;
@@ -170,16 +173,19 @@ sealed partial class OtherPage
         // 
         this.WebSearchGroupBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
         | System.Windows.Forms.AnchorStyles.Right)));
+        this.WebSearchGroupBox.Controls.Add(this.T1RWebSearchUrlLabel);
         this.WebSearchGroupBox.Controls.Add(this.TDMWebSearchUrlLabel);
         this.WebSearchGroupBox.Controls.Add(this.SS2WebSearchUrlLabel);
         this.WebSearchGroupBox.Controls.Add(this.T3WebSearchUrlLabel);
         this.WebSearchGroupBox.Controls.Add(this.T2WebSearchUrlLabel);
+        this.WebSearchGroupBox.Controls.Add(this.T1RWebSearchUrlResetButton);
         this.WebSearchGroupBox.Controls.Add(this.T1WebSearchUrlLabel);
         this.WebSearchGroupBox.Controls.Add(this.TDMWebSearchUrlResetButton);
         this.WebSearchGroupBox.Controls.Add(this.SS2WebSearchUrlResetButton);
         this.WebSearchGroupBox.Controls.Add(this.T3WebSearchUrlResetButton);
         this.WebSearchGroupBox.Controls.Add(this.T2WebSearchUrlResetButton);
         this.WebSearchGroupBox.Controls.Add(this.T1WebSearchUrlResetButton);
+        this.WebSearchGroupBox.Controls.Add(this.T1RWebSearchUrlTextBox);
         this.WebSearchGroupBox.Controls.Add(this.WebSearchTitleExplanationLabel);
         this.WebSearchGroupBox.Controls.Add(this.TDMWebSearchUrlTextBox);
         this.WebSearchGroupBox.Controls.Add(this.SS2WebSearchUrlTextBox);
@@ -189,9 +195,14 @@ sealed partial class OtherPage
         this.WebSearchGroupBox.Controls.Add(this.WebSearchUrlLabel);
         this.WebSearchGroupBox.Location = new System.Drawing.Point(8, 372);
         this.WebSearchGroupBox.MinimumSize = new System.Drawing.Size(424, 0);
-        this.WebSearchGroupBox.Size = new System.Drawing.Size(424, 292);
+        this.WebSearchGroupBox.Size = new System.Drawing.Size(424, 332);
         this.WebSearchGroupBox.TabIndex = 3;
         this.WebSearchGroupBox.TabStop = false;
+        // 
+        // T1RWebSearchUrlLabel
+        // 
+        this.T1RWebSearchUrlLabel.AutoSize = true;
+        this.T1RWebSearchUrlLabel.Location = new System.Drawing.Point(16, 256);
         // 
         // TDMWebSearchUrlLabel
         // 
@@ -212,6 +223,14 @@ sealed partial class OtherPage
         // 
         this.T2WebSearchUrlLabel.AutoSize = true;
         this.T2WebSearchUrlLabel.Location = new System.Drawing.Point(16, 96);
+        // 
+        // T1RWebSearchUrlResetButton
+        // 
+        this.T1RWebSearchUrlResetButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+        this.T1RWebSearchUrlResetButton.Location = new System.Drawing.Point(393, 271);
+        this.T1RWebSearchUrlResetButton.Size = new System.Drawing.Size(22, 22);
+        this.T1RWebSearchUrlResetButton.TabIndex = 18;
+        this.T1RWebSearchUrlResetButton.PaintCustom += new System.EventHandler<System.Windows.Forms.PaintEventArgs>(this.WebSearchUrlResetButton_Paint);
         // 
         // T1WebSearchUrlLabel
         // 
@@ -258,10 +277,18 @@ sealed partial class OtherPage
         this.T1WebSearchUrlResetButton.TabIndex = 3;
         this.T1WebSearchUrlResetButton.PaintCustom += new System.EventHandler<System.Windows.Forms.PaintEventArgs>(this.WebSearchUrlResetButton_Paint);
         // 
+        // T1RWebSearchUrlTextBox
+        // 
+        this.T1RWebSearchUrlTextBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+        | System.Windows.Forms.AnchorStyles.Right)));
+        this.T1RWebSearchUrlTextBox.Location = new System.Drawing.Point(16, 272);
+        this.T1RWebSearchUrlTextBox.Size = new System.Drawing.Size(376, 20);
+        this.T1RWebSearchUrlTextBox.TabIndex = 17;
+        // 
         // WebSearchTitleExplanationLabel
         // 
         this.WebSearchTitleExplanationLabel.AutoSize = true;
-        this.WebSearchTitleExplanationLabel.Location = new System.Drawing.Point(16, 264);
+        this.WebSearchTitleExplanationLabel.Location = new System.Drawing.Point(16, 304);
         // 
         // TDMWebSearchUrlTextBox
         // 

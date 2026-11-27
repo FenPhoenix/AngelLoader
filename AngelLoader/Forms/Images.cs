@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.Linq;
 using System.Windows.Forms;
 using AngelLoader.DataClasses;
 using AngelLoader.Properties;
@@ -904,7 +905,11 @@ public static class Images
         ret[(int)GameIndex.Thief3] = new PerGameImage(t3, t3);
         ret[(int)GameIndex.SS2] = new PerGameImage(ss2, ss2);
         ret[(int)GameIndex.TDM] = new PerGameImage(tdm, tdm);
+        // @T1R: Make new images for T1R I guess
+        ret[(int)GameIndex.T1R] = new PerGameImage(t1Primary, t1Secondary);
         // @GENGAMES (Images.InitPerGameImageGetters()) - End
+
+        AssertR(ret.All(static x => x != null), nameof(_perGameImageGetters) + " is missing at least one item");
 
         return ret;
     });

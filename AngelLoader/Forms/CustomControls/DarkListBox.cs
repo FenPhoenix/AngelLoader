@@ -170,7 +170,7 @@ public class DarkListBox : ListView, IDarkable, IUpdateRegion
     }
 
     [Browsable(false)]
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public int SelectedIndex
     {
         get => SelectedIndices.Count == 0 ? -1 : SelectedIndices[0];

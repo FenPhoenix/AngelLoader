@@ -231,6 +231,8 @@ public static partial class Misc
             "https://www.google.com/search?q=\"$TITLE$\" site:ttlg.com",
             "https://www.google.com/search?q=\"$TITLE$\" site:systemshock.org",
             "https://www.google.com/search?q=\"$TITLE$\" site:thedarkmod.com",
+            // @T1R: Change as needed before release.
+            "https://www.google.com/search?q=\"$TITLE$\" site:ttlg.com",
         });
 
         internal const uint DaysRecent = 15;

@@ -270,6 +270,7 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
             PathsPage.Thief3ExePathLabel,
             PathsPage.SS2ExePathLabel,
             PathsPage.TDMExePathLabel,
+            PathsPage.T1RExePathLabel,
         };
         GameExeTextBoxes = new DarkTextBox[SupportedGameCount]
         {
@@ -278,6 +279,7 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
             PathsPage.Thief3ExePathTextBox,
             PathsPage.SS2ExePathTextBox,
             PathsPage.TDMExePathTextBox,
+            PathsPage.T1RExePathTextBox,
         };
         GameExeBrowseButtons = new StandardButton[SupportedGameCount]
         {
@@ -286,6 +288,7 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
             PathsPage.Thief3ExePathBrowseButton,
             PathsPage.SS2ExePathBrowseButton,
             PathsPage.TDMExePathBrowseButton,
+            PathsPage.T1RExePathBrowseButton,
         };
         GameUseSteamCheckBoxes = new DarkCheckBox[SupportedGameCount]
         {
@@ -294,6 +297,7 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
             PathsPage.Thief3UseSteamCheckBox,
             PathsPage.SS2UseSteamCheckBox,
             GetDummy<DarkCheckBox>(),
+            PathsPage.T1RUseSteamCheckBox,
         };
 
         GameWebSearchUrlLabels = new DarkLabel[SupportedGameCount]
@@ -303,6 +307,7 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
             OtherPage.T3WebSearchUrlLabel,
             OtherPage.SS2WebSearchUrlLabel,
             OtherPage.TDMWebSearchUrlLabel,
+            OtherPage.T1RWebSearchUrlLabel,
         };
         GameWebSearchUrlTextBoxes = new DarkTextBox[SupportedGameCount]
         {
@@ -311,6 +316,7 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
             OtherPage.T3WebSearchUrlTextBox,
             OtherPage.SS2WebSearchUrlTextBox,
             OtherPage.TDMWebSearchUrlTextBox,
+            OtherPage.T1RWebSearchUrlTextBox,
         };
         GameWebSearchUrlResetButtons = new DarkButton[SupportedGameCount]
         {
@@ -319,6 +325,7 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
             OtherPage.T3WebSearchUrlResetButton,
             OtherPage.SS2WebSearchUrlResetButton,
             OtherPage.TDMWebSearchUrlResetButton,
+            OtherPage.T1RWebSearchUrlResetButton,
         };
 
         // @GENGAMES (Settings): We've traded one form of jank for another

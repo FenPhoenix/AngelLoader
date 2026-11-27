@@ -1243,9 +1243,18 @@ internal static partial class Ini
                         switch (lineTS[1])
                         {
                             case '1':
-                                gameIndex = GameIndex.Thief1;
-                                ignoreGameIndex = false;
-                                lineTS = lineTS.Substring(2);
+                                if (eqIndex >= 4 && lineTS[2] == 'R' && lineTS[3] == '_')
+                                {
+                                    gameIndex = GameIndex.T1R;
+                                    ignoreGameIndex = false;
+                                    lineTS = lineTS.Substring(4);
+                                }
+                                else
+                                {
+                                    gameIndex = GameIndex.Thief1;
+                                    ignoreGameIndex = false;
+                                    lineTS = lineTS.Substring(2);
+                                }
                                 break;
                             case '2':
                                 gameIndex = GameIndex.Thief2;
