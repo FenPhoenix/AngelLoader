@@ -244,6 +244,13 @@ internal static partial class Ini
         }
     }
 
+    /*
+    Perf:
+    Tried switching to the dictionary-and-switch-on-enum method for FMData.ini reading.
+    Results were slightly faster for the normal set, and slightly faster to significantly slower for the huge set
+    (wide variance). So I conclude that the dictionary-and-function-pointer method is still a better balance for
+    scaling. Of course the huge set is really just pretend scaling as it's massive beyond reason, but eh...
+    */
     internal static unsafe void ReadFMDataIni(string fileName, List<FanMission> fmsList, List<FanMission> fmsListTDM)
     {
         fmsList.Clear();
