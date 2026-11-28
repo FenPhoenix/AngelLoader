@@ -435,7 +435,7 @@ internal static partial class Ini
         }
     }
 
-    internal static unsafe void ReadConfigIni(string path, ConfigData config)
+    internal static void ReadConfigIni(string path, ConfigData config)
     {
         List<string> iniLines = File_ReadAllLines_List(path);
 
