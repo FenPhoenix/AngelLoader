@@ -106,17 +106,6 @@ public static partial class GameSupport
         Unsupported = 1 << 6,
     }
 
-    internal static readonly bool[] PrefixFirstLetters = RunFunc(() =>
-    {
-        bool[] array = new bool[256];
-
-        array[(byte)'T'] = true;
-        array[(byte)'S'] = true;
-        array[(byte)'R'] = true;
-
-        return array;
-    });
-
     #endregion
 
     #region Conversion
