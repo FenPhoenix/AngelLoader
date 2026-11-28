@@ -678,6 +678,26 @@ internal static partial class Ini
 
     #region Config
 
+    private static void SetFMTabVisibility(ConfigData config, FMTab fmTab, string valTrimmed)
+    {
+        // Backward compatibility - match old behavior exactly
+        if (valTrimmed.EqualsTrue())
+        {
+            config.FMTabsData.GetTab(fmTab).Visible = FMTabVisibleIn.Top;
+        }
+        else if (valTrimmed.EqualsFalse())
+        {
+            config.FMTabsData.GetTab(fmTab).Visible = FMTabVisibleIn.None;
+        }
+        else
+        {
+            FieldInfo? field = typeof(FMTabVisibleIn).GetField(valTrimmed, _bFlagsEnum);
+            config.FMTabsData.GetTab(fmTab).Visible = field != null
+                ? (FMTabVisibleIn)field.GetValue(null)
+                : FMTabVisibleIn.None;
+        }
+    }
+
     private static bool TryParseIntPair(string valTrimmed, out int first, out int second)
     {
         if (!valTrimmed.Contains(','))
