@@ -266,15 +266,7 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
         GameExeLabels = PathsPage.GameExeLabels;
         GameExeTextBoxes = PathsPage.GameExeTextBoxes;
         GameExeBrowseButtons = PathsPage.GameExeBrowseButtons;
-        GameUseSteamCheckBoxes = new DarkCheckBox[SupportedGameCount]
-        {
-            PathsPage.Thief1UseSteamCheckBox,
-            PathsPage.Thief2UseSteamCheckBox,
-            PathsPage.Thief3UseSteamCheckBox,
-            PathsPage.SS2UseSteamCheckBox,
-            GetDummy<DarkCheckBox>(),
-            PathsPage.T1RUseSteamCheckBox,
-        };
+        GameUseSteamCheckBoxes = PathsPage.GameUseSteamCheckBoxes;
 
         GameWebSearchUrlLabels = new DarkLabel[SupportedGameCount]
         {
@@ -2442,11 +2434,11 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
 
     #endregion
 
-    private T GetDummy<T>() where T : IDisposable, new()
+    public static T GetDummy<T>(Dictionary<Type, IDisposable> dummyDisposables) where T : IDisposable, new()
     {
-        return (T)(_dummyDisposables.TryGetValue(typeof(T), out IDisposable? item)
+        return (T)(dummyDisposables.TryGetValue(typeof(T), out IDisposable? item)
             ? item
-            : _dummyDisposables.AddAndReturn(typeof(T), new T()));
+            : dummyDisposables.AddAndReturn(typeof(T), new T()));
     }
 
     /// <summary>

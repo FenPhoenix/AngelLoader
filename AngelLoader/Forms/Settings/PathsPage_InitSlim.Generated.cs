@@ -17,38 +17,33 @@ sealed partial class PathsPage
         this.LayoutFLP = new AngelLoader.Forms.CustomControls.FlowLayoutPanelCustom();
         this.BackupGroupBox = new AngelLoader.Forms.CustomControls.DarkGroupBox();
         this.BackupPathPanel = new AngelLoader.Forms.CustomControls.PanelCustom();
+        this.BackupHelpTDMPictureBox = new System.Windows.Forms.PictureBox();
         this.BackupPathTDMHelpLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
+        this.BackupHelpPictureBox = new System.Windows.Forms.PictureBox();
         this.BackupPathHelpLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
         this.BackupPathTextBox = new AngelLoader.Forms.CustomControls.DarkTextBox();
         this.BackupPathBrowseButton = new AngelLoader.Forms.CustomControls.DarkButton();
         this.SteamOptionsGroupBox = new AngelLoader.Forms.CustomControls.DarkGroupBox();
         this.LaunchTheseGamesThroughSteamPanel = new AngelLoader.Forms.CustomControls.PanelCustom();
         this.LaunchTheseGamesThroughSteamCheckBox = new AngelLoader.Forms.CustomControls.DarkCheckBox();
-        this.Thief1UseSteamCheckBox = new AngelLoader.Forms.CustomControls.DarkCheckBox();
-        this.T1RUseSteamCheckBox = new AngelLoader.Forms.CustomControls.DarkCheckBox();
-        this.SS2UseSteamCheckBox = new AngelLoader.Forms.CustomControls.DarkCheckBox();
-        this.Thief3UseSteamCheckBox = new AngelLoader.Forms.CustomControls.DarkCheckBox();
-        this.Thief2UseSteamCheckBox = new AngelLoader.Forms.CustomControls.DarkCheckBox();
         this.SteamExeLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
         this.SteamExeTextBox = new AngelLoader.Forms.CustomControls.DarkTextBox();
         this.SteamExeBrowseButton = new AngelLoader.Forms.CustomControls.StandardButton();
         this.PathsToGameExesGroupBox = new AngelLoader.Forms.CustomControls.DarkGroupBox();
         this.GameRequirementsPanel = new AngelLoader.Forms.CustomControls.PanelCustom();
         this.GameRequirementsLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
-        this.BackupHelpTDMPictureBox = new System.Windows.Forms.PictureBox();
-        this.BackupHelpPictureBox = new System.Windows.Forms.PictureBox();
         this.PagePanel.SuspendLayout();
         this.ActualPathsPanel.SuspendLayout();
         this.FMArchivePathsGroupBox.SuspendLayout();
         this.LayoutFLP.SuspendLayout();
         this.BackupGroupBox.SuspendLayout();
         this.BackupPathPanel.SuspendLayout();
+        ((System.ComponentModel.ISupportInitialize)(this.BackupHelpTDMPictureBox)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.BackupHelpPictureBox)).BeginInit();
         this.SteamOptionsGroupBox.SuspendLayout();
         this.LaunchTheseGamesThroughSteamPanel.SuspendLayout();
         this.PathsToGameExesGroupBox.SuspendLayout();
         this.GameRequirementsPanel.SuspendLayout();
-        ((System.ComponentModel.ISupportInitialize)(this.BackupHelpTDMPictureBox)).BeginInit();
-        ((System.ComponentModel.ISupportInitialize)(this.BackupHelpPictureBox)).BeginInit();
         this.SuspendLayout();
         // 
         // PagePanel
@@ -57,7 +52,7 @@ sealed partial class PathsPage
         this.PagePanel.AutoScrollMinSize = new System.Drawing.Size(432, 0);
         this.PagePanel.Controls.Add(this.ActualPathsPanel);
         this.PagePanel.Dock = System.Windows.Forms.DockStyle.Fill;
-        this.PagePanel.Size = new System.Drawing.Size(440, 959);
+        this.PagePanel.Size = new System.Drawing.Size(440, 737);
         this.PagePanel.TabIndex = 3;
         // 
         // ActualPathsPanel
@@ -68,7 +63,7 @@ sealed partial class PathsPage
         this.ActualPathsPanel.Controls.Add(this.LayoutFLP);
         this.ActualPathsPanel.Controls.Add(this.PathsToGameExesGroupBox);
         this.ActualPathsPanel.MinimumSize = new System.Drawing.Size(440, 0);
-        this.ActualPathsPanel.Size = new System.Drawing.Size(440, 952);
+        this.ActualPathsPanel.Size = new System.Drawing.Size(440, 712);
         this.ActualPathsPanel.TabIndex = 4;
         // 
         // FMArchivePathsGroupBox
@@ -155,12 +150,24 @@ sealed partial class PathsPage
         this.BackupPathPanel.Size = new System.Drawing.Size(418, 90);
         this.BackupPathPanel.TabIndex = 4;
         // 
+        // BackupHelpTDMPictureBox
+        // 
+        this.BackupHelpTDMPictureBox.Location = new System.Drawing.Point(13, 64);
+        this.BackupHelpTDMPictureBox.Size = new System.Drawing.Size(16, 16);
+        this.BackupHelpTDMPictureBox.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
+        // 
         // BackupPathTDMHelpLabel
         // 
         this.BackupPathTDMHelpLabel.AutoSize = true;
         this.BackupPathTDMHelpLabel.Location = new System.Drawing.Point(32, 64);
         this.BackupPathTDMHelpLabel.MaximumSize = new System.Drawing.Size(380, 0);
         this.BackupPathTDMHelpLabel.TextChanged += new System.EventHandler(this.BackupPathHelpLabel_TextChanged);
+        // 
+        // BackupHelpPictureBox
+        // 
+        this.BackupHelpPictureBox.Location = new System.Drawing.Point(13, 40);
+        this.BackupHelpPictureBox.Size = new System.Drawing.Size(16, 16);
+        this.BackupHelpPictureBox.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
         // 
         // BackupPathHelpLabel
         // 
@@ -191,21 +198,16 @@ sealed partial class PathsPage
         this.SteamOptionsGroupBox.Controls.Add(this.SteamExeTextBox);
         this.SteamOptionsGroupBox.Controls.Add(this.SteamExeBrowseButton);
         this.SteamOptionsGroupBox.Margin = new System.Windows.Forms.Padding(3, 9, 3, 3);
-        this.SteamOptionsGroupBox.Size = new System.Drawing.Size(424, 188);
+        this.SteamOptionsGroupBox.Size = new System.Drawing.Size(424, 116);
         this.SteamOptionsGroupBox.TabIndex = 5;
         this.SteamOptionsGroupBox.TabStop = false;
         // 
         // LaunchTheseGamesThroughSteamPanel
         // 
         this.LaunchTheseGamesThroughSteamPanel.Controls.Add(this.LaunchTheseGamesThroughSteamCheckBox);
-        this.LaunchTheseGamesThroughSteamPanel.Controls.Add(this.Thief1UseSteamCheckBox);
-        this.LaunchTheseGamesThroughSteamPanel.Controls.Add(this.T1RUseSteamCheckBox);
-        this.LaunchTheseGamesThroughSteamPanel.Controls.Add(this.SS2UseSteamCheckBox);
-        this.LaunchTheseGamesThroughSteamPanel.Controls.Add(this.Thief3UseSteamCheckBox);
-        this.LaunchTheseGamesThroughSteamPanel.Controls.Add(this.Thief2UseSteamCheckBox);
         this.LaunchTheseGamesThroughSteamPanel.Enabled = false;
         this.LaunchTheseGamesThroughSteamPanel.Location = new System.Drawing.Point(16, 72);
-        this.LaunchTheseGamesThroughSteamPanel.Size = new System.Drawing.Size(392, 112);
+        this.LaunchTheseGamesThroughSteamPanel.Size = new System.Drawing.Size(392, 32);
         this.LaunchTheseGamesThroughSteamPanel.TabIndex = 7;
         // 
         // LaunchTheseGamesThroughSteamCheckBox
@@ -213,41 +215,6 @@ sealed partial class PathsPage
         this.LaunchTheseGamesThroughSteamCheckBox.AutoSize = true;
         this.LaunchTheseGamesThroughSteamCheckBox.Checked = true;
         this.LaunchTheseGamesThroughSteamCheckBox.TabIndex = 0;
-        // 
-        // Thief1UseSteamCheckBox
-        // 
-        this.Thief1UseSteamCheckBox.AutoSize = true;
-        this.Thief1UseSteamCheckBox.Checked = true;
-        this.Thief1UseSteamCheckBox.Location = new System.Drawing.Point(8, 24);
-        this.Thief1UseSteamCheckBox.TabIndex = 1;
-        // 
-        // T1RUseSteamCheckBox
-        // 
-        this.T1RUseSteamCheckBox.AutoSize = true;
-        this.T1RUseSteamCheckBox.Checked = true;
-        this.T1RUseSteamCheckBox.Location = new System.Drawing.Point(8, 88);
-        this.T1RUseSteamCheckBox.TabIndex = 5;
-        // 
-        // SS2UseSteamCheckBox
-        // 
-        this.SS2UseSteamCheckBox.AutoSize = true;
-        this.SS2UseSteamCheckBox.Checked = true;
-        this.SS2UseSteamCheckBox.Location = new System.Drawing.Point(8, 72);
-        this.SS2UseSteamCheckBox.TabIndex = 4;
-        // 
-        // Thief3UseSteamCheckBox
-        // 
-        this.Thief3UseSteamCheckBox.AutoSize = true;
-        this.Thief3UseSteamCheckBox.Checked = true;
-        this.Thief3UseSteamCheckBox.Location = new System.Drawing.Point(8, 56);
-        this.Thief3UseSteamCheckBox.TabIndex = 3;
-        // 
-        // Thief2UseSteamCheckBox
-        // 
-        this.Thief2UseSteamCheckBox.AutoSize = true;
-        this.Thief2UseSteamCheckBox.Checked = true;
-        this.Thief2UseSteamCheckBox.Location = new System.Drawing.Point(8, 40);
-        this.Thief2UseSteamCheckBox.TabIndex = 2;
         // 
         // SteamExeLabel
         // 
@@ -294,24 +261,12 @@ sealed partial class PathsPage
         this.GameRequirementsLabel.AutoSize = true;
         this.GameRequirementsLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
         // 
-        // BackupHelpTDMPictureBox
-        // 
-        this.BackupHelpTDMPictureBox.Location = new System.Drawing.Point(13, 64);
-        this.BackupHelpTDMPictureBox.Size = new System.Drawing.Size(16, 16);
-        this.BackupHelpTDMPictureBox.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
-        // 
-        // BackupHelpPictureBox
-        // 
-        this.BackupHelpPictureBox.Location = new System.Drawing.Point(13, 40);
-        this.BackupHelpPictureBox.Size = new System.Drawing.Size(16, 16);
-        this.BackupHelpPictureBox.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
-        // 
         // PathsPage
         // 
         this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
         this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
         this.Controls.Add(this.PagePanel);
-        this.Size = new System.Drawing.Size(440, 959);
+        this.Size = new System.Drawing.Size(440, 737);
         this.PagePanel.ResumeLayout(false);
         this.ActualPathsPanel.ResumeLayout(false);
         this.FMArchivePathsGroupBox.ResumeLayout(false);
@@ -320,6 +275,8 @@ sealed partial class PathsPage
         this.BackupGroupBox.ResumeLayout(false);
         this.BackupPathPanel.ResumeLayout(false);
         this.BackupPathPanel.PerformLayout();
+        ((System.ComponentModel.ISupportInitialize)(this.BackupHelpTDMPictureBox)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.BackupHelpPictureBox)).EndInit();
         this.SteamOptionsGroupBox.ResumeLayout(false);
         this.SteamOptionsGroupBox.PerformLayout();
         this.LaunchTheseGamesThroughSteamPanel.ResumeLayout(false);
@@ -327,8 +284,6 @@ sealed partial class PathsPage
         this.PathsToGameExesGroupBox.ResumeLayout(false);
         this.GameRequirementsPanel.ResumeLayout(false);
         this.GameRequirementsPanel.PerformLayout();
-        ((System.ComponentModel.ISupportInitialize)(this.BackupHelpTDMPictureBox)).EndInit();
-        ((System.ComponentModel.ISupportInitialize)(this.BackupHelpPictureBox)).EndInit();
         this.ResumeLayout(false);
     }
 }

@@ -1,4 +1,7 @@
-﻿using System.Drawing;
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing;
 using System.Windows.Forms;
 using AngelLoader.Forms.CustomControls;
 using static AngelLoader.GameSupport;
@@ -15,6 +18,9 @@ public sealed partial class PathsPage : UserControlCustom, Interfaces.ISettingsP
     internal readonly DarkLabel[] GameExeLabels = new DarkLabel[SupportedGameCount];
     internal readonly DarkTextBox[] GameExeTextBoxes = new DarkTextBox[SupportedGameCount];
     internal readonly StandardButton[] GameExeBrowseButtons = new StandardButton[SupportedGameCount];
+    internal readonly DarkCheckBox[] GameUseSteamCheckBoxes = new DarkCheckBox[SupportedGameCount];
+
+    private readonly Dictionary<Type, IDisposable> _dummyDisposables = new();
 
     public PathsPage()
     {
@@ -27,10 +33,9 @@ public sealed partial class PathsPage : UserControlCustom, Interfaces.ISettingsP
         BackupHelpPictureBox.Image = Images.HelpSmall;
         BackupHelpTDMPictureBox.Image = Images.TDM_16();
 
-        const int labelStartingY = 24;
         for (
             int i = 0,
-            labelY = labelStartingY,
+            labelY = 24,
             baseTabIndex = 0;
             i < SupportedGameCount;
             i++,
@@ -66,6 +71,41 @@ public sealed partial class PathsPage : UserControlCustom, Interfaces.ISettingsP
             PathsToGameExesGroupBox.Controls.Add(exeTextBox);
             PathsToGameExesGroupBox.Controls.Add(exeBrowseButton);
         }
+
+        components ??= new Container();
+        int steamCheckBoxCount = 0;
+        int steamCheckBoxY = 24;
+        for (int i = 0; i < SupportedGameCount; i++)
+        {
+            GameIndex gameIndex = (GameIndex)i;
+            if (!GetGameSteamId(gameIndex).IsEmpty())
+            {
+                DarkCheckBox steamCheckBox = new()
+                {
+                    AutoSize = true,
+                    Checked = true,
+                    Location = new Point(8, steamCheckBoxY),
+                    TabIndex = i
+                };
+
+                GameUseSteamCheckBoxes[i] = steamCheckBox;
+                LaunchTheseGamesThroughSteamPanel.Controls.Add(steamCheckBox);
+                steamCheckBoxY += 16;
+                steamCheckBoxCount++;
+            }
+            else
+            {
+                DarkCheckBox dummySteamCheckBox = SettingsForm.GetDummy<DarkCheckBox>(_dummyDisposables);
+                GameUseSteamCheckBoxes[i] = dummySteamCheckBox;
+                components.Add(dummySteamCheckBox);
+            }
+        }
+
+        LaunchTheseGamesThroughSteamPanel.Height =
+            24 +
+            (steamCheckBoxCount * GameUseSteamCheckBoxes[0].Height) +
+            18;
+        SteamOptionsGroupBox.Height = LaunchTheseGamesThroughSteamPanel.Bottom + 4;
     }
 
     public void DoManualLayout()
