@@ -98,6 +98,7 @@ public sealed class GameVersionsForm : DarkFormBase
 
             if (!Config.GetGameExe(gameIndex).IsEmpty())
             {
+                // @T1R: Game versions (form)
                 (Error error, _, string version) = Core.GetGameVersion((GameIndex)i);
                 textBox.Text =
                     error == Error.GameExeNotFound ? LText.GameVersionsWindow.Error_GameExeNotFound :

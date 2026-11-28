@@ -158,6 +158,7 @@ internal static class Filtering
                 ? titleContains
                 : extIsArchive
                     ? (fm.Archive.IndexOf(title, 0, fm.Archive.LastIndexOf('.'), StringComparison.OrdinalIgnoreCase) > -1, true)
+                    // @T1R: Will we have TDM-like FMs where they're always installed and in the same place?
                     : fm.Game == Game.TDM ? (fm.DisplayArchive.IndexOf(title, 0, StringComparison.OrdinalIgnoreCase) > -1, true)
                     : (false, false);
         }

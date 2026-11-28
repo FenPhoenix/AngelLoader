@@ -12,6 +12,8 @@ using static AngelLoader.Utils;
 
 namespace AngelLoader;
 
+// @T1R: Game config files
+
 /*
 @BetterErrors(GameConfigFiles):
 Go through this whole thing and check what we want to do for each error. Some of these should maybe remain
@@ -1155,6 +1157,7 @@ internal static class GameConfigFiles
         return false;
     }
 
+    // @T1R: Personal features
 #if !ReleaseBeta && !ReleasePublic
 
     private static void RemoveKeyLine(string key, List<string> lines)

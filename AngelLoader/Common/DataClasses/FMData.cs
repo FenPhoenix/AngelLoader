@@ -113,6 +113,7 @@ public sealed class FanMission
 
     internal string Archive = "";
 
+    // @T1R: DisplayArchive
     [FenGenIgnore]
     internal string DisplayArchive
     {
@@ -128,6 +129,7 @@ public sealed class FanMission
     For TDM FMs, we use InstalledDir only as a unique id and nothing else, so it can be whatever.
     Janky, but we're stuck with it for backward compatibility.
     */
+    // @T1R: InstalledDir/RealInstalled dir etc.
     /// <summary>
     /// For TDM FMs, a unique identifier only. For other games, also the actual installed folder name.
     /// </summary>

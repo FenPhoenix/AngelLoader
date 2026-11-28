@@ -163,6 +163,7 @@ internal static class Core
                             {
                                 (gameDataErrors[i], bool _enableTdmWatchers, perGameCamModIniLines[i]) =
                                     SetGameDataFromDisk(gameIndex, storeConfigInfo: true);
+                                // @GENGAMES: TDM watchers
                                 if (gameIndex == GameIndex.TDM) enableTDMWatchers = _enableTdmWatchers;
                             }
                         }
@@ -559,6 +560,7 @@ internal static class Core
 
             // Set it regardless of game existing, because we want to blank the data
             (setGameDataErrors[i], bool _enableTDMWatchers, _) = SetGameDataFromDisk(gameIndex, storeConfigInfo: startup || individualGamePathsChanged[i]);
+            // @GENGAMES: TDM watchers
             if (gameIndex == GameIndex.TDM) enableTDMWatchers = _enableTDMWatchers;
 
             Config.SetUseSteamSwitch(gameIndex, outConfig.GetUseSteamSwitch(gameIndex));
@@ -1971,6 +1973,7 @@ internal static class Core
         string gameExe = Config.GetGameExe(gameIndex);
         if (gameExe.IsWhiteSpace()) return (Error.GameExeNotSpecified, null, "");
 
+        // @T1R: Find out the situation here with the game version
         bool gameIsNormal = GameIsDark(gameIndex) || gameIndex == GameIndex.TDM;
         string exeToSearch;
         if (gameIsNormal)

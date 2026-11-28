@@ -918,6 +918,7 @@ internal static class ControlUtils
     /// <returns></returns>
     internal static string EscapeAmpersands(this string value) => value.Replace("&", "&&");
 
+    // @T1R: Install state - does it work more like Dark or more like TDM?
     internal static string GetInstallStateText(Game game, bool value, bool multiSelected)
     {
         return game == Game.TDM

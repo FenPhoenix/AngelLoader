@@ -11,6 +11,8 @@ using static AngelLoader.Utils;
 
 namespace AngelLoader;
 
+// @T1R: Finding FMs - figure out how to merge them in
+
 /*
 @BetterErrors(FindFMs - All disk hits)
 This is tricky. Should we throw on all I/O fails? If we're on startup, we currently just exit the app if we

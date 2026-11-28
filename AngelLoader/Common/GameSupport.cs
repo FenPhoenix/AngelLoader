@@ -120,6 +120,7 @@ public static partial class GameSupport
         FMScanner.Game.Thief3 => Game.Thief3,
         FMScanner.Game.SS2 => Game.SS2,
         FMScanner.Game.TDM => Game.TDM,
+        FMScanner.Game.Thief1Remastered => Game.T1R,
         _ => Game.Null,
     };
 
@@ -169,6 +170,7 @@ public static partial class GameSupport
                 Difficulty.Expert => LText.Difficulties.Expert,
                 _ => LText.Difficulties.Extreme,
             },
+            // @T1R: Difficulty names
         };
     }
 
@@ -185,6 +187,7 @@ public static partial class GameSupport
         GameIndex.Thief1 => LText.FMsList.FMMenu_OpenInDromEd,
         GameIndex.Thief2 => LText.FMsList.FMMenu_OpenInDromEd,
         GameIndex.SS2 => LText.FMsList.FMMenu_OpenInShockEd,
+        // @T1R: Handle the presumably existent editor here
         _ => "",
     };
 

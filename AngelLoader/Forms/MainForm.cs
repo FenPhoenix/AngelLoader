@@ -4767,6 +4767,8 @@ public sealed partial class MainForm : DarkFormBase,
     */
     internal void UpdateUIControlsForMultiSelectState(FanMission fm)
     {
+        // @T1R: UI logic for selection and menu option show/hide/enable/disable etc.
+
         #region Get attributes that apply to all items
 
         // Crap-garbage code to loop through only once in case we have a large selection set

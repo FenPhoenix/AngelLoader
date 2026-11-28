@@ -4,6 +4,8 @@ using System.Text;
 
 namespace AngelLoader;
 
+// @T1R: Installed dir name mangling - how much if any is necessary?
+
 public static partial class Utils
 {
     /// <summary>30</summary>
