@@ -263,33 +263,9 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
 
         #region Instantiate control arrays
 
-        GameExeLabels = new DarkLabel[SupportedGameCount]
-        {
-            PathsPage.Thief1ExePathLabel,
-            PathsPage.Thief2ExePathLabel,
-            PathsPage.Thief3ExePathLabel,
-            PathsPage.SS2ExePathLabel,
-            PathsPage.TDMExePathLabel,
-            PathsPage.T1RExePathLabel,
-        };
-        GameExeTextBoxes = new DarkTextBox[SupportedGameCount]
-        {
-            PathsPage.Thief1ExePathTextBox,
-            PathsPage.Thief2ExePathTextBox,
-            PathsPage.Thief3ExePathTextBox,
-            PathsPage.SS2ExePathTextBox,
-            PathsPage.TDMExePathTextBox,
-            PathsPage.T1RExePathTextBox,
-        };
-        GameExeBrowseButtons = new StandardButton[SupportedGameCount]
-        {
-            PathsPage.Thief1ExePathBrowseButton,
-            PathsPage.Thief2ExePathBrowseButton,
-            PathsPage.Thief3ExePathBrowseButton,
-            PathsPage.SS2ExePathBrowseButton,
-            PathsPage.TDMExePathBrowseButton,
-            PathsPage.T1RExePathBrowseButton,
-        };
+        GameExeLabels = PathsPage.GameExeLabels;
+        GameExeTextBoxes = PathsPage.GameExeTextBoxes;
+        GameExeBrowseButtons = PathsPage.GameExeBrowseButtons;
         GameUseSteamCheckBoxes = new DarkCheckBox[SupportedGameCount]
         {
             PathsPage.Thief1UseSteamCheckBox,
@@ -1125,6 +1101,7 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
             PathsPage.GameRequirementsLabel.Text =
                 LText.SettingsWindow.Paths_DarkEngineGamesRequireNewDark + $"{NL}" +
                 LText.SettingsWindow.Paths_Thief3RequiresSneakyUpgrade;
+            PathsPage.DoManualLayout();
 
             PathsPage.SteamOptionsGroupBox.Text = LText.SettingsWindow.Paths_SteamOptions;
             PathsPage.SteamExeLabel.Text = LText.SettingsWindow.Paths_PathToSteamExecutable;

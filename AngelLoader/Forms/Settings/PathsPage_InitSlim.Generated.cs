@@ -17,9 +17,7 @@ sealed partial class PathsPage
         this.LayoutFLP = new AngelLoader.Forms.CustomControls.FlowLayoutPanelCustom();
         this.BackupGroupBox = new AngelLoader.Forms.CustomControls.DarkGroupBox();
         this.BackupPathPanel = new AngelLoader.Forms.CustomControls.PanelCustom();
-        this.BackupHelpTDMPictureBox = new System.Windows.Forms.PictureBox();
         this.BackupPathTDMHelpLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
-        this.BackupHelpPictureBox = new System.Windows.Forms.PictureBox();
         this.BackupPathHelpLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
         this.BackupPathTextBox = new AngelLoader.Forms.CustomControls.DarkTextBox();
         this.BackupPathBrowseButton = new AngelLoader.Forms.CustomControls.DarkButton();
@@ -35,38 +33,22 @@ sealed partial class PathsPage
         this.SteamExeTextBox = new AngelLoader.Forms.CustomControls.DarkTextBox();
         this.SteamExeBrowseButton = new AngelLoader.Forms.CustomControls.StandardButton();
         this.PathsToGameExesGroupBox = new AngelLoader.Forms.CustomControls.DarkGroupBox();
-        this.T1RExePathLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
-        this.T1RExePathBrowseButton = new AngelLoader.Forms.CustomControls.StandardButton();
-        this.TDMExePathLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
-        this.T1RExePathTextBox = new AngelLoader.Forms.CustomControls.DarkTextBox();
-        this.TDMExePathBrowseButton = new AngelLoader.Forms.CustomControls.StandardButton();
-        this.TDMExePathTextBox = new AngelLoader.Forms.CustomControls.DarkTextBox();
         this.GameRequirementsPanel = new AngelLoader.Forms.CustomControls.PanelCustom();
         this.GameRequirementsLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
-        this.SS2ExePathLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
-        this.Thief3ExePathLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
-        this.Thief2ExePathLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
-        this.Thief1ExePathLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
-        this.SS2ExePathBrowseButton = new AngelLoader.Forms.CustomControls.StandardButton();
-        this.Thief3ExePathBrowseButton = new AngelLoader.Forms.CustomControls.StandardButton();
-        this.Thief2ExePathBrowseButton = new AngelLoader.Forms.CustomControls.StandardButton();
-        this.Thief1ExePathBrowseButton = new AngelLoader.Forms.CustomControls.StandardButton();
-        this.SS2ExePathTextBox = new AngelLoader.Forms.CustomControls.DarkTextBox();
-        this.Thief3ExePathTextBox = new AngelLoader.Forms.CustomControls.DarkTextBox();
-        this.Thief2ExePathTextBox = new AngelLoader.Forms.CustomControls.DarkTextBox();
-        this.Thief1ExePathTextBox = new AngelLoader.Forms.CustomControls.DarkTextBox();
+        this.BackupHelpTDMPictureBox = new System.Windows.Forms.PictureBox();
+        this.BackupHelpPictureBox = new System.Windows.Forms.PictureBox();
         this.PagePanel.SuspendLayout();
         this.ActualPathsPanel.SuspendLayout();
         this.FMArchivePathsGroupBox.SuspendLayout();
         this.LayoutFLP.SuspendLayout();
         this.BackupGroupBox.SuspendLayout();
         this.BackupPathPanel.SuspendLayout();
-        ((System.ComponentModel.ISupportInitialize)(this.BackupHelpTDMPictureBox)).BeginInit();
-        ((System.ComponentModel.ISupportInitialize)(this.BackupHelpPictureBox)).BeginInit();
         this.SteamOptionsGroupBox.SuspendLayout();
         this.LaunchTheseGamesThroughSteamPanel.SuspendLayout();
         this.PathsToGameExesGroupBox.SuspendLayout();
         this.GameRequirementsPanel.SuspendLayout();
+        ((System.ComponentModel.ISupportInitialize)(this.BackupHelpTDMPictureBox)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.BackupHelpPictureBox)).BeginInit();
         this.SuspendLayout();
         // 
         // PagePanel
@@ -97,7 +79,7 @@ sealed partial class PathsPage
         this.FMArchivePathsGroupBox.Controls.Add(this.AddFMArchivePathButton);
         this.FMArchivePathsGroupBox.Controls.Add(this.RemoveFMArchivePathButton);
         this.FMArchivePathsGroupBox.Controls.Add(this.FMArchivePathsListBox);
-        this.FMArchivePathsGroupBox.Location = new System.Drawing.Point(8, 340);
+        this.FMArchivePathsGroupBox.Location = new System.Drawing.Point(8, 92);
         this.FMArchivePathsGroupBox.MinimumSize = new System.Drawing.Size(424, 0);
         this.FMArchivePathsGroupBox.Size = new System.Drawing.Size(424, 258);
         this.FMArchivePathsGroupBox.TabIndex = 3;
@@ -143,7 +125,7 @@ sealed partial class PathsPage
         this.LayoutFLP.Controls.Add(this.BackupGroupBox);
         this.LayoutFLP.Controls.Add(this.SteamOptionsGroupBox);
         this.LayoutFLP.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
-        this.LayoutFLP.Location = new System.Drawing.Point(0, 607);
+        this.LayoutFLP.Location = new System.Drawing.Point(0, 359);
         this.LayoutFLP.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
         this.LayoutFLP.Padding = new System.Windows.Forms.Padding(5, 0, 0, 0);
         this.LayoutFLP.Size = new System.Drawing.Size(440, 329);
@@ -173,24 +155,12 @@ sealed partial class PathsPage
         this.BackupPathPanel.Size = new System.Drawing.Size(418, 90);
         this.BackupPathPanel.TabIndex = 4;
         // 
-        // BackupHelpTDMPictureBox
-        // 
-        this.BackupHelpTDMPictureBox.Location = new System.Drawing.Point(13, 64);
-        this.BackupHelpTDMPictureBox.Size = new System.Drawing.Size(16, 16);
-        this.BackupHelpTDMPictureBox.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
-        // 
         // BackupPathTDMHelpLabel
         // 
         this.BackupPathTDMHelpLabel.AutoSize = true;
         this.BackupPathTDMHelpLabel.Location = new System.Drawing.Point(32, 64);
         this.BackupPathTDMHelpLabel.MaximumSize = new System.Drawing.Size(380, 0);
         this.BackupPathTDMHelpLabel.TextChanged += new System.EventHandler(this.BackupPathHelpLabel_TextChanged);
-        // 
-        // BackupHelpPictureBox
-        // 
-        this.BackupHelpPictureBox.Location = new System.Drawing.Point(13, 40);
-        this.BackupHelpPictureBox.Size = new System.Drawing.Size(16, 16);
-        this.BackupHelpPictureBox.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
         // 
         // BackupPathHelpLabel
         // 
@@ -302,68 +272,12 @@ sealed partial class PathsPage
         // 
         this.PathsToGameExesGroupBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
         | System.Windows.Forms.AnchorStyles.Right)));
-        this.PathsToGameExesGroupBox.Controls.Add(this.T1RExePathLabel);
-        this.PathsToGameExesGroupBox.Controls.Add(this.T1RExePathBrowseButton);
-        this.PathsToGameExesGroupBox.Controls.Add(this.TDMExePathLabel);
-        this.PathsToGameExesGroupBox.Controls.Add(this.T1RExePathTextBox);
-        this.PathsToGameExesGroupBox.Controls.Add(this.TDMExePathBrowseButton);
-        this.PathsToGameExesGroupBox.Controls.Add(this.TDMExePathTextBox);
         this.PathsToGameExesGroupBox.Controls.Add(this.GameRequirementsPanel);
-        this.PathsToGameExesGroupBox.Controls.Add(this.SS2ExePathLabel);
-        this.PathsToGameExesGroupBox.Controls.Add(this.Thief3ExePathLabel);
-        this.PathsToGameExesGroupBox.Controls.Add(this.Thief2ExePathLabel);
-        this.PathsToGameExesGroupBox.Controls.Add(this.Thief1ExePathLabel);
-        this.PathsToGameExesGroupBox.Controls.Add(this.SS2ExePathBrowseButton);
-        this.PathsToGameExesGroupBox.Controls.Add(this.Thief3ExePathBrowseButton);
-        this.PathsToGameExesGroupBox.Controls.Add(this.Thief2ExePathBrowseButton);
-        this.PathsToGameExesGroupBox.Controls.Add(this.Thief1ExePathBrowseButton);
-        this.PathsToGameExesGroupBox.Controls.Add(this.SS2ExePathTextBox);
-        this.PathsToGameExesGroupBox.Controls.Add(this.Thief3ExePathTextBox);
-        this.PathsToGameExesGroupBox.Controls.Add(this.Thief2ExePathTextBox);
-        this.PathsToGameExesGroupBox.Controls.Add(this.Thief1ExePathTextBox);
         this.PathsToGameExesGroupBox.Location = new System.Drawing.Point(8, 8);
         this.PathsToGameExesGroupBox.MinimumSize = new System.Drawing.Size(424, 0);
-        this.PathsToGameExesGroupBox.Size = new System.Drawing.Size(424, 320);
+        this.PathsToGameExesGroupBox.Size = new System.Drawing.Size(424, 72);
         this.PathsToGameExesGroupBox.TabIndex = 0;
         this.PathsToGameExesGroupBox.TabStop = false;
-        // 
-        // T1RExePathLabel
-        // 
-        this.T1RExePathLabel.AutoSize = true;
-        this.T1RExePathLabel.Location = new System.Drawing.Point(16, 224);
-        // 
-        // T1RExePathBrowseButton
-        // 
-        this.T1RExePathBrowseButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-        this.T1RExePathBrowseButton.Location = new System.Drawing.Point(336, 239);
-        this.T1RExePathBrowseButton.TabIndex = 17;
-        // 
-        // TDMExePathLabel
-        // 
-        this.TDMExePathLabel.AutoSize = true;
-        this.TDMExePathLabel.Location = new System.Drawing.Point(16, 184);
-        // 
-        // T1RExePathTextBox
-        // 
-        this.T1RExePathTextBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-        | System.Windows.Forms.AnchorStyles.Right)));
-        this.T1RExePathTextBox.Location = new System.Drawing.Point(16, 240);
-        this.T1RExePathTextBox.Size = new System.Drawing.Size(320, 20);
-        this.T1RExePathTextBox.TabIndex = 16;
-        // 
-        // TDMExePathBrowseButton
-        // 
-        this.TDMExePathBrowseButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-        this.TDMExePathBrowseButton.Location = new System.Drawing.Point(336, 199);
-        this.TDMExePathBrowseButton.TabIndex = 14;
-        // 
-        // TDMExePathTextBox
-        // 
-        this.TDMExePathTextBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-        | System.Windows.Forms.AnchorStyles.Right)));
-        this.TDMExePathTextBox.Location = new System.Drawing.Point(16, 200);
-        this.TDMExePathTextBox.Size = new System.Drawing.Size(320, 20);
-        this.TDMExePathTextBox.TabIndex = 13;
         // 
         // GameRequirementsPanel
         // 
@@ -371,7 +285,7 @@ sealed partial class PathsPage
         | System.Windows.Forms.AnchorStyles.Right)));
         this.GameRequirementsPanel.AutoScroll = true;
         this.GameRequirementsPanel.Controls.Add(this.GameRequirementsLabel);
-        this.GameRequirementsPanel.Location = new System.Drawing.Point(16, 272);
+        this.GameRequirementsPanel.Location = new System.Drawing.Point(16, 24);
         this.GameRequirementsPanel.Size = new System.Drawing.Size(392, 32);
         this.GameRequirementsPanel.TabIndex = 12;
         // 
@@ -380,81 +294,17 @@ sealed partial class PathsPage
         this.GameRequirementsLabel.AutoSize = true;
         this.GameRequirementsLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
         // 
-        // SS2ExePathLabel
+        // BackupHelpTDMPictureBox
         // 
-        this.SS2ExePathLabel.AutoSize = true;
-        this.SS2ExePathLabel.Location = new System.Drawing.Point(16, 144);
+        this.BackupHelpTDMPictureBox.Location = new System.Drawing.Point(13, 64);
+        this.BackupHelpTDMPictureBox.Size = new System.Drawing.Size(16, 16);
+        this.BackupHelpTDMPictureBox.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
         // 
-        // Thief3ExePathLabel
+        // BackupHelpPictureBox
         // 
-        this.Thief3ExePathLabel.AutoSize = true;
-        this.Thief3ExePathLabel.Location = new System.Drawing.Point(16, 104);
-        // 
-        // Thief2ExePathLabel
-        // 
-        this.Thief2ExePathLabel.AutoSize = true;
-        this.Thief2ExePathLabel.Location = new System.Drawing.Point(16, 64);
-        // 
-        // Thief1ExePathLabel
-        // 
-        this.Thief1ExePathLabel.AutoSize = true;
-        this.Thief1ExePathLabel.Location = new System.Drawing.Point(16, 24);
-        // 
-        // SS2ExePathBrowseButton
-        // 
-        this.SS2ExePathBrowseButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-        this.SS2ExePathBrowseButton.Location = new System.Drawing.Point(336, 159);
-        this.SS2ExePathBrowseButton.TabIndex = 11;
-        // 
-        // Thief3ExePathBrowseButton
-        // 
-        this.Thief3ExePathBrowseButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-        this.Thief3ExePathBrowseButton.Location = new System.Drawing.Point(336, 119);
-        this.Thief3ExePathBrowseButton.TabIndex = 8;
-        // 
-        // Thief2ExePathBrowseButton
-        // 
-        this.Thief2ExePathBrowseButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-        this.Thief2ExePathBrowseButton.Location = new System.Drawing.Point(336, 79);
-        this.Thief2ExePathBrowseButton.TabIndex = 5;
-        // 
-        // Thief1ExePathBrowseButton
-        // 
-        this.Thief1ExePathBrowseButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-        this.Thief1ExePathBrowseButton.Location = new System.Drawing.Point(336, 39);
-        this.Thief1ExePathBrowseButton.TabIndex = 2;
-        // 
-        // SS2ExePathTextBox
-        // 
-        this.SS2ExePathTextBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-        | System.Windows.Forms.AnchorStyles.Right)));
-        this.SS2ExePathTextBox.Location = new System.Drawing.Point(16, 160);
-        this.SS2ExePathTextBox.Size = new System.Drawing.Size(320, 20);
-        this.SS2ExePathTextBox.TabIndex = 10;
-        // 
-        // Thief3ExePathTextBox
-        // 
-        this.Thief3ExePathTextBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-        | System.Windows.Forms.AnchorStyles.Right)));
-        this.Thief3ExePathTextBox.Location = new System.Drawing.Point(16, 120);
-        this.Thief3ExePathTextBox.Size = new System.Drawing.Size(320, 20);
-        this.Thief3ExePathTextBox.TabIndex = 7;
-        // 
-        // Thief2ExePathTextBox
-        // 
-        this.Thief2ExePathTextBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-        | System.Windows.Forms.AnchorStyles.Right)));
-        this.Thief2ExePathTextBox.Location = new System.Drawing.Point(16, 80);
-        this.Thief2ExePathTextBox.Size = new System.Drawing.Size(320, 20);
-        this.Thief2ExePathTextBox.TabIndex = 4;
-        // 
-        // Thief1ExePathTextBox
-        // 
-        this.Thief1ExePathTextBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-        | System.Windows.Forms.AnchorStyles.Right)));
-        this.Thief1ExePathTextBox.Location = new System.Drawing.Point(16, 40);
-        this.Thief1ExePathTextBox.Size = new System.Drawing.Size(320, 20);
-        this.Thief1ExePathTextBox.TabIndex = 1;
+        this.BackupHelpPictureBox.Location = new System.Drawing.Point(13, 40);
+        this.BackupHelpPictureBox.Size = new System.Drawing.Size(16, 16);
+        this.BackupHelpPictureBox.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
         // 
         // PathsPage
         // 
@@ -470,16 +320,15 @@ sealed partial class PathsPage
         this.BackupGroupBox.ResumeLayout(false);
         this.BackupPathPanel.ResumeLayout(false);
         this.BackupPathPanel.PerformLayout();
-        ((System.ComponentModel.ISupportInitialize)(this.BackupHelpTDMPictureBox)).EndInit();
-        ((System.ComponentModel.ISupportInitialize)(this.BackupHelpPictureBox)).EndInit();
         this.SteamOptionsGroupBox.ResumeLayout(false);
         this.SteamOptionsGroupBox.PerformLayout();
         this.LaunchTheseGamesThroughSteamPanel.ResumeLayout(false);
         this.LaunchTheseGamesThroughSteamPanel.PerformLayout();
         this.PathsToGameExesGroupBox.ResumeLayout(false);
-        this.PathsToGameExesGroupBox.PerformLayout();
         this.GameRequirementsPanel.ResumeLayout(false);
         this.GameRequirementsPanel.PerformLayout();
+        ((System.ComponentModel.ISupportInitialize)(this.BackupHelpTDMPictureBox)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.BackupHelpPictureBox)).EndInit();
         this.ResumeLayout(false);
     }
 }

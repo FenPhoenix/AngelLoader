@@ -1,5 +1,7 @@
-﻿using System.Windows.Forms;
+﻿using System.Drawing;
+using System.Windows.Forms;
 using AngelLoader.Forms.CustomControls;
+using static AngelLoader.GameSupport;
 
 namespace AngelLoader.Forms;
 
@@ -9,6 +11,10 @@ public sealed partial class PathsPage : UserControlCustom, Interfaces.ISettingsP
     /// Horrible hack, just set it to true when you want it to start doing the layout crap
     /// </summary>
     public bool DoLayout;
+
+    internal readonly DarkLabel[] GameExeLabels = new DarkLabel[SupportedGameCount];
+    internal readonly DarkTextBox[] GameExeTextBoxes = new DarkTextBox[SupportedGameCount];
+    internal readonly StandardButton[] GameExeBrowseButtons = new StandardButton[SupportedGameCount];
 
     public PathsPage()
     {
@@ -20,6 +26,62 @@ public sealed partial class PathsPage : UserControlCustom, Interfaces.ISettingsP
 
         BackupHelpPictureBox.Image = Images.HelpSmall;
         BackupHelpTDMPictureBox.Image = Images.TDM_16();
+
+        const int labelStartingY = 24;
+        for (
+            int i = 0,
+            labelY = labelStartingY,
+            baseTabIndex = 0;
+            i < SupportedGameCount;
+            i++,
+            labelY += 40,
+            baseTabIndex += 2)
+        {
+            DarkLabel exeLabel = new()
+            {
+                AutoSize = true,
+                Location = new Point(16, labelY)
+            };
+
+            DarkTextBox exeTextBox = new()
+            {
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                Location = new Point(16, labelY + 16),
+                Size = new Size(320, 20),
+                TabIndex = baseTabIndex
+            };
+
+            StandardButton exeBrowseButton = new()
+            {
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                Location = new Point(336, labelY + 15),
+                TabIndex = baseTabIndex += 1
+            };
+
+            GameExeLabels[i] = exeLabel;
+            GameExeTextBoxes[i] = exeTextBox;
+            GameExeBrowseButtons[i] = exeBrowseButton;
+
+            PathsToGameExesGroupBox.Controls.Add(exeLabel);
+            PathsToGameExesGroupBox.Controls.Add(exeTextBox);
+            PathsToGameExesGroupBox.Controls.Add(exeBrowseButton);
+        }
+    }
+
+    public void DoManualLayout()
+    {
+        int oldHeight = PathsToGameExesGroupBox.Height;
+
+        PathsToGameExesGroupBox.Height = GameExeTextBoxes[^1].Bottom + GameRequirementsLabel.Height + 34;
+
+        int moveDownBy = PathsToGameExesGroupBox.Height - oldHeight;
+        foreach (Control c in ActualPathsPanel.Controls)
+        {
+            if (c.Top > PathsToGameExesGroupBox.Top)
+            {
+                c.Top += moveDownBy;
+            }
+        }
     }
 
     public void SetVScrollPos(int value) => PagePanel.VerticalScroll.Value = value.Clamp(PagePanel.VerticalScroll.Minimum, PagePanel.VerticalScroll.Maximum);
