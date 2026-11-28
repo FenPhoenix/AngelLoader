@@ -140,19 +140,12 @@ public sealed class ScreenshotWatcher(GameIndex gameIndex)
 
         fullPath = fullPath.ToForwardSlashes_Net();
 
-        string screenshotsParentDir;
-
         // @GENGAMES(Screenshots watcher)
-        if (gameIndex == GameIndex.TDM)
-        {
-            string gamePath = Config.GetGamePath(GameIndex.TDM).ToForwardSlashes_Net();
-            if (gamePath.IsEmpty()) return;
-            screenshotsParentDir = gamePath.GetDirNameFast();
-        }
-        else
-        {
-            screenshotsParentDir = fm.RealInstalledDir;
-        }
+        string screenshotsParentDir = gameIndex == GameIndex.TDM
+            ? Config.GetGamePath(GameIndex.TDM).GetDirNameFast()
+            : fm.RealInstalledDir;
+
+        if (screenshotsParentDir.IsEmpty()) return;
 
         string fmPlusScreenshotsPathSegment = "/" + screenshotsParentDir + "/screenshots";
         if (fullPath.ContainsI(fmPlusScreenshotsPathSegment + "/") ||

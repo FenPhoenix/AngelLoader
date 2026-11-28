@@ -139,6 +139,7 @@ public sealed class FanMission
     /// </summary>
     internal string TDMInstalledDir = "";
 
+    // @GENGAMES: RealInstalledDir
     [FenGenIgnore]
     internal string RealInstalledDir
     {
