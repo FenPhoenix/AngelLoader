@@ -920,7 +920,7 @@ internal static class GameConfigFiles
     #region Mods
 
     internal static (bool Success, List<Mod> Mods)
-    GetGameMods(List<string> lines)
+    GetGameMods_NewDark(List<string> lines)
     {
         List<Mod> list = new();
 
@@ -1008,7 +1008,7 @@ internal static class GameConfigFiles
         }
     }
 
-    private static bool ModDirExists(string fullPath)
+    private static bool ModDirExists_NewDark(string fullPath)
     {
         if (Directory.Exists(fullPath)) return true;
 
@@ -1061,7 +1061,7 @@ internal static class GameConfigFiles
         return false;
     }
 
-    internal static bool ModExistsOnDisk(string gamePath, string modName)
+    internal static bool ModExistsOnDisk_NewDark(string gamePath, string modName)
     {
         /*
         @Mods: Notes for supporting directory-in-zip mods:
@@ -1088,7 +1088,7 @@ internal static class GameConfigFiles
             return false;
         }
 
-        if (ModDirExists(fullPath))
+        if (ModDirExists_NewDark(fullPath))
         {
             return true;
         }

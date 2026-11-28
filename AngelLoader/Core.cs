@@ -894,13 +894,13 @@ internal static class Core
 
             if (!gamePath.IsEmpty() && data.AllLines != null && Directory.Exists(gamePath))
             {
-                (bool success, mods) = GameConfigFiles.GetGameMods(data.AllLines);
+                (bool success, mods) = GameConfigFiles.GetGameMods_NewDark(data.AllLines);
                 if (success)
                 {
                     for (int i = 0; i < mods.Count; i++)
                     {
                         Mod mod = mods[i];
-                        if (!GameConfigFiles.ModExistsOnDisk(gamePath, mod.InternalName) ||
+                        if (!GameConfigFiles.ModExistsOnDisk_NewDark(gamePath, mod.InternalName) ||
                             !hash.Add(mod.InternalName))
                         {
                             mods.RemoveAt(i);
@@ -938,25 +938,7 @@ internal static class Core
             var gv = GetGameVersion(gameIndex);
             Config.SetDarkGameVersion(gameIndex, gv.Error == Error.None ? gv.Version : null);
         }
-        else if (gameIndex == GameIndex.TDM)
-        {
-            if (!gamePath.IsEmpty() && !DirectoryHasWritePermission(gamePath))
-            {
-                error |= SetGameDataError.GameDirNotWriteable;
-            }
-
-            if (gameExeSpecified && !gamePath.IsEmpty())
-            {
-                Config.SetFMInstallPath(GameIndex.TDM, Path.Combine(gamePath, "fms"));
-                enableTDMWatchers = true;
-            }
-            else
-            {
-                Config.SetFMInstallPath(GameIndex.TDM, "");
-                enableTDMWatchers = false;
-            }
-        }
-        else
+        else if (gameIndex == GameIndex.Thief3)
         {
             if (gameExeSpecified)
             {
@@ -1001,9 +983,26 @@ internal static class Core
                 }
                 Config.T3UseCentralSaves = false;
             }
-
-            // We don't set mod dirs for Thief 3 because it doesn't support programmatic mod enabling/disabling
         }
+        else if (gameIndex == GameIndex.TDM)
+        {
+            if (!gamePath.IsEmpty() && !DirectoryHasWritePermission(gamePath))
+            {
+                error |= SetGameDataError.GameDirNotWriteable;
+            }
+
+            if (gameExeSpecified && !gamePath.IsEmpty())
+            {
+                Config.SetFMInstallPath(GameIndex.TDM, Path.Combine(gamePath, "fms"));
+                enableTDMWatchers = true;
+            }
+            else
+            {
+                Config.SetFMInstallPath(GameIndex.TDM, "");
+                enableTDMWatchers = false;
+            }
+        }
+        // @T1R: Set game data from disk here
 
         ScreenshotWatcher watcher = Screenshots.GetScreenshotWatcher(gameIndex);
         string fmInstallPath = Config.GetFMInstallPath(gameIndex);
