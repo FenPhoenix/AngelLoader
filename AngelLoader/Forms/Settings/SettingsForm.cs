@@ -981,6 +981,22 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
                 break;
         }
 
+        if (_state == SettingsWindowState.StartupClean)
+        {
+            Rectangle screenBounds = Screen.FromControl(this).WorkingArea;
+            Size = new Size(
+                Math.Min(Config.SettingsWindowSize.Width, screenBounds.Width),
+                Math.Min(
+                    PathsPage.HackyHeight +
+                    LangGroupBox.Height +
+                    BottomFLP.Height +
+                    // Can't get an exact height and I'm tired of dealing with it, so just add margin enough to
+                    // get it fully shown without scroll bars and call it done.
+                    80,
+                    screenBounds.Height)
+            );
+        }
+
         base.OnLoad(e);
     }
 

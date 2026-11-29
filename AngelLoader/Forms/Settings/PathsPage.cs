@@ -117,6 +117,8 @@ public sealed partial class PathsPage : UserControlCustom, Interfaces.ISettingsP
         SteamOptionsGroupBox.Height = LaunchTheseGamesThroughSteamPanel.Bottom + 4;
     }
 
+    internal int HackyHeight => LayoutFLP.Bottom;
+
     public void DoManualLayout()
     {
         int oldHeight = PathsToGameExesGroupBox.Height;
