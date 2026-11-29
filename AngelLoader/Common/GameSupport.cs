@@ -1,6 +1,8 @@
 ﻿#define FenGen_GameSupportSource
 
 using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using AngelLoader.DataClasses;
 using static AL_Common.FenGenAttributes;
 using static AngelLoader.Global;
@@ -178,7 +180,19 @@ public static partial class GameSupport
 
     // Screenshots dir name is the same for all currently supported games. Make it per-game if we need to in the
     // future.
-    public const string ScreenshotsDirName = "screenshots";
+    internal const string ScreenshotsDirName = "screenshots";
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static List<FanMission> GetFMDataIniList(GameIndex gameIndex)
+    {
+        return gameIndex == GameIndex.TDM ? FMDataIniListTDM : FMDataIniList;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static List<FanMission> GetFMDataIniList(Game game)
+    {
+        return game == Game.TDM ? FMDataIniListTDM : FMDataIniList;
+    }
 
     // @T1R: Does T1R need game dir write access?
     internal static bool GameDirNeedsWriteAccess(GameIndex gameIndex, bool? suIsPortable = null)

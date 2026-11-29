@@ -303,6 +303,7 @@ internal static partial class Ini
         static void AddFMIfNotNull(FanMission? fm, List<FanMission> fmsList, List<FanMission> fmsListTDM)
         {
             if (fm == null) return;
+            // @GENGAMES: Local FMDataIniList switching
             List<FanMission> list = fm.Game == Game.TDM ? fmsListTDM : fmsList;
             list.Add(fm);
         }
