@@ -146,6 +146,7 @@ sealed partial class PathsPage
             this.FMArchivePathsListBox.MultiSelect = false;
             this.FMArchivePathsListBox.Name = "FMArchivePathsListBox";
             this.FMArchivePathsListBox.Size = new System.Drawing.Size(392, 199);
+            this.FMArchivePathsListBox.SuppressScrollWheelValueChange = true;
             this.FMArchivePathsListBox.TabIndex = 0;
             // 
             // LayoutFLP
