@@ -209,6 +209,12 @@ public static partial class GameSupport
         _ => "",
     };
 
+    internal static string GetLocalized_FileThatContainsGameVersionNotFound(GameIndex gameIndex) => gameIndex switch
+    {
+        GameIndex.Thief3 => LText.GameVersionsWindow.Error_SneakyDllNotFound,
+        _ => LText.GameVersionsWindow.Error_GameExeNotFound,
+    };
+
     private static readonly Version _newDark128_Thief = new(1, 2, 8, 0);
     private static readonly Version _newDark128_SS2 = new(2, 4, 9, 0);
 

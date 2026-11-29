@@ -101,8 +101,7 @@ public sealed class GameVersionsForm : DarkFormBase
                 // @T1R: Game versions (form)
                 (Error error, _, string version) = Core.GetGameVersion((GameIndex)i);
                 textBox.Text =
-                    error == Error.GameExeNotFound ? LText.GameVersionsWindow.Error_GameExeNotFound :
-                    error == Error.SneakyDllNotFound ? LText.GameVersionsWindow.Error_SneakyDllNotFound :
+                    error == Error.FileThatContainsGameVersionNotFound ? GetLocalized_FileThatContainsGameVersionNotFound(gameIndex) :
                     error == Error.GameVersionNotFound ? LText.GameVersionsWindow.Error_GameVersionNotFound :
                     // @GENGAMES: Thief3 version string "Sneaky Upgrade" prefix
                     gameIndex == GameIndex.Thief3 ? "Sneaky Upgrade " + version : version;

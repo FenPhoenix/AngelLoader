@@ -19,8 +19,7 @@ internal enum Error
     GeneralSneakyOptionsIniError,
     SneakyOptionsNotFound,
     GameExeNotSpecified,
-    GameExeNotFound,
-    SneakyDllNotFound,
+    FileThatContainsGameVersionNotFound,
     GameVersionNotFound,
 }
 

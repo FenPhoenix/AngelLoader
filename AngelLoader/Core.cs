@@ -1974,33 +1974,33 @@ internal static class Core
 
         // @T1R: Find out the situation here with the game version
         bool gameIsT3 = gameIndex == GameIndex.Thief3;
-        string exeToSearch;
+        string fileToSearch;
         if (gameIsT3)
         {
             // TODO: If Sneaky.dll not found, just use the version from specified exe and don't say "Sneaky Upgrade" before it
             try
             {
-                exeToSearch = Path.Combine(Config.GetGamePath(GameIndex.Thief3), Paths.SneakyDll);
+                fileToSearch = Path.Combine(Config.GetGamePath(GameIndex.Thief3), Paths.SneakyDll);
             }
             catch
             {
-                return (Error.SneakyDllNotFound, null, "");
+                return (Error.FileThatContainsGameVersionNotFound, null, "");
             }
         }
         else
         {
-            exeToSearch = gameExe;
+            fileToSearch = gameExe;
         }
 
         FileVersionInfo vi;
         try
         {
             // This thing does a File.Exists() check itself, so no need to do any duplicate ones beforehand
-            vi = FileVersionInfo.GetVersionInfo(exeToSearch);
+            vi = FileVersionInfo.GetVersionInfo(fileToSearch);
         }
         catch (FileNotFoundException)
         {
-            return (gameIsT3 ? Error.SneakyDllNotFound : Error.GameExeNotFound, null, "");
+            return (Error.FileThatContainsGameVersionNotFound, null, "");
         }
 
         Version? version;
