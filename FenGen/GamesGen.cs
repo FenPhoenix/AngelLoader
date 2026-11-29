@@ -51,7 +51,7 @@ internal static class Games
 
                 if (gameAttr != null)
                 {
-                    const int reqArgCount = 9;
+                    const int reqArgCount = 10;
 
                     if (gameAttr.ArgumentList is not { Arguments.Count: reqArgCount })
                     {
@@ -67,6 +67,7 @@ internal static class Games
                     bool supportsLanguages = GetBoolParamValue(gameAttr, 6);
                     bool supportsResourceDetection = GetBoolParamValue(gameAttr, 7);
                     bool requiresBackupPath = GetBoolParamValue(gameAttr, 8);
+                    string versionPrefix = GetStringParamValue(gameAttr, 9);
 
                     ret.GamePrefixes.Add(prefixArg);
                     ret.SteamIds.Add(steamIdArg);
@@ -77,6 +78,7 @@ internal static class Games
                     ret.SupportsLanguages.Add(supportsLanguages);
                     ret.SupportsResourceDetection.Add(supportsResourceDetection);
                     ret.RequiresBackupPath.Add(requiresBackupPath);
+                    ret.VersionPrefix.Add(versionPrefix);
                 }
             }
             else
@@ -190,6 +192,8 @@ internal static class Games
         WriteBoolSection("_supportsLanguages", "GameSupportsLanguages", "LanguageSupporting", Cache.GamesEnum.SupportsLanguages);
         WriteBoolSection("_supportsResourceDetection", "GameSupportsResourceDetection", "ResourceDetectionSupporting", Cache.GamesEnum.SupportsResourceDetection);
         WriteBoolSection("_requiresBackupPath", "GameRequiresBackupPath", "BackupPathRequiring", Cache.GamesEnum.RequiresBackupPath);
+
+        WriteArrayAndGetter("_versionPrefixes", "GetVersionPrefix", Cache.GamesEnum.VersionPrefix);
 
         w.WL("#endregion");
 

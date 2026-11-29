@@ -187,7 +187,8 @@ public static class FenGenAttributes
 
     [Conditional("compile_FenGen_attributes")]
     [AttributeUsage(AttributeTargets.Field)]
-    public sealed class FenGenGameAttribute(
+    public sealed class FenGenGameAttribute
+    (
         string prefix,
         string steamId,
         string editorName,
@@ -196,7 +197,9 @@ public static class FenGenAttributes
         bool supportsImport,
         bool supportsLanguages,
         bool supportsResourceDetection,
-        bool requiresBackupPath) : Attribute;
+        bool requiresBackupPath,
+        string versionPrefix
+    ): Attribute;
 
     #endregion
 

@@ -68,6 +68,7 @@ internal sealed class GameSourceEnum
     internal readonly List<bool> SupportsLanguages = new();
     internal readonly List<bool> SupportsResourceDetection = new();
     internal readonly List<bool> RequiresBackupPath = new();
+    internal readonly List<string> VersionPrefix = new();
     internal string EnumType = "";
 }
 

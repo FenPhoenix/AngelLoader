@@ -425,5 +425,21 @@ public static partial class GameSupport
 
     #endregion
 
+    #region GetVersionPrefix
+
+    private static readonly String[] _versionPrefixes =
+    {
+        "",
+        "",
+        "Sneaky Upgrade",
+        "",
+        "",
+        "",
+    };
+
+    public static String GetVersionPrefix(GameIndex index) => _versionPrefixes[(byte)index];
+
+    #endregion
+
     #endregion
 }

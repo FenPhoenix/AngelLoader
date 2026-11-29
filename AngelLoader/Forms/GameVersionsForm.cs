@@ -98,13 +98,12 @@ public sealed class GameVersionsForm : DarkFormBase
 
             if (!Config.GetGameExe(gameIndex).IsEmpty())
             {
-                // @T1R: Game versions (form)
+                string versionPrefix = GetVersionPrefix(gameIndex);
                 (Error error, _, string version) = Core.GetGameVersion((GameIndex)i);
                 textBox.Text =
                     error == Error.FileThatContainsGameVersionNotFound ? GetLocalized_FileThatContainsGameVersionNotFound(gameIndex) :
                     error == Error.GameVersionNotFound ? LText.GameVersionsWindow.Error_GameVersionNotFound :
-                    // @GENGAMES: Thief3 version string "Sneaky Upgrade" prefix
-                    gameIndex == GameIndex.Thief3 ? "Sneaky Upgrade " + version : version;
+                    !versionPrefix.IsWhiteSpace() ? GetVersionPrefix(gameIndex).Trim() + " " + version : version;
             }
             else
             {

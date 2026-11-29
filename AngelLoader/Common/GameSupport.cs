@@ -39,7 +39,8 @@ public static partial class GameSupport
             supportsImport: true,
             supportsLanguages: true,
             supportsResourceDetection: true,
-            requiresBackupPath: true)]
+            requiresBackupPath: true,
+            versionPrefix: "")]
         Thief1 = 1 << 0,
 
         [FenGenGame(
@@ -51,7 +52,8 @@ public static partial class GameSupport
             supportsImport: true,
             supportsLanguages: true,
             supportsResourceDetection: true,
-            requiresBackupPath: true)]
+            requiresBackupPath: true,
+            versionPrefix: "")]
         Thief2 = 1 << 1,
 
         [FenGenGame(
@@ -63,7 +65,8 @@ public static partial class GameSupport
             supportsImport: true,
             supportsLanguages: false,
             supportsResourceDetection: false,
-            requiresBackupPath: true)]
+            requiresBackupPath: true,
+            versionPrefix: "Sneaky Upgrade")]
         Thief3 = 1 << 2,
 
         [FenGenGame(
@@ -75,7 +78,8 @@ public static partial class GameSupport
             supportsImport: true,
             supportsLanguages: true,
             supportsResourceDetection: true,
-            requiresBackupPath: true)]
+            requiresBackupPath: true,
+            versionPrefix: "")]
         SS2 = 1 << 3,
 
         [FenGenGame(
@@ -87,7 +91,8 @@ public static partial class GameSupport
             supportsImport: false,
             supportsLanguages: false,
             supportsResourceDetection: false,
-            requiresBackupPath: false)]
+            requiresBackupPath: false,
+            versionPrefix: "")]
         TDM = 1 << 4,
 
         // @T1R: Change as needed before release.
@@ -101,7 +106,8 @@ public static partial class GameSupport
             supportsImport: false,
             supportsLanguages: false,
             supportsResourceDetection: false,
-            requiresBackupPath: false)]
+            requiresBackupPath: false,
+            versionPrefix: "")]
         T1R = 1 << 5,
 
         [FenGenIgnore]
