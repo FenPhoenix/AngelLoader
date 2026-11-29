@@ -447,7 +447,10 @@ internal static class FMScan
 
                         bool gameSup = scannedFM.Game != ScannerGame.Unsupported;
 
-                        if (fms[i].ForceFullScan || scanOptions.ScanTitle)
+                        bool forceFullScan = fms[i].ForceFullScan;
+                        Game game = ScannerGameToGame(scannedFM.Game);
+
+                        if (forceFullScan || scanOptions.ScanTitle)
                         {
                             fm.Title =
                                 !scannedFM.Title.IsEmpty() ? scannedFM.Title
@@ -464,21 +467,18 @@ internal static class FMScan
                             }
                         }
 
-                        if (fms[i].ForceFullScan || scanOptions.ScanSize)
+                        if (forceFullScan || scanOptions.ScanSize)
                         {
                             fm.SizeBytes = gameSup ? scannedFM.Size ?? 0 : 0;
                         }
-                        if (fms[i].ForceFullScan || scanOptions.ScanReleaseDate)
+                        if (forceFullScan || scanOptions.ScanReleaseDate)
                         {
                             fm.ReleaseDate.DateTime = gameSup ? scannedFM.LastUpdateDate : null;
                         }
-                        if (fms[i].ForceFullScan || scanOptions.ScanCustomResources)
+                        if (forceFullScan || scanOptions.ScanCustomResources)
                         {
                             #region This exact setup is needed to get identical results to the old method. Don't change.
-                            // We don't scan custom resources for Thief 3, so they should never be set in that case.
-                            if (gameSup &&
-                                scannedFM.Game != ScannerGame.Thief3 &&
-                                scannedFM.Game != ScannerGame.TDM)
+                            if (gameSup && GameSupportsResourceDetection(game))
                             {
                                 fm.SetResource(CustomResources.Map, scannedFM.HasMap == true);
                                 fm.SetResource(CustomResources.Automap, scannedFM.HasAutomap == true);
@@ -499,17 +499,17 @@ internal static class FMScan
                             #endregion
                         }
 
-                        if (fms[i].ForceFullScan || scanOptions.ScanAuthor)
+                        if (forceFullScan || scanOptions.ScanAuthor)
                         {
                             fm.Author = gameSup ? scannedFM.Author : "";
                         }
 
-                        if (fms[i].ForceFullScan || scanOptions.ScanGameType)
+                        if (forceFullScan || scanOptions.ScanGameType)
                         {
-                            fm.Game = ScannerGameToGame(scannedFM.Game);
+                            fm.Game = game;
                         }
 
-                        if (fms[i].ForceFullScan || scanOptions.ScanTags)
+                        if (forceFullScan || scanOptions.ScanTags)
                         {
                             string tagsString = gameSup ? scannedFM.TagsString : "";
 
@@ -522,7 +522,7 @@ internal static class FMScan
                             }
                         }
 
-                        if (fms[i].ForceFullScan || scanOptions.ScanMissionCount)
+                        if (forceFullScan || scanOptions.ScanMissionCount)
                         {
                             fm.MisCount = gameSup ? scannedFM.MissionCount ?? -1 : -1;
 
