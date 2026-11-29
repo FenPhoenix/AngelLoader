@@ -147,7 +147,7 @@ public sealed class ScreenshotWatcher(GameIndex gameIndex)
 
         if (screenshotsParentDir.IsEmpty()) return;
 
-        string fmPlusScreenshotsPathSegment = "/" + screenshotsParentDir + "/screenshots";
+        string fmPlusScreenshotsPathSegment = "/" + screenshotsParentDir + "/" + ScreenshotsDirName;
         if (fullPath.ContainsI(fmPlusScreenshotsPathSegment + "/") ||
             fullPath.PathEndsWithI(fmPlusScreenshotsPathSegment))
         {
@@ -309,7 +309,7 @@ internal static class Screenshots
                 so we'd have a performance issue too. It's not even close to worth it to try to do this, so we're
                 just not supporting central screenshots for Thief 3 right now.
                 */
-                string ssPath = Path.Combine(screenshotsDirParentPath, "screenshots");
+                string ssPath = Path.Combine(screenshotsDirParentPath, ScreenshotsDirName);
                 DirectoryInfo di = new(ssPath);
                 // Standard practice is to let the GetFiles() call throw if the directory doesn't exist, but for
                 // some reason that takes ~30ms whereas this check is <2ms (cold) to <.1ms (warm).

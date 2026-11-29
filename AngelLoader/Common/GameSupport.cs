@@ -176,6 +176,10 @@ public static partial class GameSupport
 
     #endregion
 
+    // Screenshots dir name is the same for all currently supported games. Make it per-game if we need to in the
+    // future.
+    public const string ScreenshotsDirName = "screenshots";
+
     // @T1R: Does T1R need game dir write access?
     internal static bool GameDirNeedsWriteAccess(GameIndex gameIndex, bool? suIsPortable = null)
     {
