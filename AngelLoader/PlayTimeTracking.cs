@@ -120,6 +120,11 @@ public sealed class TimeTrackingProcess(GameIndex gameIndex)
         }
     }
 
+    /// <summary>
+    /// Exists because the main one is async, and so we can call this non-async one to avoid having to have the
+    /// calling function be async.
+    /// </summary>
+    /// <param name="startInfo"></param>
     public void StartNonSteamWithNoTrackedFM(ProcessStartInfo startInfo)
     {
         InitStart(startInfo, null);
@@ -127,6 +132,7 @@ public sealed class TimeTrackingProcess(GameIndex gameIndex)
         try
         {
             StartProcessNonSteam(startInfo);
+            _stopwatch.Reset();
         }
         catch
         {

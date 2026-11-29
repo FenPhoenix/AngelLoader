@@ -995,17 +995,8 @@ internal static partial class FMInstallAndPlay
                 Arguments = !args.IsEmpty() ? args : "",
             };
 
-            if (gameIndex == GameIndex.TDM)
-            {
-                PlayTimeTracking.GetTimeTrackingProcess(gameIndex).StartNonSteamWithNoTrackedFM(startInfo);
-            }
-            else
-            {
-                bool success = await PlayTimeTracking.GetTimeTrackingProcess(gameIndex).Start(startInfo, null, steam, gameExe);
-                return success;
-            }
-
-            return true;
+            bool success = await PlayTimeTracking.GetTimeTrackingProcess(gameIndex).Start(startInfo, null, steam, gameExe);
+            return success;
         }
         catch (Exception ex)
         {
