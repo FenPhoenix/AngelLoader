@@ -2196,7 +2196,9 @@ internal static partial class FMInstallAndPlay
                 diff every single one with the backup set to see if any have changed outside conversion. That's
                 insanely slow, so excluding audio from backup is probably the better option.
                 */
-                if (!ConfigStoredGameIsNewDark128OrAbove(fmData.GameIndex) || Config.ConvertMP3sToWAVsOnInstall_ND128)
+                bool nd128 = ConfigStoredGameIsNewDark128OrAbove(fmData.GameIndex);
+
+                if (!nd128 || Config.ConvertMP3sToWAVsOnInstall_ND128)
                 {
                     FMAudio.ConvertAsPartOfInstall(
                         validAudioConvertibleFM,
@@ -2218,7 +2220,7 @@ internal static partial class FMInstallAndPlay
 
                 cancellationToken.ThrowIfCancellationRequested();
 
-                if (!ConfigStoredGameIsNewDark128OrAbove(fmData.GameIndex) && Config.ConvertWAVsTo16BitOnInstall)
+                if (!nd128 && Config.ConvertWAVsTo16BitOnInstall)
                 {
                     FMAudio.ConvertAsPartOfInstall(
                         validAudioConvertibleFM,
