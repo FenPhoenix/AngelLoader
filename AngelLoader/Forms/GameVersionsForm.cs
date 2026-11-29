@@ -104,6 +104,7 @@ public sealed class GameVersionsForm : DarkFormBase
                     error == Error.GameExeNotFound ? LText.GameVersionsWindow.Error_GameExeNotFound :
                     error == Error.SneakyDllNotFound ? LText.GameVersionsWindow.Error_SneakyDllNotFound :
                     error == Error.GameVersionNotFound ? LText.GameVersionsWindow.Error_GameVersionNotFound :
+                    // @GENGAMES: Thief3 version string "Sneaky Upgrade" prefix
                     gameIndex == GameIndex.Thief3 ? "Sneaky Upgrade " + version : version;
             }
             else

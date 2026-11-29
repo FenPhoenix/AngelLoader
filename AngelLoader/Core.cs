@@ -1973,13 +1973,9 @@ internal static class Core
         if (gameExe.IsWhiteSpace()) return (Error.GameExeNotSpecified, null, "");
 
         // @T1R: Find out the situation here with the game version
-        bool gameIsNormal = GameIsDark(gameIndex) || gameIndex == GameIndex.TDM;
+        bool gameIsT3 = gameIndex == GameIndex.Thief3;
         string exeToSearch;
-        if (gameIsNormal)
-        {
-            exeToSearch = gameExe;
-        }
-        else
+        if (gameIsT3)
         {
             // TODO: If Sneaky.dll not found, just use the version from specified exe and don't say "Sneaky Upgrade" before it
             try
@@ -1991,6 +1987,10 @@ internal static class Core
                 return (Error.SneakyDllNotFound, null, "");
             }
         }
+        else
+        {
+            exeToSearch = gameExe;
+        }
 
         FileVersionInfo vi;
         try
@@ -2000,7 +2000,7 @@ internal static class Core
         }
         catch (FileNotFoundException)
         {
-            return (gameIsNormal ? Error.GameExeNotFound : Error.SneakyDllNotFound, null, "");
+            return (gameIsT3 ? Error.SneakyDllNotFound : Error.GameExeNotFound, null, "");
         }
 
         Version? version;
