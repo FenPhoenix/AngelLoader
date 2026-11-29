@@ -259,8 +259,6 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
         LangGroupBox = AppearancePage.LanguageGroupBox;
         LangComboBox = AppearancePage.LanguageComboBox;
 
-        // @GENGAMES (Settings): Begin
-
         #region Instantiate control arrays
 
         GameExeLabels = PathsPage.GameExeLabels;
@@ -272,7 +270,7 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
         GameWebSearchUrlTextBoxes = OtherPage.GameWebSearchUrlTextBoxes;
         GameWebSearchUrlResetButtons = OtherPage.GameWebSearchUrlResetButtons;
 
-        // @GENGAMES (Settings): We've traded one form of jank for another
+        // NOTE: Settings: We've traded one form of jank for another
         // In our quest to be fast and lean, we're using arrays instead of lists here. That means we have to
         // do this hideous SupportedGameCount + n thing instead of just being able to say AddRange(games)
         // then Add(whatever else) afterwards.
@@ -298,8 +296,6 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
         ErrorableControls[SupportedGameCount + 2] = PathsPage.FMArchivePathsListBox;
 
         #endregion
-
-        // @GENGAMES (Settings): End
 
         #endregion
 
