@@ -60,7 +60,7 @@ public sealed partial class PathsPage : UserControlCustom, Interfaces.ISettingsP
             {
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 Location = new Point(336, labelY + 15),
-                TabIndex = baseTabIndex += 1
+                TabIndex = baseTabIndex + 1
             };
 
             GameExeLabels[i] = exeLabel;
@@ -115,13 +115,8 @@ public sealed partial class PathsPage : UserControlCustom, Interfaces.ISettingsP
         PathsToGameExesGroupBox.Height = GameExeTextBoxes[^1].Bottom + GameRequirementsLabel.Height + 34;
 
         int moveDownBy = PathsToGameExesGroupBox.Height - oldHeight;
-        foreach (Control c in ActualPathsPanel.Controls)
-        {
-            if (c.Top > PathsToGameExesGroupBox.Top)
-            {
-                c.Top += moveDownBy;
-            }
-        }
+
+        ControlUtils.MoveLowerControlsDownToFit(ActualPathsPanel, PathsToGameExesGroupBox, moveDownBy);
     }
 
     public void SetVScrollPos(int value) => PagePanel.VerticalScroll.Value = value.Clamp(PagePanel.VerticalScroll.Minimum, PagePanel.VerticalScroll.Maximum);

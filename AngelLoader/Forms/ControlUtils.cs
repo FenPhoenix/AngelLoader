@@ -1128,4 +1128,22 @@ internal static class ControlUtils
             SystemInformation.VerticalScrollBarArrowHeight
         );
     }
+
+    internal static void MoveLowerControlsDownToFit(Control container, Control topControl, int moveDownBy)
+    {
+        foreach (Control c in container.Controls)
+        {
+            if (c.Top > topControl.Top)
+            {
+                // Controls might change width when being moved, for some insane reason. So force them back to
+                // their previous width.
+                int oldWidth = c.Width;
+                c.Top += moveDownBy;
+                if (c.Width != oldWidth)
+                {
+                    c.Width = oldWidth;
+                }
+            }
+        }
+    }
 }

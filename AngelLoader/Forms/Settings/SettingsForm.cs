@@ -268,33 +268,9 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
         GameExeBrowseButtons = PathsPage.GameExeBrowseButtons;
         GameUseSteamCheckBoxes = PathsPage.GameUseSteamCheckBoxes;
 
-        GameWebSearchUrlLabels = new DarkLabel[SupportedGameCount]
-        {
-            OtherPage.T1WebSearchUrlLabel,
-            OtherPage.T2WebSearchUrlLabel,
-            OtherPage.T3WebSearchUrlLabel,
-            OtherPage.SS2WebSearchUrlLabel,
-            OtherPage.TDMWebSearchUrlLabel,
-            OtherPage.T1RWebSearchUrlLabel,
-        };
-        GameWebSearchUrlTextBoxes = new DarkTextBox[SupportedGameCount]
-        {
-            OtherPage.T1WebSearchUrlTextBox,
-            OtherPage.T2WebSearchUrlTextBox,
-            OtherPage.T3WebSearchUrlTextBox,
-            OtherPage.SS2WebSearchUrlTextBox,
-            OtherPage.TDMWebSearchUrlTextBox,
-            OtherPage.T1RWebSearchUrlTextBox,
-        };
-        GameWebSearchUrlResetButtons = new DarkButton[SupportedGameCount]
-        {
-            OtherPage.T1WebSearchUrlResetButton,
-            OtherPage.T2WebSearchUrlResetButton,
-            OtherPage.T3WebSearchUrlResetButton,
-            OtherPage.SS2WebSearchUrlResetButton,
-            OtherPage.TDMWebSearchUrlResetButton,
-            OtherPage.T1RWebSearchUrlResetButton,
-        };
+        GameWebSearchUrlLabels = OtherPage.GameWebSearchUrlLabels;
+        GameWebSearchUrlTextBoxes = OtherPage.GameWebSearchUrlTextBoxes;
+        GameWebSearchUrlResetButtons = OtherPage.GameWebSearchUrlResetButtons;
 
         // @GENGAMES (Settings): We've traded one form of jank for another
         // In our quest to be fast and lean, we're using arrays instead of lists here. That means we have to
