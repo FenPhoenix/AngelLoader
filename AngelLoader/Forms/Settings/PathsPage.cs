@@ -30,6 +30,13 @@ public sealed partial class PathsPage : UserControlCustom, Interfaces.ISettingsP
         InitSlim();
 #endif
 
+        /*
+        @PERF_TODO: We take a few milliseconds hit here by doing this outside a suspend block, but we don't want
+        to suspend for reasons (too brittle with having to suspend multiple things, and also seems to break the
+        layout in quick testing). Just leave it as is for now... the Settings window is already slow to come up
+        anyway, and no one will notice a few extra milliseconds.
+        */
+
         BackupHelpPictureBox.Image = Images.HelpSmall;
         BackupHelpTDMPictureBox.Image = Images.TDM_16();
 
