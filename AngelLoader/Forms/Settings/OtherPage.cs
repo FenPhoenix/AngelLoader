@@ -18,7 +18,7 @@ public sealed partial class OtherPage : UserControlCustom, Interfaces.ISettingsP
 #else
         InitSlim();
 #endif
-        int groupBoxWidth = WebSearchGroupBox.Width;
+        int containerWidth = WebSearchGroupBox.Width;
 
         for (
             int i = 0,
@@ -39,14 +39,14 @@ public sealed partial class OtherPage : UserControlCustom, Interfaces.ISettingsP
             {
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 Location = new Point(16, labelY + 16),
-                Size = new Size(groupBoxWidth - 48, 20),
+                Size = new Size(containerWidth - 48, 20),
                 TabIndex = baseTabIndex
             };
 
             DarkButton button = new()
             {
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Location = new Point(groupBoxWidth - 31, labelY + 15),
+                Location = new Point(containerWidth - 31, labelY + 15),
                 Size = new Size(22, 22),
                 TabIndex = baseTabIndex + 1
             };

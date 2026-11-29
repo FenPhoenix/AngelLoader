@@ -33,6 +33,8 @@ public sealed partial class PathsPage : UserControlCustom, Interfaces.ISettingsP
         BackupHelpPictureBox.Image = Images.HelpSmall;
         BackupHelpTDMPictureBox.Image = Images.TDM_16();
 
+        int containerWidth = PathsToGameExesGroupBox.Width;
+
         for (
             int i = 0,
             labelY = 24,
@@ -52,14 +54,14 @@ public sealed partial class PathsPage : UserControlCustom, Interfaces.ISettingsP
             {
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 Location = new Point(16, labelY + 16),
-                Size = new Size(320, 20),
+                Size = new Size(containerWidth - 90, 20),
                 TabIndex = baseTabIndex
             };
 
             StandardButton exeBrowseButton = new()
             {
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Location = new Point(336, labelY + 15),
+                Location = new Point(containerWidth - 88, labelY + 15),
                 TabIndex = baseTabIndex + 1
             };
 
