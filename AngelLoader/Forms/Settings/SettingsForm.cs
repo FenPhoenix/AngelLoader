@@ -990,8 +990,8 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
                     PathsPage.HackyHeight +
                     LangGroupBox.Height +
                     BottomFLP.Height +
-                    // Can't get an exact height and I'm tired of dealing with it, so just add margin enough to
-                    // get it fully shown without scroll bars and call it done.
+                    // Can't get an exact height and I'm tired of dealing with it, so just add enough of a margin
+                    // to get it fully shown without scroll bars and call it done.
                     80,
                     screenBounds.Height)
             );

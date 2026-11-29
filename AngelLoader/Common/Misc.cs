@@ -210,6 +210,8 @@ public static partial class Misc
 
         #region Settings window
 
+        // Used only as a last-resort fallback - it fits on a 720p screen, but is a really bad size for anything
+        // larger. The Settings window tries to size itself to fit the Initial Settings contents on first startup.
         internal static readonly Size SettingsWindowSize = new Size(710, 708);
         internal const int SettingsWindowSplitterDistance = 155;
 
