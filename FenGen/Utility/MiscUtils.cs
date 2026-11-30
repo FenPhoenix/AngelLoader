@@ -572,8 +572,8 @@ internal static partial class Misc
 
     internal static string ParamTypeToString(ParamType paramType) => paramType switch
     {
-        ParamType.String => "String",
-        ParamType.Bool => "Boolean",
+        ParamType.String => "string",
+        ParamType.Bool => "bool",
         _ => throw new Exception("Param type not implemented in list ctor converter"),
     };
 
