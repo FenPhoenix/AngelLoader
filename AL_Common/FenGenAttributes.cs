@@ -204,6 +204,22 @@ public static class FenGenAttributes
         string convertSuffix
     ) : Attribute;
 
+    /// <summary>
+    /// The attribute to be placed on game enum fields to specify data about a game. This doesn't prevent you from
+    /// still having to write game-specific code, but it minimizes the places in which you need to do so.
+    /// </summary>
+    /// <param name="prefix">Used in .ini files for prefixing to per-game fields. Use one that doesn't start with another; for example, if you have one prefix as "T1" then don't make another that's "T1R".</param>
+    /// <param name="steamId">The numeric id of this game on Steam. Leave blank if this game is not on Steam.</param>
+    /// <param name="editorName">Used for finding the editor executable on disk. The editor executable will be the first .exe file found whose filename contains this string. Leave blank if this game doesn't have an editor, or you don't support its editor.</param>
+    /// <param name="isDarkEngine">Set to <see langword="true"/> if this is a Dark Engine game.</param>
+    /// <param name="isDarkThief">Set to <see langword="true"/> if this is a Dark Engine Thief game.</param>
+    /// <param name="supportsMods">Set to <see langword="true"/> if this game supports enabling or disabling mods via the API.</param>
+    /// <param name="supportsImport">Set to <see langword="true"/> if this game supports importing data from other loaders.</param>
+    /// <param name="supportsLanguages">Set to <see langword="true"/> if this game supports managing languages via the API.</param>
+    /// <param name="supportsResourceDetection">Set to <see langword="true"/> if the FM scanner supports detecting the use of various custom resources in fan missions for this game.</param>
+    /// <param name="requiresBackupPath">Set to <see langword="true"/> if FMs for this game can be uninstalled and backed up, and therefore require a backup path to be specified.</param>
+    /// <param name="versionPrefix">Versions will be displayed with this prefix in the Game Versions window (for example, "Sneaky Upgrade 1.1.12.0" instead of "1.1.12.0"). Leave blank if this game shouldn't display a version prefix.</param>
+    /// <param name="requiresInstalledDir30CharTruncation">Set to <see langword="true"/> if FM installed folder names for this game are required to follow the NewDark standard of being 30 characters or less.</param>
     [Conditional("compile_FenGen_attributes")]
     [AttributeUsage(AttributeTargets.Field)]
     public sealed class FenGenGameAttribute
