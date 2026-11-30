@@ -276,12 +276,20 @@ public static class FenGenAttributes
         bool requiresBackupPath,
         [FenGenGameParam
         (
-            countName:"",
+            countName: "",
             arrayName: "_versionPrefixes",
             getterName: "GetVersionPrefix",
             convertSuffix: ""
         )]
-        string versionPrefix
+        string versionPrefix,
+        [FenGenGameParam
+        (
+            countName: "InstalledDir30CharTruncationRequiringGames",
+            arrayName: "_installedDir30CharTruncation",
+            getterName: "GetRequiresInstalledDir30CharTruncation",
+            convertSuffix: "InstalledDir30CharTruncationRequiring"
+        )]
+        bool requiresInstalledDir30CharTruncation
     ) : Attribute;
 
     #endregion

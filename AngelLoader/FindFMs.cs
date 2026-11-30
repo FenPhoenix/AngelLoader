@@ -706,7 +706,7 @@ internal static class FindFMs
             FanMission fm = FMDataIniList[i];
             if (!hash.Add(fm.InstalledDir))
             {
-                bool truncate = fm.Game != Game.Thief3;
+                bool truncate = GetRequiresInstalledDir30CharTruncation(fm.Game);
                 for (int j = 0; ; j++)
                 {
                     // Yeah, this'll never happen, but hey
@@ -771,7 +771,7 @@ internal static class FindFMs
 
                 if (fm.InstalledDir.IsEmpty())
                 {
-                    bool truncate = fm.Game != Game.Thief3;
+                    bool truncate = GetRequiresInstalledDir30CharTruncation(fm.Game);
                     fm.InstalledDir = fm.Archive.ToInstDirNameFMSel(instDirNameContext, truncate);
                 }
             }
@@ -784,7 +784,7 @@ internal static class FindFMs
 
                 if (fm.InstalledDir.IsEmpty())
                 {
-                    bool truncate = fm.Game != Game.Thief3;
+                    bool truncate = GetRequiresInstalledDir30CharTruncation(fm.Game);
                     fm.InstalledDir = fm.Archive.ToInstDirNameFMSel(instDirNameContext, truncate);
                 }
             }
@@ -881,7 +881,7 @@ internal static class FindFMs
             // Now that I know the NoArchive value can be set back in MergeNewArchiveFMs, I wonder if this is
             // wholly or at least partially unnecessary. If we don't have an archive name by this point, do
             // we therefore already know this is not going to find anything?
-            bool truncate = fm.Game != Game.Thief3;
+            bool truncate = GetRequiresInstalledDir30CharTruncation(fm.Game);
 
             if (!context.GetInstDirFMSelToArchives(archives, truncate).TryGetValue(fm.InstalledDir, out string? tryArchive) &&
                 !context.GetInstDirNDLTruncatedToArchives(archives).TryGetValue(fm.InstalledDir, out tryArchive) &&

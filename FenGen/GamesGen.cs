@@ -143,11 +143,9 @@ internal static class Games
 
                 if (gameAttr != null)
                 {
-                    const int reqArgCount = 10;
-
-                    if (gameAttr.ArgumentList is not { Arguments.Count: reqArgCount })
+                    if (gameAttr.ArgumentList == null)
                     {
-                        ThrowErrorAndTerminate(nameof(GenAttributes.FenGenGame) + " had other than " + reqArgCount + " args");
+                        ThrowErrorAndTerminate(nameof(GenAttributes.FenGenGame) + " had no args - must have at least one");
                     }
 
                     for (int paramI = 0; paramI < ret.SourceParams.Count; paramI++)
