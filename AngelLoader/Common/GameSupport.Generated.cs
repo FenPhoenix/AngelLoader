@@ -12,6 +12,7 @@ public static partial class GameSupport
 
     public const int SupportedGameCount = 6;
     public const int DarkGameCount = 3;
+    public const int DarkThiefGameCount = 2;
     public const int ModSupportingGameCount = 3;
     public const int ImportSupportingGameCount = 4;
     public const int LanguageSupportingGameCount = 3;
@@ -173,6 +174,54 @@ public static partial class GameSupport
     public static bool ConvertsToKnownButNotDark(this Game game, out GameIndex gameIndex)
     {
         if (GameIsKnownAndSupported(game) && !GameIsDark(game))
+        {
+            gameIndex = GameToGameIndex(game);
+            return true;
+        }
+        else
+        {
+            gameIndex = default;
+            return false;
+        }
+    }
+
+    #endregion
+
+    #region GameIsDarkThief
+
+    private static readonly bool[] _isDarkThief_Array =
+    {
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+    };
+
+    public static bool GameIsDarkThief(GameIndex index) => _isDarkThief_Array[(byte)index];
+
+    public static bool GameIsDarkThief(Game game) =>
+        game.ConvertsToKnownAndSupported(out GameIndex gameIndex) &&
+        GameIsDarkThief(gameIndex);
+
+    public static bool ConvertsToDarkThief(this Game game, out GameIndex gameIndex)
+    {
+        if (GameIsDarkThief(game))
+        {
+            gameIndex = GameToGameIndex(game);
+            return true;
+        }
+        else
+        {
+            gameIndex = default;
+            return false;
+        }
+    }
+
+    public static bool ConvertsToKnownButNotDarkThief(this Game game, out GameIndex gameIndex)
+    {
+        if (GameIsKnownAndSupported(game) && !GameIsDarkThief(game))
         {
             gameIndex = GameToGameIndex(game);
             return true;

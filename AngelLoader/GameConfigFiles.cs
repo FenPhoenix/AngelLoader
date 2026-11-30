@@ -351,8 +351,8 @@ internal static class GameConfigFiles
                     }
                     else if (gameIndex == GameIndex.Thief3)
                     {
-                        // For Thief 3, we actually just need SneakyOptions.ini. The game itself existing
-                        // is not technically a requirement.
+                        // For Thief 3, we actually just need SneakyOptions.ini. The game itself existing is not
+                        // technically a requirement.
                         SetT3FMSelector(out _, resetSelector: true);
                     }
                 }
@@ -399,7 +399,7 @@ internal static class GameConfigFiles
     */
     internal static void FixCharacterDetailLine(GameIndex gameIndex, List<string>? camModIniLines = null)
     {
-        if (gameIndex is not GameIndex.Thief1 and not GameIndex.Thief2) return;
+        if (!GameIsDarkThief(gameIndex)) return;
 
         if (!Config.EnableCharacterDetailFix) return;
 

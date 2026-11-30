@@ -238,6 +238,13 @@ public static class FenGenAttributes
         bool isDarkEngine,
         [FenGenGameParam
         (
+            countName: "DarkThiefGameCount",
+            getterName: "GameIsDarkThief",
+            convertSuffix: "DarkThief"
+        )]
+        bool isDarkThief,
+        [FenGenGameParam
+        (
             countName: "ModSupportingGameCount",
             getterName: "GameSupportsMods",
             convertSuffix: "ModSupporting"

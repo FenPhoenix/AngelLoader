@@ -1973,9 +1973,8 @@ internal static class Core
         if (gameExe.IsWhiteSpace()) return (Error.GameExeNotSpecified, null, "");
 
         // @T1R: Find out the situation here with the game version
-        bool gameIsT3 = gameIndex == GameIndex.Thief3;
         string fileToSearch;
-        if (gameIsT3)
+        if (gameIndex == GameIndex.Thief3)
         {
             // TODO: If Sneaky.dll not found, just use the version from specified exe and don't say "Sneaky Upgrade" before it
             try

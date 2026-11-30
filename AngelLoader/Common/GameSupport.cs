@@ -35,6 +35,7 @@ public static partial class GameSupport
             steamId: "211600",
             editorName: "DromEd",
             isDarkEngine: true,
+            isDarkThief: true,
             supportsMods: true,
             supportsImport: true,
             supportsLanguages: true,
@@ -49,6 +50,7 @@ public static partial class GameSupport
             steamId: "211740",
             editorName: "DromEd",
             isDarkEngine: true,
+            isDarkThief: true,
             supportsMods: true,
             supportsImport: true,
             supportsLanguages: true,
@@ -63,6 +65,7 @@ public static partial class GameSupport
             steamId: "6980",
             editorName: "",
             isDarkEngine: false,
+            isDarkThief: false,
             supportsMods: false,
             supportsImport: true,
             supportsLanguages: false,
@@ -77,6 +80,7 @@ public static partial class GameSupport
             steamId: "238210",
             editorName: "ShockEd",
             isDarkEngine: true,
+            isDarkThief: false,
             supportsMods: true,
             supportsImport: true,
             supportsLanguages: true,
@@ -91,6 +95,7 @@ public static partial class GameSupport
             steamId: "",
             editorName: "",
             isDarkEngine: false,
+            isDarkThief: false,
             supportsMods: false,
             supportsImport: false,
             supportsLanguages: false,
@@ -107,6 +112,7 @@ public static partial class GameSupport
             steamId: "4200960",
             editorName: "",
             isDarkEngine: false,
+            isDarkThief: false,
             supportsMods: false,
             supportsImport: false,
             supportsLanguages: false,
@@ -137,20 +143,6 @@ public static partial class GameSupport
         FMScanner.Game.Thief1Remastered => Game.T1R,
         _ => Game.Null,
     };
-
-    internal static bool ConvertsToDarkThief(this Game game, out GameIndex gameIndex)
-    {
-        if (game is Game.Thief1 or Game.Thief2)
-        {
-            gameIndex = GameToGameIndex(game);
-            return true;
-        }
-        else
-        {
-            gameIndex = GameIndex.Thief1;
-            return false;
-        }
-    }
 
     #endregion
 
