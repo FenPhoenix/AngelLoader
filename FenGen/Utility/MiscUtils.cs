@@ -562,25 +562,107 @@ internal static partial class Misc
             .Value!;
     }
 
-    internal static ParamType GetParamType(string paramType)
+    internal const string GameIsKnownAndSupportedFuncName = "GameIsKnownAndSupported";
+    internal const string ConvertsToKnownAndSupportedFuncName = "ConvertsToKnownAndSupported";
+
+    internal static void WriteArrayAndGetter(
+        CodeWriters.IndentingWriter w,
+        GameInfo gameInfo,
+        string arrayName,
+        string getterName,
+        ListOfAllInstancesOfAGivenParamPerGame items,
+        bool addQuotes = true,
+        bool addRegion = true)
     {
-        return
-            paramType is "string" or "String" ? ParamType.String :
-            paramType is "bool" or "Boolean" ? ParamType.Bool :
-            throw new Exception("Unsupported param type");
+        string typeName = items.Param.ParamTypeString;
+        if (addRegion)
+        {
+            w.WL("#region " + getterName);
+            w.WL();
+        }
+        w.WL("private static readonly " + typeName + "[] " + arrayName + " =");
+        WriteListBody_GameEnum(w, items, addQuotes: addQuotes);
+        w.WL("public static " + typeName + " " + getterName + "(" + gameInfo.GameIndexName + " index) => " + arrayName + "[(" + Cache.GamesEnum.EnumType + ")index];");
+        w.WL();
+        if (addRegion)
+        {
+            w.WL("#endregion");
+            w.WL();
+        }
     }
 
-    internal static string ParamTypeToString(ParamType paramType) => paramType switch
+    internal static void WriteGetterForGameNonIndex(
+        CodeWriters.IndentingWriter w,
+        GameInfo gameInfo,
+        string getterName)
     {
-        ParamType.String => "string",
-        ParamType.Bool => "bool",
-        _ => throw new Exception("Param type not implemented in list ctor converter"),
-    };
+        w.WL("public static bool " + getterName + "(" + gameInfo.GameName + " " + gameInfo.GameNameVarCase + ") =>");
+        w.IncrementIndent();
+        w.WL(gameInfo.GameNameVarCase + "." + ConvertsToKnownAndSupportedFuncName + "(out " + gameInfo.GameIndexName + " " + gameInfo.GameIndexNameVarCase + ") &&");
+        w.WL(getterName + "(" + gameInfo.GameIndexNameVarCase + ");");
+        w.DecrementIndent();
+        w.WL();
+    }
 
-    internal static string AttributeParamToString(ParamType paramType, AttributeSyntax attribute, int index) => paramType switch
+    internal static void WriteConvertsToFunction(
+        CodeWriters.IndentingWriter w,
+        GameInfo gameInfo,
+        string convertsToSuffix,
+        string getterName)
     {
-        ParamType.String => GetStringParamValue(attribute, index),
-        ParamType.Bool => GetBoolParamValue(attribute, index) ? "true" : "false",
-        _ => throw new Exception("Param type not added to converter whatever thing"),
-    };
+        w.WL("public static bool ConvertsTo" + convertsToSuffix + "(this " + gameInfo.GameName + " " + gameInfo.GameNameVarCase + ", out " + gameInfo.GameIndexName + " " + gameInfo.GameIndexNameVarCase + ")");
+        w.WL("{");
+        w.WL("if (" + getterName + "(" + gameInfo.GameNameVarCase + "))");
+        w.WL("{");
+        w.WL(gameInfo.GameIndexNameVarCase + " = " + gameInfo.GameToGameIndexFuncName + "(" + gameInfo.GameNameVarCase + ");");
+        w.WL("return true;");
+        w.WL("}");
+        w.WL("else");
+        w.WL("{");
+        w.WL(gameInfo.GameIndexNameVarCase + " = default;");
+        w.WL("return false;");
+        w.WL("}");
+        w.WL("}");
+        w.WL();
+    }
+
+    internal static void WriteConvertsToKnownButNotFunction(
+        CodeWriters.IndentingWriter w,
+        GameInfo gameInfo,
+        string convertsToSuffix,
+        string getterName)
+    {
+        w.WL("public static bool ConvertsToKnownButNot" + convertsToSuffix + "(this " + gameInfo.GameName + " " + gameInfo.GameNameVarCase + ", out " + gameInfo.GameIndexName + " " + gameInfo.GameIndexNameVarCase + ")");
+        w.WL("{");
+        w.WL("if (" + GameIsKnownAndSupportedFuncName + "(" + gameInfo.GameNameVarCase + ") && !" + getterName + "(" + gameInfo.GameNameVarCase + "))");
+        w.WL("{");
+        w.WL(gameInfo.GameIndexNameVarCase + " = " + gameInfo.GameToGameIndexFuncName + "(" + gameInfo.GameNameVarCase + ");");
+        w.WL("return true;");
+        w.WL("}");
+        w.WL("else");
+        w.WL("{");
+        w.WL(gameInfo.GameIndexNameVarCase + " = default;");
+        w.WL("return false;");
+        w.WL("}");
+        w.WL("}");
+        w.WL();
+    }
+
+    internal static void WriteBoolSection(
+        CodeWriters.IndentingWriter w,
+        GameInfo gameInfo,
+        string arrayName,
+        string getterName,
+        string convertsToSuffix,
+        ListOfAllInstancesOfAGivenParamPerGame boolsList)
+    {
+        w.WL("#region " + getterName);
+        w.WL();
+        WriteArrayAndGetter(w, gameInfo, arrayName, getterName, boolsList, addQuotes: false, addRegion: false);
+        WriteGetterForGameNonIndex(w, gameInfo, getterName);
+        WriteConvertsToFunction(w, gameInfo, convertsToSuffix, getterName);
+        WriteConvertsToKnownButNotFunction(w, gameInfo, convertsToSuffix, getterName);
+        w.WL("#endregion");
+        w.WL();
+    }
 }

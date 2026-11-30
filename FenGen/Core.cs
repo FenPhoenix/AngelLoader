@@ -52,12 +52,6 @@ using static FenGen.Misc;
 
 namespace FenGen;
 
-internal enum ParamType
-{
-    String,
-    Bool,
-}
-
 internal sealed class GameParam
 {
     internal readonly ParamType ParamType;
@@ -95,6 +89,27 @@ internal sealed class GameParamInstance
     internal readonly string ParamValue;
 
     public GameParamInstance(string paramValue) => ParamValue = paramValue;
+}
+
+internal sealed class GameInfo
+{
+    internal readonly string GameName;
+    internal readonly string GameNameVarCase;
+    internal readonly string GameIndexName;
+    internal readonly string GameIndexNameVarCase;
+    internal readonly string GameToGameIndexFuncName;
+
+    internal GameInfo(GameSourceEnum gameSourceEnum)
+    {
+        string gameName = gameSourceEnum.Name;
+        string gameIndexName = gameSourceEnum.GameIndexName;
+
+        GameName = gameName;
+        GameNameVarCase = gameName.ToVarCase();
+        GameIndexName = gameIndexName;
+        GameIndexNameVarCase = gameIndexName.ToVarCase();
+        GameToGameIndexFuncName = gameName + "To" + gameIndexName;
+    }
 }
 
 internal sealed class GameSourceEnum
