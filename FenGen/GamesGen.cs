@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -14,9 +15,94 @@ internal static class Games
 
     internal static void Generate(string mainGenDestFile) => WriteGameSupportMainGen(mainGenDestFile);
 
+    private static void FillSourceParamData(GameSourceEnum gameSourceEnum)
+    {
+        string file = Cache.AttributesSourceFile;
+        string code = File.ReadAllText(file);
+        SyntaxTree tree = ParseTextFast(code);
+
+        SyntaxNode[] nodes = tree.GetCompilationUnitRoot().DescendantNodesAndSelf().ToArray();
+        foreach (SyntaxNode n in nodes)
+        {
+            if (!n.IsKind(SyntaxKind.ClassDeclaration)) continue;
+
+            ClassDeclarationSyntax cds = (ClassDeclarationSyntax)n;
+            SyntaxNode? targetClass = IsClassWithIdentifier(cds, "FenGenGameAttribute");
+            if (targetClass == null) continue;
+
+            SyntaxNode? parameterList = targetClass.DescendantNodes().FirstOrDefault(x => x is ParameterListSyntax);
+            if (parameterList == null) continue;
+
+            ParameterListSyntax pls = (ParameterListSyntax)parameterList;
+
+            IEnumerable<ParameterSyntax> paramNodes = pls.ChildNodes().Where(x => x is ParameterSyntax).Cast<ParameterSyntax>();
+
+            foreach (ParameterSyntax paramNode in paramNodes)
+            {
+                if (paramNode.Type == null) continue;
+
+                var attrLists = paramNode.AttributeLists;
+                if (attrLists.Count == 0)
+                {
+                    throw new Exception("A param is missing its attribute in the game attribute class constructor");
+                }
+
+                AttributeListSyntax attributeList = attrLists[0];
+                if (attributeList.Attributes.Count == 0)
+                {
+                    throw new Exception("A param is missing its attribute in the game attribute class constructor");
+                }
+
+                AttributeSyntax attribute = attributeList.Attributes[0];
+
+                if (!GetAttributeName(attribute.Name.ToString(), GenAttributes.FenGenGameParam))
+                {
+                    throw new Exception("All params must have exactly one " + GenAttributes.FenGenGameParam + " attribute and no others");
+                }
+
+                const int reqArgCount = 4;
+
+                if (attribute.ArgumentList is not { Arguments.Count: reqArgCount })
+                {
+                    ThrowErrorAndTerminate(nameof(GenAttributes.FenGenGameParam) + " had other than " + reqArgCount + " args");
+                }
+
+                string countName = attribute.ArgumentList.Arguments[0].ToString();
+
+                gameSourceEnum.SourceParams.Add(
+                new GameParam(
+                    GetParamType(paramNode.Type.ToString()),
+                    paramNode.Identifier.ToString(),
+                    GetStringParamValue(attribute, 0),
+                    GetStringParamValue(attribute, 1),
+                    GetStringParamValue(attribute, 2),
+                    GetStringParamValue(attribute, 3)));
+            }
+            return;
+        }
+
+        return;
+
+        static SyntaxNode? IsClassWithIdentifier(ClassDeclarationSyntax cds, string identifier)
+        {
+            IEnumerable<SyntaxToken> tokens = cds.DescendantTokens();
+            foreach (SyntaxToken token in tokens)
+            {
+                if (token.IsKind(SyntaxKind.IdentifierToken) && GetAttributeName(token.ValueText, identifier))
+                {
+                    return token.Parent;
+                }
+            }
+
+            return null;
+        }
+    }
+
     private static GameSourceEnum ReadGameSourceEnum(string file)
     {
-        var ret = new GameSourceEnum();
+        GameSourceEnum ret = new();
+
+        FillSourceParamData(ret);
 
         string code = File.ReadAllText(file);
         SyntaxTree tree = ParseTextFast(code);
@@ -35,6 +121,12 @@ internal static class Games
         ret.GameIndexName = ((LiteralExpressionSyntax)gameEnumAttr.ArgumentList!.Arguments[0].Expression).Token.ValueText;
 
         ret.Name = gameEnum.Identifier.ToString().Trim();
+
+        foreach (GameParam item in ret.SourceParams)
+        {
+            ret.ListsOfAllInstancesOfAGivenParamPerGame.Add(new ListOfAllInstancesOfAGivenParamPerGame(item));
+        }
+
         for (int i = 0; i < gameEnum.Members.Count; i++)
         {
             var member = gameEnum.Members[i];
@@ -58,27 +150,12 @@ internal static class Games
                         ThrowErrorAndTerminate(nameof(GenAttributes.FenGenGame) + " had other than " + reqArgCount + " args");
                     }
 
-                    string prefixArg = GetStringParamValue(gameAttr, 0);
-                    string steamIdArg = GetStringParamValue(gameAttr, 1);
-                    string editorNameArg = GetStringParamValue(gameAttr, 2);
-                    bool isDarkEngine = GetBoolParamValue(gameAttr, 3);
-                    bool supportsMods = GetBoolParamValue(gameAttr, 4);
-                    bool supportsImport = GetBoolParamValue(gameAttr, 5);
-                    bool supportsLanguages = GetBoolParamValue(gameAttr, 6);
-                    bool supportsResourceDetection = GetBoolParamValue(gameAttr, 7);
-                    bool requiresBackupPath = GetBoolParamValue(gameAttr, 8);
-                    string versionPrefix = GetStringParamValue(gameAttr, 9);
-
-                    ret.GamePrefixes.Add(prefixArg);
-                    ret.SteamIds.Add(steamIdArg);
-                    ret.EditorNames.Add(editorNameArg);
-                    ret.IsDarkEngine.Add(isDarkEngine);
-                    ret.SupportsMods.Add(supportsMods);
-                    ret.SupportsImport.Add(supportsImport);
-                    ret.SupportsLanguages.Add(supportsLanguages);
-                    ret.SupportsResourceDetection.Add(supportsResourceDetection);
-                    ret.RequiresBackupPath.Add(requiresBackupPath);
-                    ret.VersionPrefix.Add(versionPrefix);
+                    for (int paramI = 0; paramI < ret.SourceParams.Count; paramI++)
+                    {
+                        GameParam paramItem = ret.SourceParams[paramI];
+                        string paramValue = AttributeParamToString(paramItem.ParamType, gameAttr, paramI);
+                        ret.ListsOfAllInstancesOfAGivenParamPerGame[paramI].Add(new GameParamInstance(paramValue));
+                    }
                 }
             }
             else
@@ -110,12 +187,15 @@ internal static class Games
         w.WL();
 
         w.WL("public const int SupportedGameCount = " + Cache.GamesEnum.GameIndexEnumNames.Count + ";");
-        w.WL("public const int DarkGameCount = " + Cache.GamesEnum.IsDarkEngine.Count(static x => x) + ";");
-        w.WL("public const int ModSupportingGameCount = " + Cache.GamesEnum.SupportsMods.Count(static x => x) + ";");
-        w.WL("public const int ImportSupportingGameCount = " + Cache.GamesEnum.SupportsImport.Count(static x => x) + ";");
-        w.WL("public const int LanguageSupportingGameCount = " + Cache.GamesEnum.SupportsLanguages.Count(static x => x) + ";");
-        w.WL("public const int ResourceDetectionSupportingGameCount = " + Cache.GamesEnum.SupportsResourceDetection.Count(static x => x) + ";");
-        w.WL("public const int BackupRequiringGameCount = " + Cache.GamesEnum.RequiresBackupPath.Count(static x => x) + ";");
+
+        foreach (ListOfAllInstancesOfAGivenParamPerGame list in Cache.GamesEnum.ListsOfAllInstancesOfAGivenParamPerGame)
+        {
+            if (list.Param.ParamType == ParamType.Bool)
+            {
+                w.WL("public const int " + list.Param.CountName + " = " + list.Count(static x => x.ParamValue == "true") + ";");
+            }
+        }
+
         w.WL();
 
         w.WL("public static readonly string[] SupportedGameNames =");
@@ -182,18 +262,22 @@ internal static class Games
         w.WL("#endregion");
         w.WL();
 
-        WriteArrayAndGetter("_gamePrefixes", "GetGamePrefix", Cache.GamesEnum.GamePrefixes);
-        WriteArrayAndGetter("_steamAppIds", "GetGameSteamId", Cache.GamesEnum.SteamIds);
-        WriteArrayAndGetter("_gameEditorNames", "GetGameEditorName", Cache.GamesEnum.EditorNames);
-
-        WriteBoolSection("_isDark", "GameIsDark", "Dark", Cache.GamesEnum.IsDarkEngine);
-        WriteBoolSection("_supportsMods", "GameSupportsMods", "ModSupporting", Cache.GamesEnum.SupportsMods);
-        WriteBoolSection("_supportsImport", "GameSupportsImport", "ImportSupporting", Cache.GamesEnum.SupportsImport);
-        WriteBoolSection("_supportsLanguages", "GameSupportsLanguages", "LanguageSupporting", Cache.GamesEnum.SupportsLanguages);
-        WriteBoolSection("_supportsResourceDetection", "GameSupportsResourceDetection", "ResourceDetectionSupporting", Cache.GamesEnum.SupportsResourceDetection);
-        WriteBoolSection("_requiresBackupPath", "GameRequiresBackupPath", "BackupPathRequiring", Cache.GamesEnum.RequiresBackupPath);
-
-        WriteArrayAndGetter("_versionPrefixes", "GetVersionPrefix", Cache.GamesEnum.VersionPrefix);
+        foreach (ListOfAllInstancesOfAGivenParamPerGame list in Cache.GamesEnum.ListsOfAllInstancesOfAGivenParamPerGame)
+        {
+            switch (list.Param.ParamType)
+            {
+                case ParamType.Bool:
+                {
+                    WriteBoolSection(list.Param.ArrayName, list.Param.GetterName, list.Param.ConvertSuffix, list);
+                    break;
+                }
+                case ParamType.String:
+                    WriteArrayAndGetter(list.Param.ArrayName, list.Param.GetterName, list);
+                    break;
+                default:
+                    throw new Exception("Param type value not being handled in writer switch block");
+            }
+        }
 
         w.WL("#endregion");
 
@@ -205,21 +289,21 @@ internal static class Games
 
         #region Local functions
 
-        void WriteArrayAndGetter<T>(
+        void WriteArrayAndGetter(
             string arrayName,
             string getterName,
-            List<T> items,
+            ListOfAllInstancesOfAGivenParamPerGame items,
             bool addQuotes = true,
             bool addRegion = true)
         {
-            string typeName = items[0].GetTypeName();
+            string typeName = items.Param.ParamTypeString;
             if (addRegion)
             {
                 w.WL("#region " + getterName);
                 w.WL();
             }
             w.WL("private static readonly " + typeName + "[] " + arrayName + " =");
-            WriteListBody(w, items, addQuotes: addQuotes);
+            WriteListBody_GameEnum(w, items, addQuotes: addQuotes);
             w.WL("public static " + typeName + " " + getterName + "(" + gameIndexName + " index) => " + arrayName + "[(" + Cache.GamesEnum.EnumType + ")index];");
             w.WL();
             if (addRegion)
@@ -283,7 +367,7 @@ internal static class Games
             string arrayName,
             string getterName,
             string convertsToSuffix,
-            List<bool> boolsList)
+            ListOfAllInstancesOfAGivenParamPerGame boolsList)
         {
             w.WL("#region " + getterName);
             w.WL();

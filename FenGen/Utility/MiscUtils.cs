@@ -54,6 +54,24 @@ internal static partial class Misc
         w.WL();
     }
 
+    internal static void WriteListBody_GameEnum(
+    CodeWriters.IndentingWriter w,
+    ListOfAllInstancesOfAGivenParamPerGame list,
+    bool addQuotes = false,
+    bool isEnum = false)
+    {
+        string quote = addQuotes ? "\"" : "";
+
+        w.WL("{");
+        for (int i = 0; i < list.Count; i++)
+        {
+            GameParamInstance item = list[i];
+            w.WL(quote + item.ParamValue + quote + ",");
+        }
+        w.WL("}" + (isEnum ? "" : ";"));
+        w.WL();
+    }
+
     internal static void WriteDictionaryBody(
         CodeWriters.IndentingWriter w,
         List<string> keys,
@@ -543,4 +561,26 @@ internal static partial class Misc
             (bool)((LiteralExpressionSyntax)attrSyntax.ArgumentList!.Arguments[argIndex].Expression).Token
             .Value!;
     }
+
+    internal static ParamType GetParamType(string paramType)
+    {
+        return
+            paramType is "string" or "String" ? ParamType.String :
+            paramType is "bool" or "Boolean" ? ParamType.Bool :
+            throw new Exception("Unsupported param type");
+    }
+
+    internal static string ParamTypeToString(ParamType paramType) => paramType switch
+    {
+        ParamType.String => "String",
+        ParamType.Bool => "Boolean",
+        _ => throw new Exception("Param type not implemented in list ctor converter"),
+    };
+
+    internal static string AttributeParamToString(ParamType paramType, AttributeSyntax attribute, int index) => paramType switch
+    {
+        ParamType.String => GetStringParamValue(attribute, index),
+        ParamType.Bool => GetBoolParamValue(attribute, index) ? "true" : "false",
+        _ => throw new Exception("Param type not added to converter whatever thing"),
+    };
 }

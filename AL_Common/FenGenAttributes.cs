@@ -1,4 +1,6 @@
-﻿using System;
+﻿#define FenGen_AttributesSource
+
+using System;
 using System.Diagnostics;
 using JetBrains.Annotations;
 #pragma warning disable CS9113 // Parameter is unread.
@@ -186,20 +188,101 @@ public static class FenGenAttributes
     public sealed class FenGenGameEnumAttribute(string gameIndexEnumName) : Attribute;
 
     [Conditional("compile_FenGen_attributes")]
+    [AttributeUsage(AttributeTargets.Parameter)]
+    public sealed class FenGenGameParamAttribute
+    (
+        // Don't change param order or meaning, FenGen assumes the current order and meaning
+        string countName,
+        string arrayName,
+        string getterName,
+        string convertSuffix
+    ) : Attribute;
+
+    [Conditional("compile_FenGen_attributes")]
     [AttributeUsage(AttributeTargets.Field)]
     public sealed class FenGenGameAttribute
     (
+        [FenGenGameParam
+        (
+            countName: "",
+            arrayName: "_gamePrefixes",
+            getterName: "GetGamePrefix",
+            convertSuffix: ""
+        )]
         string prefix,
+        [FenGenGameParam
+        (
+            countName: "",
+            arrayName: "_steamAppIds",
+            getterName: "GetGameSteamId",
+            convertSuffix: ""
+        )]
         string steamId,
+        [FenGenGameParam
+        (
+            countName: "",
+            arrayName: "_gameEditorNames",
+            getterName: "GetGameEditorName",
+            convertSuffix: ""
+        )]
         string editorName,
+        [FenGenGameParam
+        (
+            countName: "DarkGameCount",
+            arrayName: "_isDark",
+            getterName: "GameIsDark",
+            convertSuffix: "Dark"
+        )]
         bool isDarkEngine,
+        [FenGenGameParam
+        (
+            countName: "ModSupportingGameCount",
+            arrayName: "_supportsMods",
+            getterName: "GameSupportsMods",
+            convertSuffix: "ModSupporting"
+        )]
         bool supportsMods,
+        [FenGenGameParam
+        (
+            countName: "ImportSupportingGameCount",
+            arrayName: "_supportsImport",
+            getterName: "GameSupportsImport",
+            convertSuffix: "ImportSupporting"
+        )]
         bool supportsImport,
+        [FenGenGameParam
+        (
+            countName: "LanguageSupportingGameCount",
+            arrayName: "_supportsLanguages",
+            getterName: "GameSupportsLanguages",
+            convertSuffix: "LanguageSupporting"
+        )]
         bool supportsLanguages,
+        [FenGenGameParam
+        (
+            countName: "ResourceDetectionSupportingGameCount",
+            arrayName: "_supportsResourceDetection",
+            getterName: "GameSupportsResourceDetection",
+            convertSuffix: "ResourceDetectionSupporting"
+        )]
         bool supportsResourceDetection,
+        [FenGenGameParam
+        (
+            countName: "BackupRequiringGameCount",
+            arrayName: "_requiresBackupPath",
+            getterName: "GameRequiresBackupPath",
+            convertSuffix: "BackupPathRequiring"
+        )]
         bool requiresBackupPath,
+        [FenGenGameParam
+        (
+            countName:"",
+            arrayName: "_versionPrefixes",
+            getterName: "GetVersionPrefix",
+            convertSuffix: ""
+        )]
         string versionPrefix
-    ): Attribute;
+    ) : Attribute;
 
     #endregion
 

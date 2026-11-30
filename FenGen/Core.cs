@@ -52,6 +52,54 @@ using static FenGen.Misc;
 
 namespace FenGen;
 
+internal enum ParamType
+{
+    String,
+    Bool,
+}
+
+internal sealed class GameParam
+{
+    internal readonly ParamType ParamType;
+    internal readonly string ParamTypeString;
+    internal readonly string ParamName;
+    internal readonly string CountName;
+    internal readonly string ArrayName;
+    internal readonly string GetterName;
+    internal readonly string ConvertSuffix;
+
+    public GameParam(
+        ParamType paramType,
+        string paramValue,
+        string countName,
+        string arrayName,
+        string getterName,
+        string convertSuffix)
+    {
+        ParamType = paramType;
+        ParamTypeString = ParamTypeToString(paramType);
+        ParamName = paramValue;
+        CountName = countName;
+        ArrayName = arrayName;
+        GetterName = getterName;
+        ConvertSuffix = convertSuffix;
+    }
+}
+
+internal sealed class ListOfAllInstancesOfAGivenParamPerGame : List<GameParamInstance>
+{
+    internal readonly GameParam Param;
+
+    public ListOfAllInstancesOfAGivenParamPerGame(GameParam param) => Param = param;
+}
+
+internal sealed class GameParamInstance
+{
+    internal readonly string ParamValue;
+
+    public GameParamInstance(string paramValue) => ParamValue = paramValue;
+}
+
 internal sealed class GameSourceEnum
 {
     internal string Name = "";
@@ -59,16 +107,8 @@ internal sealed class GameSourceEnum
     internal readonly List<string> GameEnumNames = new();
     internal readonly List<string> GameIndexEnumNames = new();
     internal readonly List<string> NotKnownAndSupportedEnumNames = new();
-    internal readonly List<string> GamePrefixes = new();
-    internal readonly List<string> SteamIds = new();
-    internal readonly List<string> EditorNames = new();
-    internal readonly List<bool> IsDarkEngine = new();
-    internal readonly List<bool> SupportsMods = new();
-    internal readonly List<bool> SupportsImport = new();
-    internal readonly List<bool> SupportsLanguages = new();
-    internal readonly List<bool> SupportsResourceDetection = new();
-    internal readonly List<bool> RequiresBackupPath = new();
-    internal readonly List<string> VersionPrefix = new();
+    internal readonly List<GameParam> SourceParams = new();
+    internal readonly List<ListOfAllInstancesOfAGivenParamPerGame> ListsOfAllInstancesOfAGivenParamPerGame = new();
     internal string EnumType = "";
 }
 
@@ -105,6 +145,8 @@ internal static class Cache
 
     #endregion
 
+    internal static string AttributesSourceFile = "";
+
     #region Language support
 
     private static string _langsSupportFile = "";
@@ -129,6 +171,8 @@ internal static class Cache
     {
         _gameSupportFile = "";
         _gamesEnum = null;
+
+        AttributesSourceFile = "";
 
         _langsSupportFile = "";
         _languageEnum = null;
@@ -211,6 +255,8 @@ internal static class GenAttributes
 
     internal const string FenGenTreatAsList = nameof(FenGenTreatAsList);
     internal const string FenGenPlaceAfterKey = nameof(FenGenPlaceAfterKey);
+
+    internal const string FenGenGameParam = nameof(FenGenGameParam);
 }
 
 internal static class Core
@@ -283,6 +329,8 @@ internal static class Core
 
         internal const string RtfDuplicateSource = "FenGen_RtfDuplicateSource";
         internal const string RtfDuplicateDest = "FenGen_RtfDuplicateDest";
+
+        internal const string AttributesSource = "FenGen_AttributesSource";
     }
 
     private static readonly int _genTaskCount = Enum.GetValues(typeof(GenType)).Length;
@@ -348,7 +396,7 @@ internal static class Core
             GetArg(GenType.GameSupport),
             GetArg(GenType.GenCopyright),
             GetArg(GenType.GenEnumData),
-            GetArg(GenType.RtfCodeDupe)
+            //GetArg(GenType.RtfCodeDupe)
         };
 #else
         string[] args = Environment.GetCommandLineArgs();
@@ -394,6 +442,8 @@ internal static class Core
         bool gameSupportRequested = GenTaskActive(GenType.FMData) ||
                                     GenTaskActive(GenType.GameSupport) ||
                                     LangTaskActive();
+
+        defineHeaders.Add(DefineHeaders.AttributesSource);
 
         // Just always do it...
         bool langSupportRequested = true;
@@ -452,6 +502,8 @@ internal static class Core
         {
             taggedFilesDict = FindRequiredCodeFiles(defineHeaders.Distinct(StringComparer.OrdinalIgnoreCase).ToList());
         }
+
+        Cache.AttributesSourceFile = taggedFilesDict[DefineHeaders.AttributesSource];
 
         if (gameSupportRequested)
         {

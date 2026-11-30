@@ -15,6 +15,11 @@ internal static partial class Misc
         return value.IsEmpty() ? value : char.ToLowerInvariant(value[0]) + value.Substring(1);
     }
 
+    internal static string ToTitleCase(this string value)
+    {
+        return value.IsEmpty() ? value : char.ToUpperInvariant(value[0]) + value.Substring(1);
+    }
+
     #region ASCII-specific
 
     [PublicAPI]
