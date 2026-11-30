@@ -191,9 +191,15 @@ public static class FenGenAttributes
     [AttributeUsage(AttributeTargets.Parameter)]
     public sealed class FenGenGameParamAttribute
     (
-        // Don't change param order or meaning, FenGen assumes the current order and meaning
+        /*
+        If you change the order or meaning of these params, you have to update FenGen to expect and support
+        whatever change you made. These should pretty much never need to be updated, whereas the game parameters
+        themselves may need to be updated somewhat more frequently (but still not that frequently).
+
+        You can leave a parameter blank if you know it's not relevant. How you know is by studying the FenGen
+        source code. Meh. Polish it later.
+        */
         string countName,
-        string arrayName,
         string getterName,
         string convertSuffix
     ) : Attribute;
@@ -205,7 +211,6 @@ public static class FenGenAttributes
         [FenGenGameParam
         (
             countName: "",
-            arrayName: "_gamePrefixes",
             getterName: "GetGamePrefix",
             convertSuffix: ""
         )]
@@ -213,7 +218,6 @@ public static class FenGenAttributes
         [FenGenGameParam
         (
             countName: "",
-            arrayName: "_steamAppIds",
             getterName: "GetGameSteamId",
             convertSuffix: ""
         )]
@@ -221,7 +225,6 @@ public static class FenGenAttributes
         [FenGenGameParam
         (
             countName: "",
-            arrayName: "_gameEditorNames",
             getterName: "GetGameEditorName",
             convertSuffix: ""
         )]
@@ -229,7 +232,6 @@ public static class FenGenAttributes
         [FenGenGameParam
         (
             countName: "DarkGameCount",
-            arrayName: "_isDark",
             getterName: "GameIsDark",
             convertSuffix: "Dark"
         )]
@@ -237,7 +239,6 @@ public static class FenGenAttributes
         [FenGenGameParam
         (
             countName: "ModSupportingGameCount",
-            arrayName: "_supportsMods",
             getterName: "GameSupportsMods",
             convertSuffix: "ModSupporting"
         )]
@@ -245,7 +246,6 @@ public static class FenGenAttributes
         [FenGenGameParam
         (
             countName: "ImportSupportingGameCount",
-            arrayName: "_supportsImport",
             getterName: "GameSupportsImport",
             convertSuffix: "ImportSupporting"
         )]
@@ -253,7 +253,6 @@ public static class FenGenAttributes
         [FenGenGameParam
         (
             countName: "LanguageSupportingGameCount",
-            arrayName: "_supportsLanguages",
             getterName: "GameSupportsLanguages",
             convertSuffix: "LanguageSupporting"
         )]
@@ -261,7 +260,6 @@ public static class FenGenAttributes
         [FenGenGameParam
         (
             countName: "ResourceDetectionSupportingGameCount",
-            arrayName: "_supportsResourceDetection",
             getterName: "GameSupportsResourceDetection",
             convertSuffix: "ResourceDetectionSupporting"
         )]
@@ -269,7 +267,6 @@ public static class FenGenAttributes
         [FenGenGameParam
         (
             countName: "BackupRequiringGameCount",
-            arrayName: "_requiresBackupPath",
             getterName: "GameRequiresBackupPath",
             convertSuffix: "BackupPathRequiring"
         )]
@@ -277,7 +274,6 @@ public static class FenGenAttributes
         [FenGenGameParam
         (
             countName: "",
-            arrayName: "_versionPrefixes",
             getterName: "GetVersionPrefix",
             convertSuffix: ""
         )]
@@ -285,7 +281,6 @@ public static class FenGenAttributes
         [FenGenGameParam
         (
             countName: "InstalledDir30CharTruncationRequiringGames",
-            arrayName: "_installedDir30CharTruncation",
             getterName: "GetRequiresInstalledDir30CharTruncation",
             convertSuffix: "InstalledDir30CharTruncationRequiring"
         )]

@@ -92,7 +92,7 @@ public static partial class GameSupport
 
     #region GetGamePrefix
 
-    private static readonly string[] _gamePrefixes =
+    private static readonly string[] _prefix_Array =
     {
         "T1",
         "T2",
@@ -102,13 +102,13 @@ public static partial class GameSupport
         "R_T1",
     };
 
-    public static string GetGamePrefix(GameIndex index) => _gamePrefixes[(byte)index];
+    public static string GetGamePrefix(GameIndex index) => _prefix_Array[(byte)index];
 
     #endregion
 
     #region GetGameSteamId
 
-    private static readonly string[] _steamAppIds =
+    private static readonly string[] _steamId_Array =
     {
         "211600",
         "211740",
@@ -118,13 +118,13 @@ public static partial class GameSupport
         "4200960",
     };
 
-    public static string GetGameSteamId(GameIndex index) => _steamAppIds[(byte)index];
+    public static string GetGameSteamId(GameIndex index) => _steamId_Array[(byte)index];
 
     #endregion
 
     #region GetGameEditorName
 
-    private static readonly string[] _gameEditorNames =
+    private static readonly string[] _editorName_Array =
     {
         "DromEd",
         "DromEd",
@@ -134,13 +134,13 @@ public static partial class GameSupport
         "",
     };
 
-    public static string GetGameEditorName(GameIndex index) => _gameEditorNames[(byte)index];
+    public static string GetGameEditorName(GameIndex index) => _editorName_Array[(byte)index];
 
     #endregion
 
     #region GameIsDark
 
-    private static readonly bool[] _isDark =
+    private static readonly bool[] _isDarkEngine_Array =
     {
         true,
         true,
@@ -150,7 +150,7 @@ public static partial class GameSupport
         false,
     };
 
-    public static bool GameIsDark(GameIndex index) => _isDark[(byte)index];
+    public static bool GameIsDark(GameIndex index) => _isDarkEngine_Array[(byte)index];
 
     public static bool GameIsDark(Game game) =>
         game.ConvertsToKnownAndSupported(out GameIndex gameIndex) &&
@@ -188,7 +188,7 @@ public static partial class GameSupport
 
     #region GameSupportsMods
 
-    private static readonly bool[] _supportsMods =
+    private static readonly bool[] _supportsMods_Array =
     {
         true,
         true,
@@ -198,7 +198,7 @@ public static partial class GameSupport
         false,
     };
 
-    public static bool GameSupportsMods(GameIndex index) => _supportsMods[(byte)index];
+    public static bool GameSupportsMods(GameIndex index) => _supportsMods_Array[(byte)index];
 
     public static bool GameSupportsMods(Game game) =>
         game.ConvertsToKnownAndSupported(out GameIndex gameIndex) &&
@@ -236,7 +236,7 @@ public static partial class GameSupport
 
     #region GameSupportsImport
 
-    private static readonly bool[] _supportsImport =
+    private static readonly bool[] _supportsImport_Array =
     {
         true,
         true,
@@ -246,7 +246,7 @@ public static partial class GameSupport
         false,
     };
 
-    public static bool GameSupportsImport(GameIndex index) => _supportsImport[(byte)index];
+    public static bool GameSupportsImport(GameIndex index) => _supportsImport_Array[(byte)index];
 
     public static bool GameSupportsImport(Game game) =>
         game.ConvertsToKnownAndSupported(out GameIndex gameIndex) &&
@@ -284,7 +284,7 @@ public static partial class GameSupport
 
     #region GameSupportsLanguages
 
-    private static readonly bool[] _supportsLanguages =
+    private static readonly bool[] _supportsLanguages_Array =
     {
         true,
         true,
@@ -294,7 +294,7 @@ public static partial class GameSupport
         false,
     };
 
-    public static bool GameSupportsLanguages(GameIndex index) => _supportsLanguages[(byte)index];
+    public static bool GameSupportsLanguages(GameIndex index) => _supportsLanguages_Array[(byte)index];
 
     public static bool GameSupportsLanguages(Game game) =>
         game.ConvertsToKnownAndSupported(out GameIndex gameIndex) &&
@@ -332,7 +332,7 @@ public static partial class GameSupport
 
     #region GameSupportsResourceDetection
 
-    private static readonly bool[] _supportsResourceDetection =
+    private static readonly bool[] _supportsResourceDetection_Array =
     {
         true,
         true,
@@ -342,7 +342,7 @@ public static partial class GameSupport
         false,
     };
 
-    public static bool GameSupportsResourceDetection(GameIndex index) => _supportsResourceDetection[(byte)index];
+    public static bool GameSupportsResourceDetection(GameIndex index) => _supportsResourceDetection_Array[(byte)index];
 
     public static bool GameSupportsResourceDetection(Game game) =>
         game.ConvertsToKnownAndSupported(out GameIndex gameIndex) &&
@@ -380,7 +380,7 @@ public static partial class GameSupport
 
     #region GameRequiresBackupPath
 
-    private static readonly bool[] _requiresBackupPath =
+    private static readonly bool[] _requiresBackupPath_Array =
     {
         true,
         true,
@@ -390,7 +390,7 @@ public static partial class GameSupport
         false,
     };
 
-    public static bool GameRequiresBackupPath(GameIndex index) => _requiresBackupPath[(byte)index];
+    public static bool GameRequiresBackupPath(GameIndex index) => _requiresBackupPath_Array[(byte)index];
 
     public static bool GameRequiresBackupPath(Game game) =>
         game.ConvertsToKnownAndSupported(out GameIndex gameIndex) &&
@@ -428,7 +428,7 @@ public static partial class GameSupport
 
     #region GetVersionPrefix
 
-    private static readonly string[] _versionPrefixes =
+    private static readonly string[] _versionPrefix_Array =
     {
         "",
         "",
@@ -438,13 +438,13 @@ public static partial class GameSupport
         "",
     };
 
-    public static string GetVersionPrefix(GameIndex index) => _versionPrefixes[(byte)index];
+    public static string GetVersionPrefix(GameIndex index) => _versionPrefix_Array[(byte)index];
 
     #endregion
 
     #region GetRequiresInstalledDir30CharTruncation
 
-    private static readonly bool[] _installedDir30CharTruncation =
+    private static readonly bool[] _requiresInstalledDir30CharTruncation_Array =
     {
         true,
         true,
@@ -454,7 +454,7 @@ public static partial class GameSupport
         false,
     };
 
-    public static bool GetRequiresInstalledDir30CharTruncation(GameIndex index) => _installedDir30CharTruncation[(byte)index];
+    public static bool GetRequiresInstalledDir30CharTruncation(GameIndex index) => _requiresInstalledDir30CharTruncation_Array[(byte)index];
 
     public static bool GetRequiresInstalledDir30CharTruncation(Game game) =>
         game.ConvertsToKnownAndSupported(out GameIndex gameIndex) &&

@@ -64,7 +64,6 @@ internal sealed class GameParam
     internal readonly string ParamTypeString;
     internal readonly string ParamName;
     internal readonly string CountName;
-    internal readonly string ArrayName;
     internal readonly string GetterName;
     internal readonly string ConvertSuffix;
 
@@ -72,7 +71,6 @@ internal sealed class GameParam
         ParamType paramType,
         string paramValue,
         string countName,
-        string arrayName,
         string getterName,
         string convertSuffix)
     {
@@ -80,7 +78,6 @@ internal sealed class GameParam
         ParamTypeString = ParamTypeToString(paramType);
         ParamName = paramValue;
         CountName = countName;
-        ArrayName = arrayName;
         GetterName = getterName;
         ConvertSuffix = convertSuffix;
     }

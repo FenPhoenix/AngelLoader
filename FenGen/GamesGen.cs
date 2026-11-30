@@ -60,7 +60,7 @@ internal static class Games
                     throw new Exception("All params must have exactly one " + GenAttributes.FenGenGameParam + " attribute and no others");
                 }
 
-                const int reqArgCount = 4;
+                const int reqArgCount = 3;
 
                 if (attribute.ArgumentList is not { Arguments.Count: reqArgCount })
                 {
@@ -75,8 +75,7 @@ internal static class Games
                     paramNode.Identifier.ToString(),
                     GetStringParamValue(attribute, 0),
                     GetStringParamValue(attribute, 1),
-                    GetStringParamValue(attribute, 2),
-                    GetStringParamValue(attribute, 3)));
+                    GetStringParamValue(attribute, 2)));
             }
             return;
         }
@@ -262,15 +261,16 @@ internal static class Games
 
         foreach (ListOfAllInstancesOfAGivenParamPerGame list in Cache.GamesEnum.ListsOfAllInstancesOfAGivenParamPerGame)
         {
+            string arrayName = "_" + list.Param.ParamName + "_Array";
             switch (list.Param.ParamType)
             {
                 case ParamType.Bool:
                 {
-                    WriteBoolSection(list.Param.ArrayName, list.Param.GetterName, list.Param.ConvertSuffix, list);
+                    WriteBoolSection(arrayName, list.Param.GetterName, list.Param.ConvertSuffix, list);
                     break;
                 }
                 case ParamType.String:
-                    WriteArrayAndGetter(list.Param.ArrayName, list.Param.GetterName, list);
+                    WriteArrayAndGetter(arrayName, list.Param.GetterName, list);
                     break;
                 default:
                     throw new Exception("Param type value not being handled in writer switch block");
