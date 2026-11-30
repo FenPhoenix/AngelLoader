@@ -17,7 +17,7 @@ public static partial class GameSupport
     public const int LanguageSupportingGameCount = 3;
     public const int ResourceDetectionSupportingGameCount = 3;
     public const int BackupRequiringGameCount = 4;
-    public const int InstalledDir30CharTruncationRequiringGames = 3;
+    public const int InstalledDir30CharTruncationRequiringGameCount = 3;
 
     public static readonly string[] SupportedGameNames =
     {

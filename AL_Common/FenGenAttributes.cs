@@ -280,7 +280,7 @@ public static class FenGenAttributes
         string versionPrefix,
         [FenGenGameParam
         (
-            countName: "InstalledDir30CharTruncationRequiringGames",
+            countName: "InstalledDir30CharTruncationRequiringGameCount",
             getterName: "GetRequiresInstalledDir30CharTruncation",
             convertSuffix: "InstalledDir30CharTruncationRequiring"
         )]
