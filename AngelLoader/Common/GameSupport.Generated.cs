@@ -539,5 +539,21 @@ public static partial class GameSupport
 
     #endregion
 
+    #region GetVersionFileOverride
+
+    private static readonly string[] _versionFileOverride_Array =
+    {
+        "",
+        "",
+        "Sneaky.dll",
+        "",
+        "",
+        "",
+    };
+
+    public static string GetVersionFileOverride(GameIndex index) => _versionFileOverride_Array[(byte)index];
+
+    #endregion
+
     #endregion
 }

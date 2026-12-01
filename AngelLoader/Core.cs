@@ -1989,13 +1989,12 @@ internal static class Core
 
         // @T1R: Find out the situation here with the game version
         string fileToSearch;
-        // @GENGAMES(Game version): Thief 3 check
-        if (gameIndex == GameIndex.Thief3)
+        string versionFileOverride = GetVersionFileOverride(gameIndex);
+        if (!versionFileOverride.IsEmpty())
         {
-            // TODO: If Sneaky.dll not found, just use the version from specified exe and don't say "Sneaky Upgrade" before it
             try
             {
-                fileToSearch = Path.Combine(Config.GetGamePath(GameIndex.Thief3), Paths.SneakyDll);
+                fileToSearch = Path.Combine(Config.GetGamePath(gameIndex), versionFileOverride);
             }
             catch
             {

@@ -42,7 +42,8 @@ public static partial class GameSupport
             supportsResourceDetection: true,
             requiresBackupPath: true,
             versionPrefix: "",
-            requiresInstalledDir30CharTruncation: true)]
+            requiresInstalledDir30CharTruncation: true,
+            versionFileOverride: "")]
         Thief1 = 1 << 0,
 
         [FenGenGame(
@@ -57,7 +58,8 @@ public static partial class GameSupport
             supportsResourceDetection: true,
             requiresBackupPath: true,
             versionPrefix: "",
-            requiresInstalledDir30CharTruncation: true)]
+            requiresInstalledDir30CharTruncation: true,
+            versionFileOverride: "")]
         Thief2 = 1 << 1,
 
         [FenGenGame(
@@ -72,7 +74,8 @@ public static partial class GameSupport
             supportsResourceDetection: false,
             requiresBackupPath: true,
             versionPrefix: "Sneaky Upgrade",
-            requiresInstalledDir30CharTruncation: false)]
+            requiresInstalledDir30CharTruncation: false,
+            versionFileOverride: "Sneaky.dll")]
         Thief3 = 1 << 2,
 
         [FenGenGame(
@@ -87,7 +90,8 @@ public static partial class GameSupport
             supportsResourceDetection: true,
             requiresBackupPath: true,
             versionPrefix: "",
-            requiresInstalledDir30CharTruncation: true)]
+            requiresInstalledDir30CharTruncation: true,
+            versionFileOverride: "")]
         SS2 = 1 << 3,
 
         [FenGenGame(
@@ -102,7 +106,8 @@ public static partial class GameSupport
             supportsResourceDetection: false,
             requiresBackupPath: false,
             versionPrefix: "",
-            requiresInstalledDir30CharTruncation: false)]
+            requiresInstalledDir30CharTruncation: false,
+            versionFileOverride: "")]
         TDM = 1 << 4,
 
         // @T1R: Change as needed before release.
@@ -119,7 +124,8 @@ public static partial class GameSupport
             supportsResourceDetection: false,
             requiresBackupPath: false,
             versionPrefix: "",
-            requiresInstalledDir30CharTruncation: false)]
+            requiresInstalledDir30CharTruncation: false,
+            versionFileOverride: "")]
         T1R = 1 << 5,
 
         [FenGenIgnore]

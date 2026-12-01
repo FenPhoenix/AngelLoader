@@ -220,6 +220,7 @@ public static class FenGenAttributes
     /// <param name="requiresBackupPath">Set to <see langword="true"/> if FMs for this game can be uninstalled and backed up, and therefore require a backup path to be specified.</param>
     /// <param name="versionPrefix">Versions will be displayed with this prefix in the Game Versions window (for example, "Sneaky Upgrade 1.1.12.0" instead of "1.1.12.0"). Leave blank if this game shouldn't display a version prefix.</param>
     /// <param name="requiresInstalledDir30CharTruncation">Set to <see langword="true"/> if FM installed folder names for this game are required to follow the NewDark standard of being 30 characters or less.</param>
+    /// <param name="versionFileOverride">If blank, the game version will be read from the game executable. If specified, the game version will be read from the specified file in the game path (eg. "Sneaky.dll").</param>
     [Conditional("compile_FenGen_attributes")]
     [AttributeUsage(AttributeTargets.Field)]
     public sealed class FenGenGameAttribute
@@ -307,7 +308,14 @@ public static class FenGenAttributes
             getterName: "GetRequiresInstalledDir30CharTruncation",
             convertSuffix: "InstalledDir30CharTruncationRequiring"
         )]
-        bool requiresInstalledDir30CharTruncation
+        bool requiresInstalledDir30CharTruncation,
+        [FenGenGameParam
+        (
+            countName: "",
+            getterName: "GetVersionFileOverride",
+            convertSuffix: ""
+        )]
+        string versionFileOverride
     ) : Attribute;
 
     #endregion
