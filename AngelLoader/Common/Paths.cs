@@ -375,7 +375,7 @@ internal static class Paths
             soIni = "";
             isNewStylePortable = false;
 
-            (_, Version? version, _) = Core.GetGameVersion(GameIndex.Thief3);
+            Version? version = Core.GetGameVersion(GameIndex.Thief3);
             if (version != null && version < _sneakyUpgradeMinimumPortableVersion)
             {
                 return false;

@@ -935,8 +935,8 @@ internal static class Core
                 }
             }
 
-            var gv = GetGameVersion(gameIndex);
-            Config.SetDarkGameVersion(gameIndex, gv.Error == Error.None ? gv.Version : null);
+            Version? version = GetGameVersion(gameIndex);
+            Config.SetDarkGameVersion(gameIndex, version);
         }
         else if (gameIndex == GameIndex.Thief3)
         {
@@ -1966,14 +1966,30 @@ internal static class Core
 
     #endregion
 
-    internal static (Error Error, Version? Version, string VersionString)
-    GetGameVersion(GameIndex gameIndex)
+    #region Get game version
+
+    internal static (Error error, string VersionString)
+    GetGameVersionString(GameIndex gameIndex)
+    {
+        (Error error, _, string versionString) = GetGameVersionAndVersionString(gameIndex);
+        return (error, versionString);
+    }
+
+    internal static Version? GetGameVersion(GameIndex gameIndex)
+    {
+        (_, Version? version, _) = GetGameVersionAndVersionString(gameIndex);
+        return version;
+    }
+
+    private static (Error Error, Version? Version, string VersionString)
+    GetGameVersionAndVersionString(GameIndex gameIndex)
     {
         string gameExe = Config.GetGameExe(gameIndex);
         if (gameExe.IsWhiteSpace()) return (Error.GameExeNotSpecified, null, "");
 
         // @T1R: Find out the situation here with the game version
         string fileToSearch;
+        // @GENGAMES(Game version): Thief 3 check
         if (gameIndex == GameIndex.Thief3)
         {
             // TODO: If Sneaky.dll not found, just use the version from specified exe and don't say "Sneaky Upgrade" before it
@@ -2002,22 +2018,25 @@ internal static class Core
             return (Error.FileThatContainsGameVersionNotFound, null, "");
         }
 
+        string versionString;
         Version? version;
-        try
+        // @GENGAMES(Game version): TDM check
+        if (gameIndex == GameIndex.TDM)
         {
-            version = gameIndex == GameIndex.TDM
-                ? new Version(vi.FileMajorPart, vi.FileMinorPart, vi.FileBuildPart, vi.FilePrivatePart)
-                : new Version(vi.ProductMajorPart, vi.ProductMinorPart, vi.ProductBuildPart, vi.ProductPrivatePart);
+            versionString = TDM.GetTDMVersionString(vi);
+            version = Version.TryParse(versionString, out Version? result) ? result : null;
         }
-        catch
+        else
         {
-            version = null;
+            versionString = vi.ProductVersion ?? "";
+            version = vi.ToProductVersionOrNull();
         }
 
-        string finalVersion = gameIndex == GameIndex.TDM ? TDM.GetTDMVersion(vi, version) : vi.ProductVersion ?? "";
-
-        return finalVersion.IsEmpty() ? (Error.GameVersionNotFound, null, "") : (Error.None, version, finalVersion);
+        Error error = versionString.IsEmpty() ? Error.GameVersionNotFound : Error.None;
+        return (error, version, versionString);
     }
+
+    #endregion
 
     internal static Task PinOrUnpinFM(bool pin)
     {

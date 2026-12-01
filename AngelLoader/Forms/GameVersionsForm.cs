@@ -1,4 +1,5 @@
-﻿using System.Drawing;
+﻿using System;
+using System.Drawing;
 using System.Windows.Forms;
 using AngelLoader.Forms.CustomControls;
 using static AngelLoader.GameSupport;
@@ -99,10 +100,11 @@ public sealed class GameVersionsForm : DarkFormBase
             if (!Config.GetGameExe(gameIndex).IsEmpty())
             {
                 string versionPrefix = GetVersionPrefix(gameIndex);
-                (Error error, _, string version) = Core.GetGameVersion((GameIndex)i);
+                (Error error, string version) = Core.GetGameVersionString((GameIndex)i);
                 textBox.Text =
                     error == Error.FileThatContainsGameVersionNotFound ? GetLocalized_FileThatContainsGameVersionNotFound(gameIndex) :
                     error == Error.GameVersionNotFound ? LText.GameVersionsWindow.Error_GameVersionNotFound :
+                    error == Error.GameExeNotSpecified ? "" :
                     !versionPrefix.IsWhiteSpace() ? GetVersionPrefix(gameIndex).Trim() + " " + version : version;
             }
             else

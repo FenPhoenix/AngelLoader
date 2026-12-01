@@ -479,8 +479,10 @@ internal static class TDM
     So do some whatever heuristics and try to get something reasonable. If we can't, oh well.
     But we can get the version from lastinstall.ini in the form of like "release211".
     */
-    internal static string GetTDMVersion(FileVersionInfo vi, Version? version)
+    internal static string GetTDMVersionString(FileVersionInfo vi)
     {
+        Version? version = vi.ToFileVersionOrNull();
+
         string gamePath = Config.GetGamePath(GameIndex.TDM);
         if (gamePath.IsEmpty()) return GetFileVersion(vi, version);
 
