@@ -2007,11 +2007,11 @@ internal static class Core
             fileToSearch = gameExe;
         }
 
-        FileVersionInfo vi;
+        FileVersionInfo fileVersionInfo;
         try
         {
             // This thing does a File.Exists() check itself, so no need to do any duplicate ones beforehand
-            vi = FileVersionInfo.GetVersionInfo(fileToSearch);
+            fileVersionInfo = FileVersionInfo.GetVersionInfo(fileToSearch);
         }
         catch (FileNotFoundException)
         {
@@ -2023,13 +2023,13 @@ internal static class Core
         // @GENGAMES(Game version): TDM check
         if (gameIndex == GameIndex.TDM)
         {
-            versionString = TDM.GetTDMVersionString(vi);
+            versionString = TDM.GetTDMVersionString(fileVersionInfo);
             version = Version.TryParse(versionString, out Version? result) ? result : null;
         }
         else
         {
-            versionString = vi.ProductVersion ?? "";
-            version = vi.ToProductVersionOrNull();
+            versionString = fileVersionInfo.ProductVersion ?? "";
+            version = fileVersionInfo.ToProductVersionOrNull();
         }
 
         Error error = versionString.IsEmpty() ? Error.GameVersionNotFound : Error.None;
