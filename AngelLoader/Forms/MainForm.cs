@@ -262,8 +262,13 @@ public sealed partial class MainForm : DarkFormBase,
         Height = 872;
     }
 
-    private void Test3Button_Click(object? sender, EventArgs e)
+    private async void Test3Button_Click(object? sender, EventArgs e)
     {
+        // @MGV: Remove test code when done
+
+        string newGameExe = Config.GetGameExe(GameIndex.Thief2).EqualsI(@"C:\Thief Games\Thief2-128\Thief2.exe") ? @"C:\Thief Games\Thief2-ND-T2Fix\Thief2.exe" : @"C:\Thief Games\Thief2-128\Thief2.exe";
+
+        await Core.ChangeGameVersion(GameIndex.Thief2, newGameExe);
     }
 
     private void Test4Button_Click(object? sender, EventArgs e)

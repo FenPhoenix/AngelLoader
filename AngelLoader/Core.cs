@@ -821,6 +821,16 @@ internal static class Core
     {
         // @MGV: TDM is slightly problematic so just disable for now and do it later
         if (gameIndex == GameIndex.TDM) return false;
+        if (newGameExe.IsWhiteSpace()) return false;
+        if (!File.Exists(newGameExe))
+        {
+            // @MGV: Localize
+            Dialogs.ShowAlert(
+                "The specified game executable could not be found:" + $"{NL}{NL}" +
+                newGameExe,
+                LText.AlertMessages.Alert);
+            return false;
+        }
 
         if (Config.GetGameExe(gameIndex).EqualsI(newGameExe)) return false;
 
@@ -853,6 +863,8 @@ internal static class Core
         // It is REQUIRED to force-display the FM, to ensure the main view's internal displayed FM field
         // is not referencing a stale FM object that no longer exists in the list!
         await View.SortAndSetFilter(forceDisplayFM: true, keepSelection: true);
+
+        Ini.WriteConfigIni();
 
         return true;
     }
