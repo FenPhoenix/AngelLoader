@@ -817,6 +817,46 @@ internal static class Core
         return (true, false);
     }
 
+    internal async static Task<bool> ChangeGameVersion(GameIndex gameIndex, string newGameExe)
+    {
+        // @MGV: TDM is slightly problematic so just disable for now and do it later
+        if (gameIndex == GameIndex.TDM) return false;
+
+        if (Config.GetGameExe(gameIndex).EqualsI(newGameExe)) return false;
+
+        PerGameGoFlags goFlags = PerGameGoFlags.SingleGame(gameIndex);
+
+        GameConfigFiles.ResetGameConfigTempChanges(goFlags);
+
+        // This must be done first!
+        Config.SetGameExe(gameIndex, newGameExe);
+
+        SetGameDataError[] setGameDataErrors = new SetGameDataError[SupportedGameCount];
+        (SetGameDataError error, bool _enableTDMWatchers, _) = SetGameDataFromDisk(gameIndex, storeConfigInfo: true);
+        setGameDataErrors[(int)gameIndex] = error;
+
+        ThrowDialogIfSneakyOptionsIniNotFound(setGameDataErrors);
+        ThrowDialogIfGameDirNotWriteable(setGameDataErrors);
+
+        // @MGV: Do we want per-game-version Steam switches too? Probably...
+        //Config.SetUseSteamSwitch(gameIndex, outConfig.GetUseSteamSwitch(gameIndex));
+
+        // @MGV: Web search strings too?
+
+        ListFast<FanMission> fmsViewListUnscanned = FindFMs.Find();
+        View.ChangeGameOrganization();
+        View.SetPlayOriginalGameControlsState();
+#if !ReleaseBeta && !ReleasePublic
+        View.UpdateGameModes();
+#endif
+        // @DISPLAYED_FM_SYNC(OpenSettings() SortAndSetFilter() call):
+        // It is REQUIRED to force-display the FM, to ensure the main view's internal displayed FM field
+        // is not referencing a stale FM object that no longer exists in the list!
+        await View.SortAndSetFilter(forceDisplayFM: true, keepSelection: true);
+
+        return true;
+    }
+
     /// <summary>
     /// Sets the per-game config data that we pull directly from the game folders on disk. Game paths,
     /// FM install paths, editors detected, pre-modification cam_mod.ini lines, etc.
