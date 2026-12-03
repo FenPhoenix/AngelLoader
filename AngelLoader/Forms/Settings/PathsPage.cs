@@ -20,6 +20,31 @@ public sealed partial class PathsPage : UserControlCustom, Interfaces.ISettingsP
     internal readonly StandardButton[] GameExeBrowseButtons = new StandardButton[SupportedGameCount];
     internal readonly DarkCheckBox[] GameUseSteamCheckBoxes = new DarkCheckBox[SupportedGameCount];
 
+    internal sealed class GameDefinitionControlSet
+    {
+        internal readonly DarkTextBox ExeTextBox;
+        internal readonly DarkButton BrowseButton;
+
+        public GameDefinitionControlSet(DarkTextBox exeTextBox, DarkButton browseButton)
+        {
+            ExeTextBox = exeTextBox;
+            BrowseButton = browseButton;
+        }
+    }
+
+    internal sealed class GameDefinition
+    {
+        internal readonly DarkLabel GameSectionLabel;
+        internal readonly DarkButton AddGameButton;
+        internal readonly List<GameDefinitionControlSet> ControlSets = new();
+
+        public GameDefinition(DarkLabel gameSectionLabel, DarkButton addGameButton)
+        {
+            GameSectionLabel = gameSectionLabel;
+            AddGameButton = addGameButton;
+        }
+    }
+
     private readonly Dictionary<Type, IDisposable> _dummyDisposables = new();
 
     public PathsPage()
@@ -40,6 +65,11 @@ public sealed partial class PathsPage : UserControlCustom, Interfaces.ISettingsP
         BackupHelpPictureBox.Image = Images.HelpSmall;
         BackupHelpTDMPictureBox.Image = Images.TDM_16();
 
+        UpdatePathsArea();
+    }
+
+    internal void UpdatePathsArea()
+    {
         int containerWidth = PathsToGameExesGroupBox.Width;
 
         for (
