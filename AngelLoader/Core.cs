@@ -10,6 +10,57 @@ NOTE(Core notes):
  For FMData.ini this will be more complicated because we rewrite it a lot (whenever values change on the UI) so
  if we want to keep multiple backups (and we probably should) then we want to avoid blowing out our backup cache
  every time we write
+
+
+---
+@T1R research notes:
+
+-T1R-specific FMs are packaged in .kpf files, which appear to be simply renamed zips.
+-The game can load FMs from folders or from zip files. It recognizes 7z files in the in-game "Campaign" selector,
+ but it doesn't actually load them up when you go to play. I assume this is because solid archives cannot be
+ efficiently loaded from (don't I know it). So this means when we check which FMs are installed for T1R, we need
+ to look for zip files, kpf files, and folders.
+
+-kpf files have campaignimage.png (an fmthumb-like image) and campaigninfo.json (metadata: title/author/description
+ etc.)
+-The Tarnished Mirror's campaignimage.png is 347x187. Unknown if this exact size is required.
+-The Tarnished Mirror's campaigninfo.json contains the following fields:
+
+ title
+ version
+ description
+ author
+ mod_hd
+ requirements
+
+ The "description" field is multi-language, and is formatted like this for example:
+
+ "description": {
+		"en": "<description here>",
+		"fr": "<description here>",
+		"de": "<description here>",
+		"it": "<description here>",
+		"es": "<description here>",
+		"pt": "<description here>",
+		"ja": "<description here>",
+		"zh-Hans": "<description here>",
+		"zh-Hant": "<description here>"
+ }
+
+ TTM's "mod_hd" value is "ttm_hd". Not totally sure what this field means, look into it.
+ TTM's "requirements" value is an empty array, so it's an array, but it's unknown what its contents should be.
+ thiefee.kpf also has a campaigninfo.json, also with an empty "requirements" field.
+ No other kpf files in the basic install have campaigninfo.json.
+
+-In %UserProfile%\Saved Games\Nightdive Studios\Thief Remastered\saves, FMs have have folders with their saves
+ in them, and also sometimes a missionSelect.json with a bunch of data in it including what looks to possibly be
+ a played-time stamp, but with a value that doesn't really match up with what play time should be - it's too low
+ for milliseconds, too high for seconds etc. Anyway, this missionSelect.json file is not always there, and I
+ don't know what causes it to be there or not.
+
+Things I still need to check:
+-Does the game support >30 chars for FM file/folder names?
+
 */
 using System;
 using System.Collections.Generic;

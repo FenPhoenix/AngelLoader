@@ -789,7 +789,10 @@ internal static partial class FMInstallAndPlay
     [MustUseReturnValue]
     private static bool SetUsAsSelector(GameIndex gameIndex, string gamePath, PlaySource playSource)
     {
-        if (gameIndex == GameIndex.TDM) return true;
+        if (gameIndex is GameIndex.TDM or GameIndex.T1R)
+        {
+            return true;
+        }
 
         bool suIsPortable = false;
 
@@ -848,6 +851,12 @@ internal static partial class FMInstallAndPlay
     {
         if (gameIndex == GameIndex.TDM) return true;
 
+        if (gameIndex == GameIndex.T1R)
+        {
+            GameConfigFiles.Set_T1R_FM("", reset: true);
+            return true;
+        }
+
         if (GameIsDark(gameIndex)) GameConfigFiles.SetCamCfgLanguage(gamePath, "");
 
         try
@@ -886,6 +895,12 @@ internal static partial class FMInstallAndPlay
     private static bool WriteStubCommFileForFM(FanMission fm, string gamePath)
     {
         if (fm.Game == Game.TDM) return true;
+
+        if (fm.Game == Game.T1R)
+        {
+            GameConfigFiles.Set_T1R_FM(fm.RealInstalledDir);
+            return true;
+        }
 
         string sLanguage = "";
         bool? bForceLanguage = null;

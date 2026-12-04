@@ -207,7 +207,17 @@ public static partial class GameSupport
     // @T1R: Does T1R need game dir write access?
     internal static bool GameDirNeedsWriteAccess(GameIndex gameIndex, bool? suIsPortable = null)
     {
-        return gameIndex != GameIndex.Thief3 || (suIsPortable ?? Paths.SneakyUpgradeIsPortable());
+        if (GameIsDark(gameIndex))
+        {
+            return true;
+        }
+
+        if (gameIndex == GameIndex.Thief3)
+        {
+            return suIsPortable ?? Paths.SneakyUpgradeIsPortable();
+        }
+
+        return false;
     }
 
     internal static string GetLocalizedOpenInEditorMessage(GameIndex gameIndex) => gameIndex switch

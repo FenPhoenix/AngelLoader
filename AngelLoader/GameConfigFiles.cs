@@ -355,6 +355,10 @@ internal static class GameConfigFiles
                         // technically a requirement.
                         SetT3FMSelector(out _, resetSelector: true);
                     }
+                    else if (gameIndex == GameIndex.T1R)
+                    {
+                        Set_T1R_FM("", reset: true);
+                    }
                 }
             }
             catch (Exception ex)
@@ -527,6 +531,81 @@ internal static class GameConfigFiles
     }
 
     #region Set selectors
+
+    internal static bool Set_T1R_FM(string fmName, bool reset = false)
+    {
+        if (Config.GetGameExe(GameIndex.T1R).IsEmpty()) return false;
+
+        if (!TryCombineFilePathAndCheckExistence(Paths.T1R_DataPath, Paths.CamModIni, out string camModIni))
+        {
+            // The above try-combine thing won't log any exceptions, so let's log this one ourselves.
+            Log(Paths.CamModIni + $" not found in " + Paths.T1R_DataPath + $"{NL}" +
+                "Game: " + GameIndex.T1R,
+                stackTrace: true
+            );
+            return false;
+        }
+
+        if (!TryReadAllLines_Timeout_DefaultEncoding(camModIni, out List<string>? lines))
+        {
+            return false;
+        }
+
+        const string explicitFMCommentLine = "; start game with FM (the name is the FM's directory name, located in the FM path)";
+
+        /*
+        @T1R: Just do a basic dumb remove-all-previous for now, because the game has a built-in FM loader of
+        sorts, and it doesn't retain your selected FM between game runs.
+        We should still probably save and restore any previous explicit fm lines just in case that changes in the
+        future.
+
+        NOTE: You can pass the fm on the command line like "-fm=TDP20AC_theburningbedlam" for example, but then
+        if there's also an FM specified in cam_mod.ini, the game just loads no FM at all. That means we'd have to
+        go through cam_mod.ini and remove or comment out any specified FM anyway, so we almost might as well just
+        pass the FM through cam_mod.ini and not bother with the command line. Steam-friendly too.
+        */
+
+        for (int i = 0; i < lines.Count; i++)
+        {
+            string lineT = lines[i].Trim();
+            if (lineT.StartsWithIPlusWhiteSpace(key_fm) &&
+                lineT.Substring(2).Trim().Length > 0)
+            {
+                lines.RemoveAt(i);
+                i--;
+            }
+        }
+
+        if (!reset)
+        {
+            int fmCommentLineIndex = -1;
+            for (int i = 0; i < lines.Count; i++)
+            {
+                string lineT = lines[i].Trim();
+
+                if (fmCommentLineIndex == -1 && lineT.EqualsI(explicitFMCommentLine))
+                {
+                    fmCommentLineIndex = i;
+                }
+            }
+
+            // It shouldn't be possible to have an FM dir name with a trailing space, but make sure there isn't
+            // anyway, because T1R outright crashes if there is (at least on the launch day version).
+            string explicitFMLine = key_fm + " " + fmName.Trim();
+
+            if (fmCommentLineIndex == -1 || fmCommentLineIndex == lines.Count - 1)
+            {
+                lines.Add(explicitFMLine);
+            }
+            else
+            {
+                lines.Insert(fmCommentLineIndex + 1, explicitFMLine);
+            }
+        }
+
+        bool success = TryWriteAllLines_Timeout_DefaultEncoding(camModIni, lines, out Exception? ex);
+        return success;
+    }
 
     // @CAN_RUN_BEFORE_VIEW_INIT
     // TODO(SetDarkFMSelector): Rewrite this mess into something readable!

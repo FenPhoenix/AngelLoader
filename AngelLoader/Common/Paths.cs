@@ -532,6 +532,19 @@ internal static class Paths
 
     #endregion
 
+    // @T1R: Handle this better or something
+    internal static readonly string T1R_DataPath = RunFunc(() =>
+    {
+        try
+        {
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Saved Games", "Nightdive Studios", "Thief Remastered");
+        }
+        catch
+        {
+            return "";
+        }
+    });
+
     #endregion
 
     #region Private methods
