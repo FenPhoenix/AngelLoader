@@ -74,6 +74,10 @@ NOTE(Core notes):
  We could add a third format to our name manglers that would just replace these chars, and check for the format
  when linking up existing FMs.
 
+-Note: NewDark says that file/dir names over 30 chars "may have worked" or "may sometimes work", but that it
+ shouldn't be done. This might mean T1R may "appear to work" for longer FMs but may not have removed the limit
+ properly, or it may have, but we can't really know. Should we be cautious and truncate anyway?
+
 FMSel replacement chars:
 +;:.,<>?*~| "
 
