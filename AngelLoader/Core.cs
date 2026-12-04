@@ -68,9 +68,24 @@ NOTE(Core notes):
  loaders are all 32-bit, so 64-bit T1R can't load the dll. But maybe I'm wrong and if I were to compile a loader
  dll in 64-bit mode maybe it would actually work. Test this!
 
-Things I still need to check:
--Does the game support >30 chars for FM file/folder names?
+-The game appears to support FMs with arbitrary length names and every legal Windows path char EXCEPT '+' and ';'
+ We could add a third format to our name manglers that would just replace these chars, and check for the format
+ when linking up existing FMs.
 
+FMSel replacement chars:
++;:.,<>?*~| "
+
+Legal Windows path characters that aren't supported for FM names:
++;
+
+-When a zip and folder with the same names exist, the game shows both (as for example "1MIL_Alcazar_v1" and
+ "1MIL_Alcazar_v1.zip"), individually selectable. However, when you select either one, the one it actually loads
+ up for play is always the zip one. To be able to actually play the folder one, you have to rename it.
+
+It really does seem like the campaign selection and the campaign play programmers were not communicating with
+each other, as both sections often behave very differently.
+
+Things I still need to check:
 */
 using System;
 using System.Collections.Generic;
