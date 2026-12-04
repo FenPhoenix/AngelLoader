@@ -1,5 +1,6 @@
 <Project>
 	<PropertyGroup>
+		<EnableT1R>ENABLE_T1R</EnableT1R>
 		<SolutionTargetFramework>net472</SolutionTargetFramework>
 	</PropertyGroup>
 	<PropertyGroup>
