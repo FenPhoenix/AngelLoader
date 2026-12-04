@@ -58,6 +58,15 @@ NOTE(Core notes):
  for milliseconds, too high for seconds etc. Anyway, this missionSelect.json file is not always there, and I
  don't know what causes it to be there or not.
 
+-NewDark mods are supported, you have to enable them in-game through Extras -> Mods
+ However, I'm not sure if you can pass mod enables/disables to the game, as the way you do that with NewDark is
+ through the API, which T1R doesn't appear to have. The only way to do it absent an API would be mucking with
+ cam_mod.ini again, which I don't like, but we could.
+
+-I'm assuming T1R can't support the NewDark API for the simple reason that the original game and the NewDark
+ loaders are all 32-bit, so 64-bit T1R can't load the dll. But maybe I'm wrong and if I were to compile a loader
+ dll in 64-bit mode maybe it would actually work. Test this!
+
 Things I still need to check:
 -Does the game support >30 chars for FM file/folder names?
 
