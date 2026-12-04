@@ -67,6 +67,8 @@ NOTE(Core notes):
 -I'm assuming T1R can't support the NewDark API for the simple reason that the original game and the NewDark
  loaders are all 32-bit, so 64-bit T1R can't load the dll. But maybe I'm wrong and if I were to compile a loader
  dll in 64-bit mode maybe it would actually work. Test this!
+ UPDATE: Tested with a 64-bit loader dll and it didn't work. I'm going to assume the game doesn't support it at
+ all then, until proven otherwise.
 
 -The game appears to support FMs with arbitrary length names and every legal Windows path char EXCEPT '+' and ';'
  We could add a third format to our name manglers that would just replace these chars, and check for the format
