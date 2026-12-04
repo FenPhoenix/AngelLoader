@@ -45,6 +45,11 @@ public static partial class Utils
         return ToInstDirName(archiveName, "+;:.,<>?*~| ", truncate, context);
     }
 
+    internal static string ToInstDirNameT1R(this string archiveName, InstDirNameContext context)
+    {
+        return ToInstDirName(archiveName, "+;", false, context);
+    }
+
     private static string ToInstDirName(string archiveName, string illegalChars, bool truncate, InstDirNameContext context)
     {
         int count = archiveName.LastIndexOf('.');
