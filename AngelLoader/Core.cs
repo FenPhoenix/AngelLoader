@@ -20,6 +20,7 @@ NOTE(Core notes):
  but it doesn't actually load them up when you go to play. I assume this is because solid archives cannot be
  efficiently loaded from (don't I know it). So this means when we check which FMs are installed for T1R, we need
  to look for zip files, kpf files, and folders.
+-Rar files are not recognized at all, so that makes things simpler.
 
 -kpf files have campaignimage.png (an fmthumb-like image) and campaigninfo.json (metadata: title/author/description
  etc.)
