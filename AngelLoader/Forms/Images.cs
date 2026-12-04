@@ -949,8 +949,8 @@ public static class Images
     private static Bitmap? _t1r_16_Dark;
     private static Bitmap T1R_16() =>
         Config.DarkMode
-        ? _t1r_16_Dark ??= Resources.T1R_16_Dark
-        : _t1r_16 ??= Resources.T1R_16;
+            ? _t1r_16_Dark ??= Resources.T1R_16_Dark
+            : _t1r_16 ??= Resources.T1R_16;
 
     private static Bitmap? _t1_21;
     private static Bitmap? _t1_21_Dark;
@@ -985,8 +985,8 @@ public static class Images
     private static Bitmap? _t1r_21_Dark;
     private static Bitmap T1R_21() =>
         Config.DarkMode
-        ? _t1r_21_Dark ??= Resources.T1R_21_Dark
-        : _t1r_21 ??= Resources.T1R_21;
+            ? _t1r_21_Dark ??= Resources.T1R_21_Dark
+            : _t1r_21 ??= Resources.T1R_21;
 
     // @GENGAMES (Images/game image properties): End
 
