@@ -1115,6 +1115,22 @@ internal static class Core
                 enableTDMWatchers = false;
             }
         }
+        else if (gameIndex == GameIndex.T1R)
+        {
+            if (!gamePath.IsEmpty() && !DirectoryHasWritePermission(gamePath))
+            {
+                error |= SetGameDataError.GameDirNotWriteable;
+            }
+
+            if (gameExeSpecified && !gamePath.IsEmpty())
+            {
+                Config.SetFMInstallPath(GameIndex.T1R, Path.Combine(gamePath, "fms"));
+            }
+            else
+            {
+                Config.SetFMInstallPath(GameIndex.T1R, "");
+            }
+        }
         // @T1R: Set game data from disk here
 
         ScreenshotWatcher watcher = Screenshots.GetScreenshotWatcher(gameIndex);

@@ -337,27 +337,47 @@ internal static class FindFMs
             string instPath = Config.GetFMInstallPath(gameIndex);
             if (Directory.Exists(instPath))
             {
-                try
+                // @T1R: Find FMs, only finding kpf files for now, but will need to handle T1R's support for
+                // regular NewDark FMs too later
+                if (gameIndex == GameIndex.T1R)
                 {
-                    FastIO.GetDirsTopOnly_FMs(instPath, "*", files, dateTimes);
-                    for (int di = 0; di < files.Count; di++)
+                    FastIO.GetFilesTopOnly_FMs(instPath, "*.kpf", files, dateTimes);
+                    for (int fi = 0; fi < files.Count; fi++)
                     {
-                        string d = files[di];
-                        if (!d.EqualsI(Paths.FMSelCache))
+                        string f = files[fi];
+                        FanMission fm = new()
                         {
-                            FanMission fm = new()
-                            {
-                                InstalledDir = d,
-                                Game = GameIndexToGame(gameIndex),
-                                Installed = true,
-                            };
-                            perGameInstFMDirsItems[gi][d] = new InstDirValueData(fm, dateTimes[di]);
-                        }
+                            InstalledDir = f,
+                            Game = Game.T1R,
+                            Installed = true
+                        };
+                        perGameInstFMDirsItems[gi][f] = new InstDirValueData(fm, dateTimes[fi]);
                     }
                 }
-                catch (Exception ex)
+                else
                 {
-                    Log(ErrorText.ExGet + "directories in " + instPath, ex);
+                    try
+                    {
+                        FastIO.GetDirsTopOnly_FMs(instPath, "*", files, dateTimes);
+                        for (int di = 0; di < files.Count; di++)
+                        {
+                            string d = files[di];
+                            if (!d.EqualsI(Paths.FMSelCache))
+                            {
+                                FanMission fm = new()
+                                {
+                                    InstalledDir = d,
+                                    Game = GameIndexToGame(gameIndex),
+                                    Installed = true,
+                                };
+                                perGameInstFMDirsItems[gi][d] = new InstDirValueData(fm, dateTimes[di]);
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Log(ErrorText.ExGet + "directories in " + instPath, ex);
+                    }
                 }
             }
         }

@@ -91,6 +91,7 @@ internal static partial class NonLocalizableText
         ("Pfim", "https://github.com/nickbabcock/Pfim"),
         ("ImageFormats", "https://github.com/dbrant/imageformats/"),
         ("HPCsharp", "https://github.com/DragonSpit/HPCsharp"),
+        ("Newtonsoft Json.NET", "https://www.newtonsoft.com/json"),
     };
     internal static readonly int DependenciesCount = Dependencies.Length;
 

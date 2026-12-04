@@ -159,26 +159,31 @@ public sealed class FMToScan
     public readonly string DisplayName;
 
     public readonly bool IsTDM;
+    // @T1R: We want a game enum, but the scanner doesn't know about Game or GameIndex, only its own version.
+    // Should we have a converter from Game to scanner game?
+    public readonly bool IsT1R;
     public readonly bool IsArchive;
 
-    public FMToScan(string path, bool forceFullScan, string cachePath, bool isTDM, string displayName, bool isArchive, int originalIndex)
+    public FMToScan(string path, bool forceFullScan, string cachePath, bool isTDM, bool isT1R, string displayName, bool isArchive, int originalIndex)
     {
         Path = path;
         ForceFullScan = forceFullScan;
         CachePath = cachePath;
         DisplayName = displayName;
         IsTDM = isTDM;
+        IsT1R = isT1R;
         IsArchive = isArchive;
         OriginalIndex = originalIndex;
     }
 
-    public FMToScan(string path, bool forceFullScan, bool isTDM, string displayName, bool isArchive, int originalIndex)
+    public FMToScan(string path, bool forceFullScan, bool isTDM, bool isT1R, string displayName, bool isArchive, int originalIndex)
     {
         Path = path;
         ForceFullScan = forceFullScan;
         CachePath = "";
         DisplayName = displayName;
         IsTDM = isTDM;
+        IsT1R = isT1R;
         IsArchive = isArchive;
         OriginalIndex = originalIndex;
     }

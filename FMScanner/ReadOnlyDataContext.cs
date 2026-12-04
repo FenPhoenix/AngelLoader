@@ -1075,6 +1075,8 @@ public sealed class ReadOnlyDataContext
         internal const string TDM_DarkModTxt = "darkmod.txt";
         internal const string TDM_ReadmeTxt = "readme.txt";
         internal const string TDM_MapSequence = "tdm_mapsequence.txt";
+
+        internal const string T1R_CampaignInfo = "campaigninfo.json";
     }
 
     internal readonly bool[] NewGameStrDisallowedTitleFirstChars = RunFunc(static () =>

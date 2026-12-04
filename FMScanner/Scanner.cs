@@ -38,6 +38,7 @@ using System.Xml;
 using AL_Common.FastZipReader;
 using AL_Common.RTF;
 using JetBrains.Annotations;
+using Newtonsoft.Json.Linq;
 using SharpCompress.Archives.Rar;
 using SharpCompress.Archives.SevenZip;
 using SharpCompress.Readers.Rar;
@@ -252,6 +253,7 @@ public sealed class Scanner : IDisposable
     private NameAndIndex? _fmInfoXml;
     private NameAndIndex? _fmIni;
     private NameAndIndex? _modIni;
+    private NameAndIndex? _campaignInfo;
 
     private readonly ListFast<NameAndIndex> _readmeDirFiles = new(10);
 
@@ -809,6 +811,7 @@ public sealed class Scanner : IDisposable
                 forceFullScan: forceFullIfNew,
                 displayName: name,
                 isTDM: false,
+                isT1R: false,
                 isArchive: isArchive,
                 originalIndex: 0),
         };
@@ -835,6 +838,7 @@ public sealed class Scanner : IDisposable
                 forceFullScan: forceFullIfNew,
                 displayName: name,
                 isTDM: false,
+                isT1R: false,
                 isArchive: isArchive,
                 originalIndex: 0),
         };
@@ -988,6 +992,7 @@ public sealed class Scanner : IDisposable
         _fmInfoXml = null;
         _fmIni = null;
         _modIni = null;
+        _campaignInfo = null;
 
         _readmeDirFiles.ClearFast();
 
@@ -1129,15 +1134,12 @@ public sealed class Scanner : IDisposable
         {
             string fmPath = fm.Path;
             _fmFormat =
-                !fm.IsArchive
-                    ? FMFormat.NotInArchive
-                    : fmPath.ExtIsZip()
-                        ? FMFormat.Zip
-                        : fmPath.ExtIs7z()
-                            ? FMFormat.SevenZip
-                            : fmPath.ExtIsRar()
-                                ? FMFormat.Rar
-                                : FMFormat.NotInArchive;
+                fm.IsT1R ? FMFormat.Zip :
+                !fm.IsArchive ? FMFormat.NotInArchive :
+                fmPath.ExtIsZip() ? FMFormat.Zip :
+                fmPath.ExtIs7z() ? FMFormat.SevenZip :
+                fmPath.ExtIsRar() ? FMFormat.Rar :
+                FMFormat.NotInArchive;
 
             // ReSharper disable ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
             _archive?.Dispose();
@@ -1826,7 +1828,15 @@ public sealed class Scanner : IDisposable
 
         bool fmIsSS2 = false;
 
-        if (!fmIsT3)
+        if (fm.IsT1R)
+        {
+            fmData.Game = Game.Thief1Remastered;
+            if (_campaignInfo is { } campaignInfo)
+            {
+                GetInfoFromCampaignInfoFile(campaignInfo, fmData);
+            }
+        }
+        else if (!fmIsT3)
         {
             #region Game type checks
 
@@ -2793,19 +2803,7 @@ public sealed class Scanner : IDisposable
                 }
                 else if (!fn.Rel_ContainsDirSep() && fn.Contains('.'))
                 {
-                    if (_fmInfoXml == null && fn.EqualsI_Local(FMFiles.FMInfoXml))
-                    {
-                        _fmInfoXml = new NameAndIndex(fn, i);
-                    }
-                    else if (_fmIni == null && fn.EqualsI_Local(FMFiles.FMIni))
-                    {
-                        _fmIni = new NameAndIndex(fn, i);
-                    }
-                    else if (_modIni == null && fn.EqualsI_Local(FMFiles.ModIni))
-                    {
-                        _modIni = new NameAndIndex(fn, i);
-                    }
-
+                    SetFmInfoFiles(fn, i);
                     _baseDirFiles.Add(new NameAndIndex(fn, i));
                     // Fallthrough so ScanCustomResources can use it
                 }
@@ -2956,7 +2954,9 @@ public sealed class Scanner : IDisposable
 
             foreach (string f in Directory.GetFiles(_fmWorkingPath, "*", SearchOption.TopDirectoryOnly))
             {
-                _baseDirFiles.Add(new NameAndIndex(Path.GetFileName(f)));
+                string fn = Path.GetFileName(f);
+                SetFmInfoFiles(fn, -1);
+                _baseDirFiles.Add(new NameAndIndex(fn));
             }
 
             if (t3Found)
@@ -3194,6 +3194,26 @@ public sealed class Scanner : IDisposable
 
         #region Local functions
 
+        void SetFmInfoFiles(string fn, int i)
+        {
+            if (_fmInfoXml == null && fn.EqualsI_Local(FMFiles.FMInfoXml))
+            {
+                _fmInfoXml = new NameAndIndex(fn, i);
+            }
+            else if (_fmIni == null && fn.EqualsI_Local(FMFiles.FMIni))
+            {
+                _fmIni = new NameAndIndex(fn, i);
+            }
+            else if (_modIni == null && fn.EqualsI_Local(FMFiles.ModIni))
+            {
+                _modIni = new NameAndIndex(fn, i);
+            }
+            else if (_campaignInfo == null && fn.EqualsI_Local(FMFiles.T1R_CampaignInfo))
+            {
+                _campaignInfo = new NameAndIndex(fn, i);
+            }
+        }
+
         static bool MapFileExists(string path)
         {
             int lsi;
@@ -3306,6 +3326,36 @@ public sealed class Scanner : IDisposable
     }
 
     #region Read FM info files
+
+    private void GetInfoFromCampaignInfoFile(NameAndIndex file, ScannedFMData fm)
+    {
+        try
+        {
+            string jsonText;
+            using (Stream es = GetEntry(file).Open())
+            {
+                using StreamReaderCustom.SRC_Wrapper sr = new(es, _streamReaderCustom);
+                jsonText = sr.Reader.ReadToEnd();
+            }
+
+            JObject jo = JObject.Parse(jsonText);
+
+            JToken? titleToken = jo.SelectToken("title");
+            if (titleToken != null)
+            {
+                fm.Title = titleToken.ToString();
+            }
+            JToken? authorToken = jo.SelectToken("author");
+            if (authorToken != null)
+            {
+                fm.Author = authorToken.ToString();
+            }
+        }
+        catch
+        {
+            return;
+        }
+    }
 
     private (string Title, string Author, DateTime? ReleaseDate)
     ReadFMInfoXml(NameAndIndex file)
