@@ -20,6 +20,7 @@ public sealed partial class PathsPage : UserControlCustom, Interfaces.ISettingsP
     internal readonly StandardButton[] GameExeBrowseButtons = new StandardButton[SupportedGameCount];
     internal readonly DarkCheckBox[] GameUseSteamCheckBoxes = new DarkCheckBox[SupportedGameCount];
 
+#if false
     internal sealed class GameDefinitionControlSet
     {
         internal readonly DarkTextBox ExeTextBox;
@@ -44,6 +45,7 @@ public sealed partial class PathsPage : UserControlCustom, Interfaces.ISettingsP
             AddGameButton = addGameButton;
         }
     }
+#endif
 
     private readonly Dictionary<Type, IDisposable> _dummyDisposables = new();
 
