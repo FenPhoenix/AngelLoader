@@ -789,10 +789,17 @@ internal static partial class FMInstallAndPlay
     [MustUseReturnValue]
     private static bool SetUsAsSelector(GameIndex gameIndex, string gamePath, PlaySource playSource)
     {
-        if (gameIndex is GameIndex.TDM or GameIndex.T1R)
+        if (gameIndex == GameIndex.TDM)
         {
             return true;
         }
+
+#if ENABLE_T1R
+        if (gameIndex == GameIndex.T1R)
+        {
+            return true;
+        }
+#endif
 
         bool suIsPortable = false;
 
@@ -851,11 +858,13 @@ internal static partial class FMInstallAndPlay
     {
         if (gameIndex == GameIndex.TDM) return true;
 
+#if ENABLE_T1R
         if (gameIndex == GameIndex.T1R)
         {
             GameConfigFiles.Set_T1R_FM("", reset: true);
             return true;
         }
+#endif
 
         if (GameIsDark(gameIndex)) GameConfigFiles.SetCamCfgLanguage(gamePath, "");
 
@@ -896,11 +905,13 @@ internal static partial class FMInstallAndPlay
     {
         if (fm.Game == Game.TDM) return true;
 
+#if ENABLE_T1R
         if (fm.Game == Game.T1R)
         {
             GameConfigFiles.Set_T1R_FM(fm.RealInstalledDir);
             return true;
         }
+#endif
 
         string sLanguage = "";
         bool? bForceLanguage = null;

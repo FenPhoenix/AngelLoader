@@ -355,10 +355,12 @@ internal static class GameConfigFiles
                         // technically a requirement.
                         SetT3FMSelector(out _, resetSelector: true);
                     }
+#if ENABLE_T1R
                     else if (gameIndex == GameIndex.T1R)
                     {
                         Set_T1R_FM("", reset: true);
                     }
+#endif
                 }
             }
             catch (Exception ex)
@@ -532,6 +534,7 @@ internal static class GameConfigFiles
 
     #region Set selectors
 
+#if ENABLE_T1R
     internal static bool Set_T1R_FM(string fmName, bool reset = false)
     {
         if (Config.GetGameExe(GameIndex.T1R).IsEmpty()) return false;
@@ -606,6 +609,7 @@ internal static class GameConfigFiles
         bool success = TryWriteAllLines_Timeout_DefaultEncoding(camModIni, lines, out Exception? ex);
         return success;
     }
+#endif
 
     // @CAN_RUN_BEFORE_VIEW_INIT
     // TODO(SetDarkFMSelector): Rewrite this mess into something readable!

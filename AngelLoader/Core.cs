@@ -1136,6 +1136,7 @@ internal static class Core
                 enableTDMWatchers = false;
             }
         }
+#if ENABLE_T1R
         else if (gameIndex == GameIndex.T1R)
         {
             if (!gamePath.IsEmpty() && !DirectoryHasWritePermission(gamePath))
@@ -1152,6 +1153,7 @@ internal static class Core
                 Config.SetFMInstallPath(GameIndex.T1R, "");
             }
         }
+#endif
         // @T1R: Set game data from disk here
 
         ScreenshotWatcher watcher = Screenshots.GetScreenshotWatcher(gameIndex);

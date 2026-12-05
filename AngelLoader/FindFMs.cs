@@ -339,6 +339,7 @@ internal static class FindFMs
             {
                 // @T1R: Find FMs, only finding kpf files for now, but will need to handle T1R's support for
                 // regular NewDark FMs too later
+#if ENABLE_T1R
                 if (gameIndex == GameIndex.T1R)
                 {
                     FastIO.GetFilesTopOnly_FMs(instPath, "*.kpf", files, dateTimes);
@@ -355,6 +356,7 @@ internal static class FindFMs
                     }
                 }
                 else
+#endif
                 {
                     try
                     {

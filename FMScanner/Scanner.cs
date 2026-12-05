@@ -38,7 +38,9 @@ using System.Xml;
 using AL_Common.FastZipReader;
 using AL_Common.RTF;
 using JetBrains.Annotations;
+#if ENABLE_T1R
 using Newtonsoft.Json.Linq;
+#endif
 using SharpCompress.Archives.Rar;
 using SharpCompress.Archives.SevenZip;
 using SharpCompress.Readers.Rar;
@@ -253,7 +255,9 @@ public sealed class Scanner : IDisposable
     private NameAndIndex? _fmInfoXml;
     private NameAndIndex? _fmIni;
     private NameAndIndex? _modIni;
+#if ENABLE_T1R
     private NameAndIndex? _campaignInfo;
+#endif
 
     private readonly ListFast<NameAndIndex> _readmeDirFiles = new(10);
 
@@ -811,7 +815,6 @@ public sealed class Scanner : IDisposable
                 forceFullScan: forceFullIfNew,
                 displayName: name,
                 isTDM: false,
-                isT1R: false,
                 isArchive: isArchive,
                 originalIndex: 0),
         };
@@ -838,7 +841,6 @@ public sealed class Scanner : IDisposable
                 forceFullScan: forceFullIfNew,
                 displayName: name,
                 isTDM: false,
-                isT1R: false,
                 isArchive: isArchive,
                 originalIndex: 0),
         };
@@ -992,7 +994,9 @@ public sealed class Scanner : IDisposable
         _fmInfoXml = null;
         _fmIni = null;
         _modIni = null;
+#if ENABLE_T1R
         _campaignInfo = null;
+#endif
 
         _readmeDirFiles.ClearFast();
 
@@ -1134,7 +1138,9 @@ public sealed class Scanner : IDisposable
         {
             string fmPath = fm.Path;
             _fmFormat =
+#if ENABLE_T1R
                 fm.IsT1R ? FMFormat.Zip :
+#endif
                 !fm.IsArchive ? FMFormat.NotInArchive :
                 fmPath.ExtIsZip() ? FMFormat.Zip :
                 fmPath.ExtIs7z() ? FMFormat.SevenZip :
@@ -1828,6 +1834,7 @@ public sealed class Scanner : IDisposable
 
         bool fmIsSS2 = false;
 
+#if ENABLE_T1R
         if (fm.IsT1R)
         {
             fmData.Game = Game.Thief1Remastered;
@@ -1836,90 +1843,92 @@ public sealed class Scanner : IDisposable
                 GetInfoFromCampaignInfoFile(campaignInfo, fmData);
             }
         }
-        else if (!fmIsT3)
-        {
-            #region Game type checks
-
-            if (_scanOptions.ScanGameType)
+        else
+#endif
+            if (!fmIsT3)
             {
-                fmData.Game = GetGameType();
-                if (fmData.Game == Game.Unsupported)
+                #region Game type checks
+
+                if (_scanOptions.ScanGameType)
                 {
-                    return new ScannedFMDataAndError(fm.OriginalIndex) { ScannedFMData = fmData };
-                }
-            }
-
-            fmIsSS2 = fmData.Game == Game.SS2;
-
-            #endregion
-
-            #region Check info files
-
-            if (_scanOptions.ScanTitle ||
-                _scanOptions.ScanAuthor ||
-                _scanOptions.ScanReleaseDate ||
-                _scanOptions.ScanTags)
-            {
-                if (_fmInfoXml is { } fmInfoXml)
-                {
-                    (string title, string author, DateTime? releaseDate) = ReadFMInfoXml(fmInfoXml);
-                    if (_scanOptions.ScanTitle)
+                    fmData.Game = GetGameType();
+                    if (fmData.Game == Game.Unsupported)
                     {
-                        SetOrAddTitle(titles, title);
-                    }
-                    if (_scanOptions.ScanTags || _scanOptions.ScanAuthor)
-                    {
-                        fmData.Author = author;
-                    }
-                    if (_scanOptions.ScanReleaseDate && releaseDate != null)
-                    {
-                        fmData.LastUpdateDate = releaseDate;
+                        return new ScannedFMDataAndError(fm.OriginalIndex) { ScannedFMData = fmData };
                     }
                 }
-            }
-            // I think we need to always scan fm.ini even if we're not returning any of its fields, because of
-            // tags, I think for some reason we're needing to read tags always?
-            {
-                if (_fmIni is { } fmIni)
-                {
-                    (string title, string author, DateTime? lastUpdateDate, string tags) = ReadFMIni(fmIni);
-                    if (_scanOptions.ScanTitle)
-                    {
-                        SetOrAddTitle(titles, title);
-                    }
-                    if ((_scanOptions.ScanTags || _scanOptions.ScanAuthor) && !author.IsEmpty())
-                    {
-                        fmData.Author = author;
-                    }
-                    if (_scanOptions.ScanReleaseDate && lastUpdateDate != null)
-                    {
-                        fmData.LastUpdateDate = lastUpdateDate;
-                    }
-                    if (_scanOptions.ScanTags)
-                    {
-                        fmData.TagsString = tags;
-                    }
-                }
-            }
-            if (_scanOptions.ScanTitle || _scanOptions.ScanAuthor || _scanOptions.ScanTags)
-            {
-                // TODO: If we wanted to be sticklers, we could skip this for non-SS2 FMs
-                if (_modIni is { } modIni)
-                {
-                    (string title, string author) = ReadModIni(modIni);
-                    if (_scanOptions.ScanTitle)
-                    {
-                        SetOrAddTitle(titles, title);
-                    }
-                    if ((_scanOptions.ScanTags || _scanOptions.ScanAuthor) && !author.IsEmpty())
-                    {
-                        fmData.Author = author;
-                    }
-                }
-            }
 
-            #endregion
-        }
+                fmIsSS2 = fmData.Game == Game.SS2;
+
+                #endregion
+
+                #region Check info files
+
+                if (_scanOptions.ScanTitle ||
+                    _scanOptions.ScanAuthor ||
+                    _scanOptions.ScanReleaseDate ||
+                    _scanOptions.ScanTags)
+                {
+                    if (_fmInfoXml is { } fmInfoXml)
+                    {
+                        (string title, string author, DateTime? releaseDate) = ReadFMInfoXml(fmInfoXml);
+                        if (_scanOptions.ScanTitle)
+                        {
+                            SetOrAddTitle(titles, title);
+                        }
+                        if (_scanOptions.ScanTags || _scanOptions.ScanAuthor)
+                        {
+                            fmData.Author = author;
+                        }
+                        if (_scanOptions.ScanReleaseDate && releaseDate != null)
+                        {
+                            fmData.LastUpdateDate = releaseDate;
+                        }
+                    }
+                }
+                // I think we need to always scan fm.ini even if we're not returning any of its fields, because of
+                // tags, I think for some reason we're needing to read tags always?
+                {
+                    if (_fmIni is { } fmIni)
+                    {
+                        (string title, string author, DateTime? lastUpdateDate, string tags) = ReadFMIni(fmIni);
+                        if (_scanOptions.ScanTitle)
+                        {
+                            SetOrAddTitle(titles, title);
+                        }
+                        if ((_scanOptions.ScanTags || _scanOptions.ScanAuthor) && !author.IsEmpty())
+                        {
+                            fmData.Author = author;
+                        }
+                        if (_scanOptions.ScanReleaseDate && lastUpdateDate != null)
+                        {
+                            fmData.LastUpdateDate = lastUpdateDate;
+                        }
+                        if (_scanOptions.ScanTags)
+                        {
+                            fmData.TagsString = tags;
+                        }
+                    }
+                }
+                if (_scanOptions.ScanTitle || _scanOptions.ScanAuthor || _scanOptions.ScanTags)
+                {
+                    // TODO: If we wanted to be sticklers, we could skip this for non-SS2 FMs
+                    if (_modIni is { } modIni)
+                    {
+                        (string title, string author) = ReadModIni(modIni);
+                        if (_scanOptions.ScanTitle)
+                        {
+                            SetOrAddTitle(titles, title);
+                        }
+                        if ((_scanOptions.ScanTags || _scanOptions.ScanAuthor) && !author.IsEmpty())
+                        {
+                            fmData.Author = author;
+                        }
+                    }
+                }
+
+                #endregion
+            }
 
         ReadAndCacheReadmeFiles();
 
@@ -3208,10 +3217,12 @@ public sealed class Scanner : IDisposable
             {
                 _modIni = new NameAndIndex(fn, i);
             }
+#if ENABLE_T1R
             else if (_campaignInfo == null && fn.EqualsI_Local(FMFiles.T1R_CampaignInfo))
             {
                 _campaignInfo = new NameAndIndex(fn, i);
             }
+#endif
         }
 
         static bool MapFileExists(string path)
@@ -3327,6 +3338,7 @@ public sealed class Scanner : IDisposable
 
     #region Read FM info files
 
+#if ENABLE_T1R
     private void GetInfoFromCampaignInfoFile(NameAndIndex file, ScannedFMData fm)
     {
         try
@@ -3356,6 +3368,7 @@ public sealed class Scanner : IDisposable
             return;
         }
     }
+#endif
 
     private (string Title, string Author, DateTime? ReleaseDate)
     ReadFMInfoXml(NameAndIndex file)

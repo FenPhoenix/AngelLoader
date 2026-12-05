@@ -204,7 +204,9 @@ internal static class FMScan
                                 // TDM is folder-only
                                 isTDM: false,
                                 // @T1R: Look at this more closely later
+#if ENABLE_T1R
                                 isT1R: false,
+#endif
                                 displayName: fm.Archive,
                                 isArchive: true,
                                 originalIndex: fms.Count
@@ -225,10 +227,16 @@ internal static class FMScan
                                     path: Path.Combine(fmInstalledPath, fm.RealInstalledDir),
                                     forceFullScan: scanFullIfNew && !fm.MarkedScanned,
                                     isTDM: fm.Game == Game.TDM,
+#if ENABLE_T1R
                                     isT1R: fm.Game == Game.T1R,
+#endif
                                     displayName: fm.RealInstalledDir,
                                     // @T1R: This too
-                                    isArchive: fm.Game == Game.T1R ? true : false,
+                                    isArchive:
+#if ENABLE_T1R
+                                    fm.Game == Game.T1R ? true :
+#endif
+                                    false,
                                     originalIndex: fms.Count
                                 ));
                                 if (fm.Game == Game.TDM) tdmDataRequired = true;

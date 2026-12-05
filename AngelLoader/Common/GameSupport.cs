@@ -110,6 +110,7 @@ public static partial class GameSupport
             versionFileOverride: "")]
         TDM = 1 << 4,
 
+#if ENABLE_T1R_GAME_SOURCE
         // @T1R: Change as needed before release.
         [FenGenGame(
             // @T1R: "R_T1" to avoid conflicting with "T1", like if we were to make it "T1R"
@@ -127,6 +128,7 @@ public static partial class GameSupport
             requiresInstalledDir30CharTruncation: false,
             versionFileOverride: "")]
         T1R = 1 << 5,
+#endif
 
         [FenGenIgnore]
         Unsupported = 1 << 6,
@@ -146,7 +148,9 @@ public static partial class GameSupport
         FMScanner.Game.Thief3 => Game.Thief3,
         FMScanner.Game.SS2 => Game.SS2,
         FMScanner.Game.TDM => Game.TDM,
+#if ENABLE_T1R
         FMScanner.Game.Thief1Remastered => Game.T1R,
+#endif
         _ => Game.Null,
     };
 

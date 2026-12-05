@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Xml;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -15,6 +16,28 @@ internal static class Games
 
     internal static void Generate(string mainGenDestFile) => WriteGameSupportMainGen(mainGenDestFile);
 
+    private static bool ConstantEnabled(string value)
+    {
+        try
+        {
+            string propsFile = Path.Combine(Core.ALSolutionPath, "Directory.Build.props");
+            if (!File.Exists(propsFile)) return false;
+
+            XmlDocument xml = new();
+            xml.Load(propsFile);
+
+            XmlNodeList enableT1RTags = xml.GetElementsByTagName("EnableT1R");
+            if (enableT1RTags.Count == 0) return false;
+
+            string[] values = enableT1RTags[0].InnerText.Split(';');
+            return values.FirstOrDefault(x => x == value) != null;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     private static void FillSourceParamData(GameSourceEnum gameSourceEnum)
     {
         string file = Cache.AttributesSourceFile;
@@ -27,7 +50,7 @@ internal static class Games
             if (!n.IsKind(SyntaxKind.ClassDeclaration)) continue;
 
             ClassDeclarationSyntax cds = (ClassDeclarationSyntax)n;
-            SyntaxNode? targetClass = IsClassWithIdentifier(cds, "FenGenGameAttribute");
+            SyntaxNode? targetClass = IsClassWithIdentifier(cds, GenAttributes.FenGenGame);
             if (targetClass == null) continue;
 
             SyntaxNode? parameterList = targetClass.DescendantNodes().FirstOrDefault(x => x is ParameterListSyntax);
@@ -103,7 +126,36 @@ internal static class Games
 
         FillSourceParamData(ret);
 
-        string code = File.ReadAllText(file);
+        string code;
+        if (ConstantEnabled("ENABLE_T1R_GAME_SOURCE"))
+        {
+            List<string> codeLines = File.ReadAllLines(file).ToList();
+            outer: for (int i = 0; i < codeLines.Count; i++)
+            {
+                string lineT = codeLines[i].Trim();
+                if (lineT == "#if ENABLE_T1R_GAME_SOURCE")
+                {
+                    codeLines.RemoveAt(i);
+                    i--;
+                    for (int subI = i; subI < codeLines.Count; subI++)
+                    {
+                        lineT = codeLines[i].Trim();
+                        if (lineT == "#endif")
+                        {
+                            codeLines.RemoveAt(i);
+                            i--;
+                            break outer;
+                        }
+                    }
+                }
+            }
+            code = string.Join(Environment.NewLine, codeLines);
+        }
+        else
+        {
+            code = File.ReadAllText(file);
+        }
+
         SyntaxTree tree = ParseTextFast(code);
 
         var d = GetAttrMarkedItem(tree, SyntaxKind.EnumDeclaration, GenAttributes.FenGenGameEnum);

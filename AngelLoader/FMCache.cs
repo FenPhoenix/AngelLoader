@@ -7,7 +7,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using AL_Common.FastZipReader;
 using AngelLoader.DataClasses;
+#if ENABLE_T1R
 using Newtonsoft.Json.Linq;
+#endif
 using SharpCompress;
 using SharpCompress.Archives.Rar;
 using SharpCompress.Archives.SevenZip;
@@ -131,12 +133,14 @@ internal static class FMCache
                         ? Path.Combine(fmInstallPath, realPK4)
                         : Path.Combine(fmInstallPath, fm.TDMInstalledDir + ".pk4");
                 }
+#if ENABLE_T1R
                 else if (gameIndex == GameIndex.T1R)
                 {
                     string fmInstallPath = Config.GetFMInstallPath(gameIndex);
                     if (fmInstallPath.IsEmpty()) return new CacheData();
                     fmArchivePath = Path.Combine(fmInstallPath, fm.RealInstalledDir);
                 }
+#endif
                 else
                 {
                     fmArchivePath = FMArchives.FindFirstMatch(fm.Archive, FMArchives.GetFMArchivePaths());
@@ -160,11 +164,13 @@ internal static class FMCache
                         }
                     }
                 }
+#if ENABLE_T1R
                 else if (gameIndex == GameIndex.T1R)
                 {
                     IOBufferPools ioBufferPools = new();
                     Extract_Zip(fmArchivePath, fmCachePath, readmes, gameIndex, ioBufferPools);
                 }
+#endif
                 else if (fm.Archive.ExtIsRar())
                 {
                     IOBufferPools ioBufferPools = new();
@@ -311,6 +317,7 @@ internal static class FMCache
                         continue;
                     }
                 }
+#if ENABLE_T1R
                 else if (gameIndex == GameIndex.T1R)
                 {
                     if (!fn.EqualsI("campaigninfo.json"))
@@ -318,6 +325,7 @@ internal static class FMCache
                         continue;
                     }
                 }
+#endif
                 else
                 {
                     if (!fn.IsValidReadme() ||
@@ -353,6 +361,7 @@ internal static class FMCache
                     ? Path.Combine(fmCachePath, t3ReadmeDir)
                     : fmCachePath);
 
+#if ENABLE_T1R
                 if (gameIndex == GameIndex.T1R)
                 {
                     using Stream es = entry.Open();
@@ -401,6 +410,7 @@ internal static class FMCache
                     }
                 }
                 else
+#endif
                 {
                     string fileNameFull;
                     try

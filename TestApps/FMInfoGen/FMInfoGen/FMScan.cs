@@ -85,7 +85,7 @@ internal static class FMScan
             foreach (string f in Core.View.GetFMArchives())
             {
                 fmsList.Add(new FMToScan(path: Path.Combine(Config.FMsPath, f), false, cachePath: "",
-                    isTDM: false, isT1R: false, displayName: f, isArchive: true, originalIndex: fmsList.Count));
+                    isTDM: false, displayName: f, isArchive: true, originalIndex: fmsList.Count));
             }
         }
         else
@@ -93,7 +93,7 @@ internal static class FMScan
             foreach (string f in Directory.GetDirectories(Paths.CurrentExtractedDir, "*", SearchOption.TopDirectoryOnly))
             {
                 fmsList.Add(new FMToScan(path: f, forceFullScan: false, cachePath: "", isTDM: false,
-                    isT1R: false, displayName: f, isArchive: false, originalIndex: fmsList.Count));
+                    displayName: f, isArchive: false, originalIndex: fmsList.Count));
             }
         }
 

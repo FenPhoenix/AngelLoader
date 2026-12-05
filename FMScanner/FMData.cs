@@ -161,8 +161,12 @@ public sealed class FMToScan
     public readonly bool IsTDM;
     // @T1R: We want a game enum, but the scanner doesn't know about Game or GameIndex, only its own version.
     // Should we have a converter from Game to scanner game?
+#if ENABLE_T1R
     public readonly bool IsT1R;
+#endif
     public readonly bool IsArchive;
+
+#if ENABLE_T1R
 
     public FMToScan(string path, bool forceFullScan, string cachePath, bool isTDM, bool isT1R, string displayName, bool isArchive, int originalIndex)
     {
@@ -187,6 +191,29 @@ public sealed class FMToScan
         IsArchive = isArchive;
         OriginalIndex = originalIndex;
     }
+#else
+    public FMToScan(string path, bool forceFullScan, string cachePath, bool isTDM, string displayName, bool isArchive, int originalIndex)
+    {
+        Path = path;
+        ForceFullScan = forceFullScan;
+        CachePath = cachePath;
+        DisplayName = displayName;
+        IsTDM = isTDM;
+        IsArchive = isArchive;
+        OriginalIndex = originalIndex;
+    }
+
+    public FMToScan(string path, bool forceFullScan, bool isTDM, string displayName, bool isArchive, int originalIndex)
+    {
+        Path = path;
+        ForceFullScan = forceFullScan;
+        CachePath = "";
+        DisplayName = displayName;
+        IsTDM = isTDM;
+        IsArchive = isArchive;
+        OriginalIndex = originalIndex;
+    }
+#endif
 }
 
 // Fields with types that don't have a simple "unknown" state are nullable to represent "not scanned" or "unknown".
