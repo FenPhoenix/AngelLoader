@@ -899,6 +899,7 @@ internal static class Core
         return (true, false);
     }
 
+#if false
     internal async static Task<bool> ChangeGameVersion(GameIndex gameIndex, string newGameExe)
     {
         // @MGV: TDM is slightly problematic so just disable for now and do it later
@@ -950,6 +951,7 @@ internal static class Core
 
         return true;
     }
+#endif
 
     /// <summary>
     /// Sets the per-game config data that we pull directly from the game folders on disk. Game paths,
