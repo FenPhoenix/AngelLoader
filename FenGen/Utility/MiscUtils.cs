@@ -665,4 +665,26 @@ internal static partial class Misc
         w.WL("#endregion");
         w.WL();
     }
+
+    internal static bool ConstantEnabled(string tag, string value)
+    {
+        try
+        {
+            string propsFile = Path.Combine(Core.ALSolutionPath, "Directory.Build.props");
+            if (!File.Exists(propsFile)) return false;
+
+            XmlDocument xml = new();
+            xml.Load(propsFile);
+
+            XmlNodeList enableT1RTags = xml.GetElementsByTagName(tag);
+            if (enableT1RTags.Count == 0) return false;
+
+            string[] values = enableT1RTags[0].InnerText.Split(';');
+            return values.FirstOrDefault(x => x == value) != null;
+        }
+        catch
+        {
+            return false;
+        }
+    }
 }

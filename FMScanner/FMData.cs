@@ -137,8 +137,10 @@ public enum Game
     /// <summary>The Dark Mod.</summary>
     TDM,
     // @T1R: Figure out how to detect T1R FMs (if there will be such a thing) when it releases.
+#if ENABLE_T1R
     /// <summary>Thief: The Dark Project Remastered.</summary>
     Thief1Remastered,
+#endif
     /// <summary>Invalid or corrupt mission, not a mission, or mission for an unsupported game.</summary>
     Unsupported,
 }

@@ -439,6 +439,7 @@ internal static class FMCache
     }
 
     // @T1R: Make this common?
+#if ENABLE_T1R
     private static string ReplaceAllInvalidPathChars(string value)
     {
         char[] invalidPathChars = Path.GetInvalidPathChars();
@@ -448,6 +449,7 @@ internal static class FMCache
         }
         return value;
     }
+#endif
 
     private static async Task Extract_7z(string fmArchivePath, string fmCachePath, List<string> readmes)
     {

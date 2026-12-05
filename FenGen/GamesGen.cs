@@ -16,28 +16,6 @@ internal static class Games
 
     internal static void Generate(string mainGenDestFile) => WriteGameSupportMainGen(mainGenDestFile);
 
-    private static bool ConstantEnabled(string value)
-    {
-        try
-        {
-            string propsFile = Path.Combine(Core.ALSolutionPath, "Directory.Build.props");
-            if (!File.Exists(propsFile)) return false;
-
-            XmlDocument xml = new();
-            xml.Load(propsFile);
-
-            XmlNodeList enableT1RTags = xml.GetElementsByTagName("EnableT1R");
-            if (enableT1RTags.Count == 0) return false;
-
-            string[] values = enableT1RTags[0].InnerText.Split(';');
-            return values.FirstOrDefault(x => x == value) != null;
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
     private static void FillSourceParamData(GameSourceEnum gameSourceEnum)
     {
         string file = Cache.AttributesSourceFile;
@@ -127,7 +105,7 @@ internal static class Games
         FillSourceParamData(ret);
 
         string code;
-        if (ConstantEnabled("ENABLE_T1R_GAME_SOURCE"))
+        if (ConstantEnabled("EnableT1R", "ENABLE_T1R_GAME_SOURCE"))
         {
             List<string> codeLines = File.ReadAllLines(file).ToList();
             outer: for (int i = 0; i < codeLines.Count; i++)

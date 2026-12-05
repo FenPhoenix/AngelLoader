@@ -45,10 +45,12 @@ public static partial class Utils
         return ToInstDirName(archiveName, "+;:.,<>?*~| ", truncate, context);
     }
 
+#if ENABLE_T1R
     internal static string ToInstDirNameT1R(this string archiveName, InstDirNameContext context)
     {
         return ToInstDirName(archiveName, "+;", false, context);
     }
+#endif
 
     private static string ToInstDirName(string archiveName, string illegalChars, bool truncate, InstDirNameContext context)
     {

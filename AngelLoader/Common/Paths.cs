@@ -533,6 +533,7 @@ internal static class Paths
     #endregion
 
     // @T1R: Handle this better or something
+#if ENABLE_T1R
     internal static readonly string T1R_DataPath = RunFunc(() =>
     {
         try
@@ -544,6 +545,7 @@ internal static class Paths
             return "";
         }
     });
+#endif
 
     #endregion
 

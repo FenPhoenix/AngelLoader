@@ -85,7 +85,36 @@ internal static class Language
     private static (List<IniSection> Sections, Dictionary<string, (string Field, string Section)[]> PerGameSets)
     ReadSource(string file)
     {
-        string code = File.ReadAllText(file);
+        string code;
+        if (ConstantEnabled("EnableT1R", "ENABLE_T1R"))
+        {
+            List<string> codeLines = File.ReadAllLines(file).ToList();
+            for (int i = 0; i < codeLines.Count; i++)
+            {
+                string lineT = codeLines[i].Trim();
+                if (lineT == "#if ENABLE_T1R")
+                {
+                    codeLines.RemoveAt(i);
+                    i--;
+                    for (int subI = i; subI < codeLines.Count; subI++)
+                    {
+                        lineT = codeLines[i].Trim();
+                        if (lineT == "#endif")
+                        {
+                            codeLines.RemoveAt(i);
+                            i--;
+                            break;
+                        }
+                    }
+                }
+            }
+            code = string.Join(Environment.NewLine, codeLines);
+        }
+        else
+        {
+            code = File.ReadAllText(file);
+        }
+
         SyntaxTree tree = ParseTextFast(code);
 
         var (markedMember, _) = GetAttrMarkedItem(tree, SyntaxKind.ClassDeclaration, GenAttributes.FenGenLocalizationSourceClass);
