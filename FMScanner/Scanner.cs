@@ -3345,24 +3345,22 @@ public sealed class Scanner : IDisposable
     {
         try
         {
-            string jsonText;
-            using (Stream es = GetEntry(file).Open())
-            {
-                using StreamReaderCustom.SRC_Wrapper sr = new(es, _streamReaderCustom);
-                jsonText = sr.Reader.ReadToEnd();
-            }
+            using Stream es = GetEntry(file).Open();
+            using StreamReaderCustom.SRC_Wrapper sr = new(es, _streamReaderCustom);
 
-            JObject jo = JObject.Parse(jsonText);
+            (bool success, string title, string author, _) =
+                GetCampaignInfo(sr: sr, getDescription: false);
 
-            JToken? titleToken = jo.SelectToken("title");
-            if (titleToken != null)
+            if (success)
             {
-                fm.Title = titleToken.ToString();
-            }
-            JToken? authorToken = jo.SelectToken("author");
-            if (authorToken != null)
-            {
-                fm.Author = authorToken.ToString();
+                if (!title.IsEmpty())
+                {
+                    fm.Title = title.ToString();
+                }
+                if (!author.IsEmpty())
+                {
+                    fm.Author = author.ToString();
+                }
             }
         }
         catch
