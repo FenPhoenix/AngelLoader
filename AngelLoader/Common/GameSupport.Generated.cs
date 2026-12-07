@@ -12,11 +12,13 @@ public static partial class GameSupport
 
     public const int SupportedGameCount = 5;
     public const int DarkGameCount = 3;
+    public const int DarkThiefGameCount = 2;
     public const int ModSupportingGameCount = 3;
     public const int ImportSupportingGameCount = 4;
     public const int LanguageSupportingGameCount = 3;
     public const int ResourceDetectionSupportingGameCount = 3;
     public const int BackupRequiringGameCount = 4;
+    public const int InstalledDir30CharTruncationRequiringGameCount = 3;
 
     public static readonly string[] SupportedGameNames =
     {
@@ -87,7 +89,7 @@ public static partial class GameSupport
 
     #region GetGamePrefix
 
-    private static readonly String[] _gamePrefixes =
+    private static readonly string[] _prefix_Array =
     {
         "T1",
         "T2",
@@ -96,13 +98,13 @@ public static partial class GameSupport
         "TDM",
     };
 
-    public static String GetGamePrefix(GameIndex index) => _gamePrefixes[(byte)index];
+    public static string GetGamePrefix(GameIndex index) => _prefix_Array[(byte)index];
 
     #endregion
 
     #region GetGameSteamId
 
-    private static readonly String[] _steamAppIds =
+    private static readonly string[] _steamId_Array =
     {
         "211600",
         "211740",
@@ -111,13 +113,13 @@ public static partial class GameSupport
         "",
     };
 
-    public static String GetGameSteamId(GameIndex index) => _steamAppIds[(byte)index];
+    public static string GetGameSteamId(GameIndex index) => _steamId_Array[(byte)index];
 
     #endregion
 
     #region GetGameEditorName
 
-    private static readonly String[] _gameEditorNames =
+    private static readonly string[] _editorName_Array =
     {
         "DromEd",
         "DromEd",
@@ -126,13 +128,13 @@ public static partial class GameSupport
         "",
     };
 
-    public static String GetGameEditorName(GameIndex index) => _gameEditorNames[(byte)index];
+    public static string GetGameEditorName(GameIndex index) => _editorName_Array[(byte)index];
 
     #endregion
 
     #region GameIsDark
 
-    private static readonly Boolean[] _isDark =
+    private static readonly bool[] _isDarkEngine_Array =
     {
         true,
         true,
@@ -141,7 +143,7 @@ public static partial class GameSupport
         false,
     };
 
-    public static Boolean GameIsDark(GameIndex index) => _isDark[(byte)index];
+    public static bool GameIsDark(GameIndex index) => _isDarkEngine_Array[(byte)index];
 
     public static bool GameIsDark(Game game) =>
         game.ConvertsToKnownAndSupported(out GameIndex gameIndex) &&
@@ -177,9 +179,56 @@ public static partial class GameSupport
 
     #endregion
 
+    #region GameIsDarkThief
+
+    private static readonly bool[] _isDarkThief_Array =
+    {
+        true,
+        true,
+        false,
+        false,
+        false,
+    };
+
+    public static bool GameIsDarkThief(GameIndex index) => _isDarkThief_Array[(byte)index];
+
+    public static bool GameIsDarkThief(Game game) =>
+        game.ConvertsToKnownAndSupported(out GameIndex gameIndex) &&
+        GameIsDarkThief(gameIndex);
+
+    public static bool ConvertsToDarkThief(this Game game, out GameIndex gameIndex)
+    {
+        if (GameIsDarkThief(game))
+        {
+            gameIndex = GameToGameIndex(game);
+            return true;
+        }
+        else
+        {
+            gameIndex = default;
+            return false;
+        }
+    }
+
+    public static bool ConvertsToKnownButNotDarkThief(this Game game, out GameIndex gameIndex)
+    {
+        if (GameIsKnownAndSupported(game) && !GameIsDarkThief(game))
+        {
+            gameIndex = GameToGameIndex(game);
+            return true;
+        }
+        else
+        {
+            gameIndex = default;
+            return false;
+        }
+    }
+
+    #endregion
+
     #region GameSupportsMods
 
-    private static readonly Boolean[] _supportsMods =
+    private static readonly bool[] _supportsMods_Array =
     {
         true,
         true,
@@ -188,7 +237,7 @@ public static partial class GameSupport
         false,
     };
 
-    public static Boolean GameSupportsMods(GameIndex index) => _supportsMods[(byte)index];
+    public static bool GameSupportsMods(GameIndex index) => _supportsMods_Array[(byte)index];
 
     public static bool GameSupportsMods(Game game) =>
         game.ConvertsToKnownAndSupported(out GameIndex gameIndex) &&
@@ -226,7 +275,7 @@ public static partial class GameSupport
 
     #region GameSupportsImport
 
-    private static readonly Boolean[] _supportsImport =
+    private static readonly bool[] _supportsImport_Array =
     {
         true,
         true,
@@ -235,7 +284,7 @@ public static partial class GameSupport
         false,
     };
 
-    public static Boolean GameSupportsImport(GameIndex index) => _supportsImport[(byte)index];
+    public static bool GameSupportsImport(GameIndex index) => _supportsImport_Array[(byte)index];
 
     public static bool GameSupportsImport(Game game) =>
         game.ConvertsToKnownAndSupported(out GameIndex gameIndex) &&
@@ -273,7 +322,7 @@ public static partial class GameSupport
 
     #region GameSupportsLanguages
 
-    private static readonly Boolean[] _supportsLanguages =
+    private static readonly bool[] _supportsLanguages_Array =
     {
         true,
         true,
@@ -282,7 +331,7 @@ public static partial class GameSupport
         false,
     };
 
-    public static Boolean GameSupportsLanguages(GameIndex index) => _supportsLanguages[(byte)index];
+    public static bool GameSupportsLanguages(GameIndex index) => _supportsLanguages_Array[(byte)index];
 
     public static bool GameSupportsLanguages(Game game) =>
         game.ConvertsToKnownAndSupported(out GameIndex gameIndex) &&
@@ -320,7 +369,7 @@ public static partial class GameSupport
 
     #region GameSupportsResourceDetection
 
-    private static readonly Boolean[] _supportsResourceDetection =
+    private static readonly bool[] _supportsResourceDetection_Array =
     {
         true,
         true,
@@ -329,7 +378,7 @@ public static partial class GameSupport
         false,
     };
 
-    public static Boolean GameSupportsResourceDetection(GameIndex index) => _supportsResourceDetection[(byte)index];
+    public static bool GameSupportsResourceDetection(GameIndex index) => _supportsResourceDetection_Array[(byte)index];
 
     public static bool GameSupportsResourceDetection(Game game) =>
         game.ConvertsToKnownAndSupported(out GameIndex gameIndex) &&
@@ -367,7 +416,7 @@ public static partial class GameSupport
 
     #region GameRequiresBackupPath
 
-    private static readonly Boolean[] _requiresBackupPath =
+    private static readonly bool[] _requiresBackupPath_Array =
     {
         true,
         true,
@@ -376,7 +425,7 @@ public static partial class GameSupport
         false,
     };
 
-    public static Boolean GameRequiresBackupPath(GameIndex index) => _requiresBackupPath[(byte)index];
+    public static bool GameRequiresBackupPath(GameIndex index) => _requiresBackupPath_Array[(byte)index];
 
     public static bool GameRequiresBackupPath(Game game) =>
         game.ConvertsToKnownAndSupported(out GameIndex gameIndex) &&
@@ -409,6 +458,83 @@ public static partial class GameSupport
             return false;
         }
     }
+
+    #endregion
+
+    #region GetVersionPrefix
+
+    private static readonly string[] _versionPrefix_Array =
+    {
+        "",
+        "",
+        "Sneaky Upgrade",
+        "",
+        "",
+    };
+
+    public static string GetVersionPrefix(GameIndex index) => _versionPrefix_Array[(byte)index];
+
+    #endregion
+
+    #region GetRequiresInstalledDir30CharTruncation
+
+    private static readonly bool[] _requiresInstalledDir30CharTruncation_Array =
+    {
+        true,
+        true,
+        false,
+        true,
+        false,
+    };
+
+    public static bool GetRequiresInstalledDir30CharTruncation(GameIndex index) => _requiresInstalledDir30CharTruncation_Array[(byte)index];
+
+    public static bool GetRequiresInstalledDir30CharTruncation(Game game) =>
+        game.ConvertsToKnownAndSupported(out GameIndex gameIndex) &&
+        GetRequiresInstalledDir30CharTruncation(gameIndex);
+
+    public static bool ConvertsToInstalledDir30CharTruncationRequiring(this Game game, out GameIndex gameIndex)
+    {
+        if (GetRequiresInstalledDir30CharTruncation(game))
+        {
+            gameIndex = GameToGameIndex(game);
+            return true;
+        }
+        else
+        {
+            gameIndex = default;
+            return false;
+        }
+    }
+
+    public static bool ConvertsToKnownButNotInstalledDir30CharTruncationRequiring(this Game game, out GameIndex gameIndex)
+    {
+        if (GameIsKnownAndSupported(game) && !GetRequiresInstalledDir30CharTruncation(game))
+        {
+            gameIndex = GameToGameIndex(game);
+            return true;
+        }
+        else
+        {
+            gameIndex = default;
+            return false;
+        }
+    }
+
+    #endregion
+
+    #region GetVersionFileOverride
+
+    private static readonly string[] _versionFileOverride_Array =
+    {
+        "",
+        "",
+        "Sneaky.dll",
+        "",
+        "",
+    };
+
+    public static string GetVersionFileOverride(GameIndex index) => _versionFileOverride_Array[(byte)index];
 
     #endregion
 

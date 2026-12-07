@@ -1,4 +1,6 @@
-﻿using System;
+﻿#define FenGen_AttributesSource
+
+using System;
 using System.Diagnostics;
 using JetBrains.Annotations;
 #pragma warning disable CS9113 // Parameter is unread.
@@ -167,17 +169,135 @@ public static class FenGenAttributes
     public sealed class FenGenGameEnumAttribute(string gameIndexEnumName) : Attribute;
 
     [Conditional("compile_FenGen_attributes")]
+    [AttributeUsage(AttributeTargets.Parameter)]
+    public sealed class FenGenGameParamAttribute
+    (
+        /*
+        If you change the order or meaning of these params, you have to update FenGen to expect and support
+        whatever change you made. These should pretty much never need to be updated, whereas the game parameters
+        themselves may need to be updated somewhat more frequently (but still not that frequently).
+
+        You can leave a parameter blank if you know it's not relevant. How you know is by studying the FenGen
+        source code. Meh. Polish it later.
+        */
+        string countName,
+        string getterName,
+        string convertSuffix
+    ) : Attribute;
+
+    /// <summary>
+    /// The attribute to be placed on game enum fields to specify data about a game. This doesn't prevent you from
+    /// still having to write game-specific code, but it minimizes the places in which you need to do so.
+    /// </summary>
+    /// <param name="prefix">Used in .ini files for prefixing to per-game fields. Use one that doesn't start with another; for example, if you have one prefix as "T1" then don't make another that's "T1R".</param>
+    /// <param name="steamId">The numeric id of this game on Steam. Leave blank if this game is not on Steam.</param>
+    /// <param name="editorName">Used for finding the editor executable on disk. The editor executable will be the first .exe file found whose filename contains this string. Leave blank if this game doesn't have an editor, or you don't support its editor.</param>
+    /// <param name="isDarkEngine">Set to <see langword="true"/> if this is a Dark Engine game.</param>
+    /// <param name="isDarkThief">Set to <see langword="true"/> if this is a Dark Engine Thief game.</param>
+    /// <param name="supportsMods">Set to <see langword="true"/> if this game supports enabling or disabling mods via the API.</param>
+    /// <param name="supportsImport">Set to <see langword="true"/> if this game supports importing data from other loaders.</param>
+    /// <param name="supportsLanguages">Set to <see langword="true"/> if this game supports managing languages via the API.</param>
+    /// <param name="supportsResourceDetection">Set to <see langword="true"/> if the FM scanner supports detecting the use of various custom resources in fan missions for this game.</param>
+    /// <param name="requiresBackupPath">Set to <see langword="true"/> if FMs for this game can be uninstalled and backed up, and therefore require a backup path to be specified.</param>
+    /// <param name="versionPrefix">Versions will be displayed with this prefix in the Game Versions window (for example, "Sneaky Upgrade 1.1.12.0" instead of "1.1.12.0"). Leave blank if this game shouldn't display a version prefix.</param>
+    /// <param name="requiresInstalledDir30CharTruncation">Set to <see langword="true"/> if FM installed folder names for this game are required to follow the NewDark standard of being 30 characters or less.</param>
+    /// <param name="versionFileOverride">If blank, the game version will be read from the game executable. If specified, the game version will be read from the specified file in the game path (eg. "Sneaky.dll").</param>
+    [Conditional("compile_FenGen_attributes")]
     [AttributeUsage(AttributeTargets.Field)]
-    public sealed class FenGenGameAttribute(
+    public sealed class FenGenGameAttribute
+    (
+        [FenGenGameParam
+        (
+            countName: "",
+            getterName: "GetGamePrefix",
+            convertSuffix: ""
+        )]
         string prefix,
+        [FenGenGameParam
+        (
+            countName: "",
+            getterName: "GetGameSteamId",
+            convertSuffix: ""
+        )]
         string steamId,
+        [FenGenGameParam
+        (
+            countName: "",
+            getterName: "GetGameEditorName",
+            convertSuffix: ""
+        )]
         string editorName,
+        [FenGenGameParam
+        (
+            countName: "DarkGameCount",
+            getterName: "GameIsDark",
+            convertSuffix: "Dark"
+        )]
         bool isDarkEngine,
+        [FenGenGameParam
+        (
+            countName: "DarkThiefGameCount",
+            getterName: "GameIsDarkThief",
+            convertSuffix: "DarkThief"
+        )]
+        bool isDarkThief,
+        [FenGenGameParam
+        (
+            countName: "ModSupportingGameCount",
+            getterName: "GameSupportsMods",
+            convertSuffix: "ModSupporting"
+        )]
         bool supportsMods,
+        [FenGenGameParam
+        (
+            countName: "ImportSupportingGameCount",
+            getterName: "GameSupportsImport",
+            convertSuffix: "ImportSupporting"
+        )]
         bool supportsImport,
+        [FenGenGameParam
+        (
+            countName: "LanguageSupportingGameCount",
+            getterName: "GameSupportsLanguages",
+            convertSuffix: "LanguageSupporting"
+        )]
         bool supportsLanguages,
+        [FenGenGameParam
+        (
+            countName: "ResourceDetectionSupportingGameCount",
+            getterName: "GameSupportsResourceDetection",
+            convertSuffix: "ResourceDetectionSupporting"
+        )]
         bool supportsResourceDetection,
-        bool requiresBackupPath) : Attribute;
+        [FenGenGameParam
+        (
+            countName: "BackupRequiringGameCount",
+            getterName: "GameRequiresBackupPath",
+            convertSuffix: "BackupPathRequiring"
+        )]
+        bool requiresBackupPath,
+        [FenGenGameParam
+        (
+            countName: "",
+            getterName: "GetVersionPrefix",
+            convertSuffix: ""
+        )]
+        string versionPrefix,
+        [FenGenGameParam
+        (
+            countName: "InstalledDir30CharTruncationRequiringGameCount",
+            getterName: "GetRequiresInstalledDir30CharTruncation",
+            convertSuffix: "InstalledDir30CharTruncationRequiring"
+        )]
+        bool requiresInstalledDir30CharTruncation,
+        [FenGenGameParam
+        (
+            countName: "",
+            getterName: "GetVersionFileOverride",
+            convertSuffix: ""
+        )]
+        string versionFileOverride
+    ) : Attribute;
 
     #endregion
 

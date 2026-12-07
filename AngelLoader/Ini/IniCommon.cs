@@ -239,6 +239,7 @@ internal static partial class Ini
         static void AddFMIfNotNull(FanMission? fm, List<FanMission> fmsList, List<FanMission> fmsListTDM)
         {
             if (fm == null) return;
+            // @GENGAMES: Local FMDataIniList switching
             List<FanMission> list = fm.Game == Game.TDM ? fmsListTDM : fmsList;
             list.Add(fm);
         }
@@ -375,6 +376,26 @@ internal static partial class Ini
     #endregion
 
     #region Config
+
+    private static void SetFMTabVisibility(ConfigData config, FMTab fmTab, ReadOnlySpan<char> valTrimmed)
+    {
+        // Backward compatibility - match old behavior exactly
+        if (valTrimmed.EqualsTrue())
+        {
+            config.FMTabsData.GetTab(fmTab).Visible = FMTabVisibleIn.Top;
+        }
+        else if (valTrimmed.EqualsFalse())
+        {
+            config.FMTabsData.GetTab(fmTab).Visible = FMTabVisibleIn.None;
+        }
+        else
+        {
+            FieldInfo? field = typeof(FMTabVisibleIn).GetField(valTrimmed.ToString(), _bFlagsEnum);
+            config.FMTabsData.GetTab(fmTab).Visible = field != null
+                ? (FMTabVisibleIn)field.GetValue(null)!
+                : FMTabVisibleIn.None;
+        }
+    }
 
     private static bool TryParseIntPair(ReadOnlySpan<char> valTrimmed, out int first, out int second)
     {

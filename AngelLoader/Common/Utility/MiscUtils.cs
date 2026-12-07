@@ -48,6 +48,8 @@ public static partial class Utils
         }
 
         string instPath = Config.GetFMInstallPath(gameIndex);
+        // @GENGAMES: TDM's Installed field is co-opted to mean "selected", so that's why we need to special-case
+        // it here.
         if (gameIndex == GameIndex.TDM)
         {
             return !instPath.IsEmpty() &&

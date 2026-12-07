@@ -1,7 +1,8 @@
 ﻿//#define TESTING
 
+// @T1R: Play time tracking
+
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
@@ -118,6 +119,11 @@ public sealed class TimeTrackingProcess(GameIndex gameIndex)
         }
     }
 
+    /// <summary>
+    /// Exists because the main one is async, and so we can call this non-async one to avoid having to have the
+    /// calling function be async.
+    /// </summary>
+    /// <param name="startInfo"></param>
     public void StartNonSteamWithNoTrackedFM(ProcessStartInfo startInfo)
     {
         InitStart(startInfo, null);
@@ -125,6 +131,7 @@ public sealed class TimeTrackingProcess(GameIndex gameIndex)
         try
         {
             StartProcessNonSteam(startInfo);
+            _stopwatch.Reset();
         }
         catch
         {
@@ -251,13 +258,11 @@ public sealed class TimeTrackingProcess(GameIndex gameIndex)
 
         if (FMInstalledDir.IsEmpty()) return;
 
-        List<FanMission> fmsList = _gameIndex == GameIndex.TDM ? FMDataIniListTDM : FMDataIniList;
-
 #if TESTING
         Trace.WriteLine(FMInstalledDir);
 #endif
 
-        FanMission? fm = fmsList.Find(x => x.RealInstalledDir.EqualsI(FMInstalledDir));
+        FanMission? fm = GetFMDataIniList(_gameIndex).Find(x => x.RealInstalledDir.EqualsI(FMInstalledDir));
         if (fm == null)
         {
 #if TESTING

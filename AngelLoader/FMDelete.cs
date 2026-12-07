@@ -119,14 +119,7 @@ internal static class FMDelete
             {
                 foreach (FanMission fm in fmToDeleteIniCopies)
                 {
-                    if (fm.Game == Game.TDM)
-                    {
-                        FMDataIniListTDM.Remove(fm);
-                    }
-                    else
-                    {
-                        FMDataIniList.Remove(fm);
-                    }
+                    GetFMDataIniList(fm.Game).Remove(fm);
 #if !TEST_NO_DELETE_CACHE_DIR
                     FMCache.ClearCacheDir(fmToDelete, deleteCacheDirItself: true);
 #endif
@@ -134,14 +127,7 @@ internal static class FMDelete
             }
             else
             {
-                if (fmToDelete.Game == Game.TDM)
-                {
-                    FMDataIniListTDM.Remove(fmToDelete);
-                }
-                else
-                {
-                    FMDataIniList.Remove(fmToDelete);
-                }
+                GetFMDataIniList(fmToDelete.Game).Remove(fmToDelete);
 #if !TEST_NO_DELETE_CACHE_DIR
                 FMCache.ClearCacheDir(fmToDelete, deleteCacheDirItself: true);
 #endif

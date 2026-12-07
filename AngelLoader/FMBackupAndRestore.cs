@@ -17,6 +17,8 @@ using static AngelLoader.Utils;
 
 namespace AngelLoader;
 
+// @T1R: Backup/restore
+
 /*
 @BetterErrors(Backup/restore): We really need to not be silent if there are problems here.
 We could be in a messed-up state and the user won't know and we don't even try to fix it.
@@ -61,8 +63,7 @@ internal static partial class FMInstallAndPlay
     private const string _darkNetSavesDir = "netsaves";
     private const string _darkNetSavesDirS = _darkNetSavesDir + "/";
 
-    private const string _screensDir = "screenshots";
-    private const string _screensDirS = _screensDir + "/";
+    private const string _screenshotsDirS = ScreenshotsDirName + "/";
 
     private const string _removeFileEq = "RemoveFile=";
     private const int _removeFileEqLen = 11;
@@ -118,7 +119,7 @@ internal static partial class FMInstallAndPlay
         string savesPath = Path.Combine(fmData.InstBasePath, fm.InstalledDir, savesDir);
         string netSavesPath = Path.Combine(fmData.InstBasePath, fm.InstalledDir, _darkNetSavesDir);
         // Screenshots directory name is the same for T1/T2/T3/SS2
-        string screensPath = Path.Combine(fmData.InstBasePath, fm.InstalledDir, _screensDir);
+        string screenshotsPath = Path.Combine(fmData.InstBasePath, fm.InstalledDir, ScreenshotsDirName);
         string ss2CurrentPath = Path.Combine(fmData.InstBasePath, fm.InstalledDir, _ss2CurrentDir);
 
         string bakFile = fmData.BakFile;
@@ -135,9 +136,9 @@ internal static partial class FMInstallAndPlay
             {
                 savesAndScreensFiles.AddRange(Directory.GetFiles(netSavesPath, "*", SearchOption.AllDirectories));
             }
-            if (Directory.Exists(screensPath))
+            if (Directory.Exists(screenshotsPath))
             {
-                savesAndScreensFiles.AddRange(Directory.GetFiles(screensPath, "*", SearchOption.AllDirectories));
+                savesAndScreensFiles.AddRange(Directory.GetFiles(screenshotsPath, "*", SearchOption.AllDirectories));
             }
             if (fm.Game == Game.SS2)
             {
@@ -335,7 +336,7 @@ internal static partial class FMInstallAndPlay
                         if (fn.Length > 0 && !fn[^1].IsDirSep() &&
                             (fn.PathStartsWithI(savesDirS) ||
                              fn.PathStartsWithI(_darkNetSavesDirS) ||
-                             fn.PathStartsWithI(_screensDirS) ||
+                             fn.PathStartsWithI(_screenshotsDirS) ||
                              (fm.Game == Game.SS2 &&
                               (SS2SaveDirsInZipRegex().IsMatch(fn) || fn.PathStartsWithI(_ss2CurrentDirS)))))
                         {
@@ -380,7 +381,7 @@ internal static partial class FMInstallAndPlay
                                 !IsIgnoredFile(val) &&
                                 !val.PathStartsWithI(savesDirS) &&
                                 !val.PathStartsWithI(_darkNetSavesDirS) &&
-                                !val.PathStartsWithI(_screensDirS) &&
+                                !val.PathStartsWithI(_screenshotsDirS) &&
                                 (fm.Game != Game.SS2 ||
                                  (!SS2SaveDirsInZipRegex().IsMatch(val) && !val.PathStartsWithI(_ss2CurrentDirS))) &&
                                 !val.EqualsI(Paths.FMSelInf) &&
@@ -502,7 +503,7 @@ internal static partial class FMInstallAndPlay
     }
 
     private static bool IsSaveOrScreenshot(string path, Game game) =>
-        path.PathStartsWithI(_screensDirS) ||
+        path.PathStartsWithI(_screenshotsDirS) ||
         (game == Game.Thief3 &&
          path.PathStartsWithI(_t3SavesDirS)) ||
         (game == Game.SS2 &&

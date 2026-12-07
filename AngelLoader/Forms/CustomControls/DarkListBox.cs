@@ -1,6 +1,7 @@
 ﻿using System;
 using System.ComponentModel;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using AngelLoader.DataClasses;
 using AngelLoader.Forms.WinFormsNative;
@@ -155,6 +156,10 @@ public class DarkListBox : ListView, IDarkable, IUpdateRegion
 
     #region Public properties
 
+    [DefaultValue(false)]
+    [PublicAPI]
+    public bool SuppressScrollWheelValueChange { get; set; }
+
     [Browsable(false)]
     public string[] ItemsAsStrings
     {
@@ -170,7 +175,7 @@ public class DarkListBox : ListView, IDarkable, IUpdateRegion
     }
 
     [Browsable(false)]
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public int SelectedIndex
     {
         get => SelectedIndices.Count == 0 ? -1 : SelectedIndices[0];
@@ -424,10 +429,33 @@ public class DarkListBox : ListView, IDarkable, IUpdateRegion
                     base.WndProc(ref m);
                 }
                 break;
+            case Native.WM_MOUSEWHEEL:
+                if (SuppressScrollWheelValueChange &&
+                    !VerticalScrollBarVisible() &&
+                    Parent is { IsHandleCreated: true })
+                {
+                    Native.SendMessageW(Parent.Handle, m.Msg, m.WParam, m.LParam);
+                }
+                else
+                {
+                    base.WndProc(ref m);
+                    break;
+                }
+                break;
             default:
                 base.WndProc(ref m);
                 break;
         }
+    }
+
+    private unsafe bool VerticalScrollBarVisible()
+    {
+        Native.SCROLLBARINFO sbi_v = new() { cbSize = Marshal.SizeOf(typeof(Native.SCROLLBARINFO)) };
+        int result_v = Native.GetScrollBarInfo(Handle, Native.OBJID_VSCROLL, ref sbi_v);
+
+        return result_v != 0 &&
+            (sbi_v.rgstate[0] & Native.STATE_SYSTEM_INVISIBLE) == 0 &&
+            (sbi_v.rgstate[0] & Native.STATE_SYSTEM_UNAVAILABLE) == 0;
     }
 
     #endregion

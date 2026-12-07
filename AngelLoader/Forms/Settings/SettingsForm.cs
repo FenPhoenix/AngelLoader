@@ -258,69 +258,18 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
         LangGroupBox = AppearancePage.LanguageGroupBox;
         LangComboBox = AppearancePage.LanguageComboBox;
 
-        // @GENGAMES (Settings): Begin
-
         #region Instantiate control arrays
 
-        GameExeLabels = new DarkLabel[SupportedGameCount]
-        {
-            PathsPage.Thief1ExePathLabel,
-            PathsPage.Thief2ExePathLabel,
-            PathsPage.Thief3ExePathLabel,
-            PathsPage.SS2ExePathLabel,
-            PathsPage.TDMExePathLabel,
-        };
-        GameExeTextBoxes = new DarkTextBox[SupportedGameCount]
-        {
-            PathsPage.Thief1ExePathTextBox,
-            PathsPage.Thief2ExePathTextBox,
-            PathsPage.Thief3ExePathTextBox,
-            PathsPage.SS2ExePathTextBox,
-            PathsPage.TDMExePathTextBox,
-        };
-        GameExeBrowseButtons = new StandardButton[SupportedGameCount]
-        {
-            PathsPage.Thief1ExePathBrowseButton,
-            PathsPage.Thief2ExePathBrowseButton,
-            PathsPage.Thief3ExePathBrowseButton,
-            PathsPage.SS2ExePathBrowseButton,
-            PathsPage.TDMExePathBrowseButton,
-        };
-        GameUseSteamCheckBoxes = new DarkCheckBox[SupportedGameCount]
-        {
-            PathsPage.Thief1UseSteamCheckBox,
-            PathsPage.Thief2UseSteamCheckBox,
-            PathsPage.Thief3UseSteamCheckBox,
-            PathsPage.SS2UseSteamCheckBox,
-            GetDummy<DarkCheckBox>(),
-        };
+        GameExeLabels = PathsPage.GameExeLabels;
+        GameExeTextBoxes = PathsPage.GameExeTextBoxes;
+        GameExeBrowseButtons = PathsPage.GameExeBrowseButtons;
+        GameUseSteamCheckBoxes = PathsPage.GameUseSteamCheckBoxes;
 
-        GameWebSearchUrlLabels = new DarkLabel[SupportedGameCount]
-        {
-            OtherPage.T1WebSearchUrlLabel,
-            OtherPage.T2WebSearchUrlLabel,
-            OtherPage.T3WebSearchUrlLabel,
-            OtherPage.SS2WebSearchUrlLabel,
-            OtherPage.TDMWebSearchUrlLabel,
-        };
-        GameWebSearchUrlTextBoxes = new DarkTextBox[SupportedGameCount]
-        {
-            OtherPage.T1WebSearchUrlTextBox,
-            OtherPage.T2WebSearchUrlTextBox,
-            OtherPage.T3WebSearchUrlTextBox,
-            OtherPage.SS2WebSearchUrlTextBox,
-            OtherPage.TDMWebSearchUrlTextBox,
-        };
-        GameWebSearchUrlResetButtons = new DarkButton[SupportedGameCount]
-        {
-            OtherPage.T1WebSearchUrlResetButton,
-            OtherPage.T2WebSearchUrlResetButton,
-            OtherPage.T3WebSearchUrlResetButton,
-            OtherPage.SS2WebSearchUrlResetButton,
-            OtherPage.TDMWebSearchUrlResetButton,
-        };
+        GameWebSearchUrlLabels = OtherPage.GameWebSearchUrlLabels;
+        GameWebSearchUrlTextBoxes = OtherPage.GameWebSearchUrlTextBoxes;
+        GameWebSearchUrlResetButtons = OtherPage.GameWebSearchUrlResetButtons;
 
-        // @GENGAMES (Settings): We've traded one form of jank for another
+        // NOTE: Settings: We've traded one form of jank for another
         // In our quest to be fast and lean, we're using arrays instead of lists here. That means we have to
         // do this hideous SupportedGameCount + n thing instead of just being able to say AddRange(games)
         // then Add(whatever else) afterwards.
@@ -346,8 +295,6 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
         ErrorableControls[SupportedGameCount + 2] = PathsPage.FMArchivePathsListBox;
 
         #endregion
-
-        // @GENGAMES (Settings): End
 
         #endregion
 
@@ -1033,6 +980,22 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
                 break;
         }
 
+        if (_state == SettingsWindowState.StartupClean)
+        {
+            Rectangle screenBounds = Screen.FromControl(this).WorkingArea;
+            Size = new Size(
+                Math.Min(Config.SettingsWindowSize.Width, screenBounds.Width),
+                Math.Min(
+                    PathsPage.HackyHeight +
+                    LangGroupBox.Height +
+                    BottomFLP.Height +
+                    // Can't get an exact height and I'm tired of dealing with it, so just add enough of a margin
+                    // to get it fully shown without scroll bars and call it done.
+                    80,
+                    screenBounds.Height)
+            );
+        }
+
         base.OnLoad(e);
     }
 
@@ -1117,6 +1080,7 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
             PathsPage.GameRequirementsLabel.Text =
                 LText.SettingsWindow.Paths_DarkEngineGamesRequireNewDark + $"{NL}" +
                 LText.SettingsWindow.Paths_Thief3RequiresSneakyUpgrade;
+            PathsPage.DoManualLayout();
 
             PathsPage.SteamOptionsGroupBox.Text = LText.SettingsWindow.Paths_SteamOptions;
             PathsPage.SteamExeLabel.Text = LText.SettingsWindow.Paths_PathToSteamExecutable;
@@ -2450,11 +2414,11 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
 
     #endregion
 
-    private T GetDummy<T>() where T : IDisposable, new()
+    public static T GetDummy<T>(Dictionary<Type, IDisposable> dummyDisposables) where T : IDisposable, new()
     {
-        return (T)(_dummyDisposables.TryGetValue(typeof(T), out IDisposable? item)
+        return (T)(dummyDisposables.TryGetValue(typeof(T), out IDisposable? item)
             ? item
-            : _dummyDisposables.AddAndReturn(typeof(T), new T()));
+            : dummyDisposables.AddAndReturn(typeof(T), new T()));
     }
 
     /// <summary>

@@ -25,6 +25,8 @@ using static AngelLoader.Utils;
 
 namespace AngelLoader;
 
+// @T1R: FM install and play
+
 internal static partial class FMInstallAndPlay
 {
 #if TIMING_TEST
@@ -787,7 +789,17 @@ internal static partial class FMInstallAndPlay
     [MustUseReturnValue]
     private static bool SetUsAsSelector(GameIndex gameIndex, string gamePath, PlaySource playSource)
     {
-        if (gameIndex == GameIndex.TDM) return true;
+        if (gameIndex == GameIndex.TDM)
+        {
+            return true;
+        }
+
+#if ENABLE_T1R
+        if (gameIndex == GameIndex.T1R)
+        {
+            return true;
+        }
+#endif
 
         bool suIsPortable = false;
 
@@ -816,8 +828,7 @@ internal static partial class FMInstallAndPlay
         {
             // If SU is not portable, we should be accessing somewhere in the Documents folder, which should not
             // be write-protected and also the alert messages say "game directory" so that would be misleading.
-            // @GENGAMES(Manual game-dir-needs-write-access check): Efficiency, don't do the portable check again
-            if (gameIndex != GameIndex.Thief3 || suIsPortable)
+            if (GameDirNeedsWriteAccess(gameIndex, suIsPortable))
             {
                 Core.Dialogs.ShowError(
                     GetLocalizedGameNameColon(gameIndex) + $"{NL}" +
@@ -846,6 +857,14 @@ internal static partial class FMInstallAndPlay
     private static bool WriteStubCommFileForOriginalGame(string gamePath, GameIndex gameIndex, string origDisabledMods)
     {
         if (gameIndex == GameIndex.TDM) return true;
+
+#if ENABLE_T1R
+        if (gameIndex == GameIndex.T1R)
+        {
+            GameConfigFiles.Set_T1R_FM("", reset: true);
+            return true;
+        }
+#endif
 
         if (GameIsDark(gameIndex)) GameConfigFiles.SetCamCfgLanguage(gamePath, "");
 
@@ -885,6 +904,14 @@ internal static partial class FMInstallAndPlay
     private static bool WriteStubCommFileForFM(FanMission fm, string gamePath)
     {
         if (fm.Game == Game.TDM) return true;
+
+#if ENABLE_T1R
+        if (fm.Game == Game.T1R)
+        {
+            GameConfigFiles.Set_T1R_FM(fm.RealInstalledDir);
+            return true;
+        }
+#endif
 
         string sLanguage = "";
         bool? bForceLanguage = null;
@@ -994,17 +1021,8 @@ internal static partial class FMInstallAndPlay
                 Arguments = !args.IsEmpty() ? args : "",
             };
 
-            if (gameIndex == GameIndex.TDM)
-            {
-                PlayTimeTracking.GetTimeTrackingProcess(gameIndex).StartNonSteamWithNoTrackedFM(startInfo);
-            }
-            else
-            {
-                bool success = await PlayTimeTracking.GetTimeTrackingProcess(gameIndex).Start(startInfo, null, steam, gameExe);
-                return success;
-            }
-
-            return true;
+            bool success = await PlayTimeTracking.GetTimeTrackingProcess(gameIndex).Start(startInfo, null, steam, gameExe);
+            return success;
         }
         catch (Exception ex)
         {
@@ -2193,7 +2211,9 @@ internal static partial class FMInstallAndPlay
                 diff every single one with the backup set to see if any have changed outside conversion. That's
                 insanely slow, so excluding audio from backup is probably the better option.
                 */
-                if (!ConfigStoredGameIsNewDark128OrAbove(fmData.GameIndex) || Config.ConvertMP3sToWAVsOnInstall_ND128)
+                bool nd128 = ConfigStoredGameIsNewDark128OrAbove(fmData.GameIndex);
+
+                if (!nd128 || Config.ConvertMP3sToWAVsOnInstall_ND128)
                 {
                     FMAudio.ConvertAsPartOfInstall(
                         validAudioConvertibleFM,
@@ -2215,7 +2235,7 @@ internal static partial class FMInstallAndPlay
 
                 cancellationToken.ThrowIfCancellationRequested();
 
-                if (!ConfigStoredGameIsNewDark128OrAbove(fmData.GameIndex) && Config.ConvertWAVsTo16BitOnInstall)
+                if (!nd128 && Config.ConvertWAVsTo16BitOnInstall)
                 {
                     FMAudio.ConvertAsPartOfInstall(
                         validAudioConvertibleFM,

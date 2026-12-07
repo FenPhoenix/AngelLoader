@@ -38,6 +38,9 @@ using System.Xml;
 using AL_Common.FastZipReader;
 using AL_Common.RTF;
 using JetBrains.Annotations;
+#if ENABLE_T1R
+using Newtonsoft.Json.Linq;
+#endif
 using SharpCompress.Archives.Rar;
 using SharpCompress.Archives.SevenZip;
 using SharpCompress.Readers.Rar;
@@ -244,6 +247,9 @@ public sealed class Scanner : IDisposable
     private NameAndIndex? _fmInfoXml;
     private NameAndIndex? _fmIni;
     private NameAndIndex? _modIni;
+#if ENABLE_T1R
+    private NameAndIndex? _campaignInfo;
+#endif
 
     private readonly ListFast<NameAndIndex> _readmeDirFiles = new(10);
 
@@ -959,6 +965,9 @@ public sealed class Scanner : IDisposable
         _fmInfoXml = null;
         _fmIni = null;
         _modIni = null;
+#if ENABLE_T1R
+        _campaignInfo = null;
+#endif
 
         _readmeDirFiles.ClearFast();
 
@@ -1100,15 +1109,14 @@ public sealed class Scanner : IDisposable
         {
             string fmPath = fm.Path;
             _fmFormat =
-                !fm.IsArchive
-                    ? FMFormat.NotInArchive
-                    : fmPath.ExtIsZip()
-                        ? FMFormat.Zip
-                        : fmPath.ExtIs7z()
-                            ? FMFormat.SevenZip
-                            : fmPath.ExtIsRar()
-                                ? FMFormat.Rar
-                                : FMFormat.NotInArchive;
+#if ENABLE_T1R
+                fm.IsT1R ? FMFormat.Zip :
+#endif
+                !fm.IsArchive ? FMFormat.NotInArchive :
+                fmPath.ExtIsZip() ? FMFormat.Zip :
+                fmPath.ExtIs7z() ? FMFormat.SevenZip :
+                fmPath.ExtIsRar() ? FMFormat.Rar :
+                FMFormat.NotInArchive;
 
             // ReSharper disable ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
             _archive?.Dispose();
@@ -1794,7 +1802,20 @@ public sealed class Scanner : IDisposable
 
         bool fmIsSS2 = false;
 
-        if (!fmIsT3)
+#if ENABLE_T1R
+        if (fm.IsT1R)
+        {
+            fmData.Game = Game.Thief1Remastered;
+            if (_campaignInfo is { } campaignInfo)
+            {
+                GetInfoFromCampaignInfoFile(campaignInfo, fmData);
+            }
+        }
+        else if
+#else
+        if
+#endif
+        (!fmIsT3)
         {
             #region Game type checks
 
@@ -2761,19 +2782,7 @@ public sealed class Scanner : IDisposable
                 }
                 else if (!fn.Rel_ContainsDirSep() && fn.Contains('.'))
                 {
-                    if (_fmInfoXml == null && fn.EqualsI(FMFiles.FMInfoXml))
-                    {
-                        _fmInfoXml = new NameAndIndex(fn, i);
-                    }
-                    else if (_fmIni == null && fn.EqualsI(FMFiles.FMIni))
-                    {
-                        _fmIni = new NameAndIndex(fn, i);
-                    }
-                    else if (_modIni == null && fn.EqualsI(FMFiles.ModIni))
-                    {
-                        _modIni = new NameAndIndex(fn, i);
-                    }
-
+                    SetFmInfoFiles(fn, i);
                     _baseDirFiles.Add(new NameAndIndex(fn, i));
                     // Fallthrough so ScanCustomResources can use it
                 }
@@ -2924,7 +2933,9 @@ public sealed class Scanner : IDisposable
 
             foreach (string f in Directory.GetFiles(_fmWorkingPath, "*", SearchOption.TopDirectoryOnly))
             {
-                _baseDirFiles.Add(new NameAndIndex(Path.GetFileName(f)));
+                string fn = Path.GetFileName(f);
+                SetFmInfoFiles(fn, -1);
+                _baseDirFiles.Add(new NameAndIndex(fn));
             }
 
             if (t3Found)
@@ -3162,6 +3173,28 @@ public sealed class Scanner : IDisposable
 
         #region Local functions
 
+        void SetFmInfoFiles(string fn, int i)
+        {
+            if (_fmInfoXml == null && fn.EqualsI(FMFiles.FMInfoXml))
+            {
+                _fmInfoXml = new NameAndIndex(fn, i);
+            }
+            else if (_fmIni == null && fn.EqualsI(FMFiles.FMIni))
+            {
+                _fmIni = new NameAndIndex(fn, i);
+            }
+            else if (_modIni == null && fn.EqualsI(FMFiles.ModIni))
+            {
+                _modIni = new NameAndIndex(fn, i);
+            }
+#if ENABLE_T1R
+            else if (_campaignInfo == null && fn.EqualsI_Local(FMFiles.T1R_CampaignInfo))
+            {
+                _campaignInfo = new NameAndIndex(fn, i);
+            }
+#endif
+        }
+
         static bool MapFileExists(string path)
         {
             int lsi;
@@ -3274,6 +3307,38 @@ public sealed class Scanner : IDisposable
     }
 
     #region Read FM info files
+
+#if ENABLE_T1R
+    private void GetInfoFromCampaignInfoFile(NameAndIndex file, ScannedFMData fm)
+    {
+        try
+        {
+            string jsonText;
+            using (Stream es = GetEntry(file).Open())
+            {
+                using StreamReaderCustom.SRC_Wrapper sr = new(es, _streamReaderCustom);
+                jsonText = sr.Reader.ReadToEnd();
+            }
+
+            JObject jo = JObject.Parse(jsonText);
+
+            JToken? titleToken = jo.SelectToken("title");
+            if (titleToken != null)
+            {
+                fm.Title = titleToken.ToString();
+            }
+            JToken? authorToken = jo.SelectToken("author");
+            if (authorToken != null)
+            {
+                fm.Author = authorToken.ToString();
+            }
+        }
+        catch
+        {
+            return;
+        }
+    }
+#endif
 
     private (string Title, string Author, DateTime? ReleaseDate)
     ReadFMInfoXml(NameAndIndex file)

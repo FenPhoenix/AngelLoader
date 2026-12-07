@@ -267,8 +267,15 @@ public sealed partial class MainForm : DarkFormBase,
         Height = 872;
     }
 
-    private void Test3Button_Click(object? sender, EventArgs e)
+    private async void Test3Button_Click(object? sender, EventArgs e)
     {
+#if false
+        // @MGV: Remove test code when done
+
+        string newGameExe = Config.GetGameExe(GameIndex.Thief2).EqualsI(@"C:\Thief Games\Thief2-128\Thief2.exe") ? @"C:\Thief Games\Thief2-ND-T2Fix\Thief2.exe" : @"C:\Thief Games\Thief2-128\Thief2.exe";
+
+        await Core.ChangeGameVersion(GameIndex.Thief2, newGameExe);
+#endif
     }
 
     private void Test4Button_Click(object? sender, EventArgs e)
@@ -4105,8 +4112,9 @@ public sealed partial class MainForm : DarkFormBase,
                         string a = articles[i];
                         if (title.StartsWithIPlusWhiteSpace(a))
                         {
+                            int aLength = a.Length;
                             // Take the actual article from the name so as to preserve casing
-                            title = string.Concat(title.AsSpan(a.Length + 1), ", ", title.AsSpan(0, a.Length));
+                            title = string.Concat(title.AsSpan(aLength + 1), ", ", title.AsSpan(0, aLength));
                             break;
                         }
                     }
@@ -4771,6 +4779,9 @@ public sealed partial class MainForm : DarkFormBase,
     */
     internal void UpdateUIControlsForMultiSelectState(FanMission fm)
     {
+        // @T1R: UI logic for selection and menu option show/hide/enable/disable etc.
+        // @GENGAMES: UI logic for selection and menu option show/hide/enable/disable etc.
+
         #region Get attributes that apply to all items
 
         // Crap-garbage code to loop through only once in case we have a large selection set

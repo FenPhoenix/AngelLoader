@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Net;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -169,6 +170,30 @@ public static partial class Common
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsBetween(this ushort value, int minInclusive, int maxInclusive) =>
         (uint)(value - minInclusive) <= (uint)(maxInclusive - minInclusive);
+
+    public static Version? ToFileVersionOrNull(this FileVersionInfo vi)
+    {
+        try
+        {
+            return new Version(vi.FileMajorPart, vi.FileMinorPart, vi.FileBuildPart, vi.FilePrivatePart);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public static Version? ToProductVersionOrNull(this FileVersionInfo vi)
+    {
+        try
+        {
+            return new Version(vi.ProductMajorPart, vi.ProductMinorPart, vi.ProductBuildPart, vi.ProductPrivatePart);
+        }
+        catch
+        {
+            return null;
+        }
+    }
 
     #endregion
 }

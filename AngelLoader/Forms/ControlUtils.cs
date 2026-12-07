@@ -911,6 +911,8 @@ internal static class ControlUtils
     /// <returns></returns>
     internal static string EscapeAmpersands(this string value) => value.Replace("&", "&&");
 
+    // @T1R: Install state - does it work more like Dark or more like TDM?
+    // @GENGAMES: Install state text
     internal static string GetInstallStateText(Game game, bool value, bool multiSelected)
     {
         return game == Game.TDM
@@ -1117,5 +1119,23 @@ internal static class ControlUtils
             sbr.Width,
             SystemInformation.VerticalScrollBarArrowHeight
         );
+    }
+
+    internal static void MoveLowerControlsDownToFit(Control container, Control topControl, int moveDownBy)
+    {
+        foreach (Control c in container.Controls)
+        {
+            if (c.Top > topControl.Top)
+            {
+                // Controls might change width when being moved, for some insane reason. So force them back to
+                // their previous width.
+                int oldWidth = c.Width;
+                c.Top += moveDownBy;
+                if (c.Width != oldWidth)
+                {
+                    c.Width = oldWidth;
+                }
+            }
+        }
     }
 }

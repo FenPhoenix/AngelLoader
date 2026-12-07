@@ -70,6 +70,11 @@ internal static partial class NonLocalizableText
         ("Pfim", "https://github.com/nickbabcock/Pfim"),
         ("ImageFormats", "https://github.com/dbrant/imageformats/"),
         ("HPCsharp", "https://github.com/DragonSpit/HPCsharp"),
+        // @T1R: If we switch to our own JSON read implementation, we need to remove this.
+        // If we keep Newtonsoft.Json, we need to add a license file for it.
+#if ENABLE_T1R
+        ("Newtonsoft Json.NET", "https://www.newtonsoft.com/json"),
+#endif
     };
     internal static readonly int DependenciesCount = Dependencies.Length;
 

@@ -1,6 +1,8 @@
 ﻿#define FenGen_GameSupportSource
 
 using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using AngelLoader.DataClasses;
 using static AL_Common.FenGenAttributes;
 using static AngelLoader.Global;
@@ -33,63 +35,103 @@ public static partial class GameSupport
             steamId: "211600",
             editorName: "DromEd",
             isDarkEngine: true,
+            isDarkThief: true,
             supportsMods: true,
             supportsImport: true,
             supportsLanguages: true,
             supportsResourceDetection: true,
-            requiresBackupPath: true)]
-        Thief1 = 1,
+            requiresBackupPath: true,
+            versionPrefix: "",
+            requiresInstalledDir30CharTruncation: true,
+            versionFileOverride: "")]
+        Thief1 = 1 << 0,
 
         [FenGenGame(
             prefix: "T2",
             steamId: "211740",
             editorName: "DromEd",
             isDarkEngine: true,
+            isDarkThief: true,
             supportsMods: true,
             supportsImport: true,
             supportsLanguages: true,
             supportsResourceDetection: true,
-            requiresBackupPath: true)]
-        Thief2 = 2,
+            requiresBackupPath: true,
+            versionPrefix: "",
+            requiresInstalledDir30CharTruncation: true,
+            versionFileOverride: "")]
+        Thief2 = 1 << 1,
 
         [FenGenGame(
             prefix: "T3",
             steamId: "6980",
             editorName: "",
             isDarkEngine: false,
+            isDarkThief: false,
             supportsMods: false,
             supportsImport: true,
             supportsLanguages: false,
             supportsResourceDetection: false,
-            requiresBackupPath: true)]
-        Thief3 = 4,
+            requiresBackupPath: true,
+            versionPrefix: "Sneaky Upgrade",
+            requiresInstalledDir30CharTruncation: false,
+            versionFileOverride: "Sneaky.dll")]
+        Thief3 = 1 << 2,
 
         [FenGenGame(
             prefix: "SS2",
             steamId: "238210",
             editorName: "ShockEd",
             isDarkEngine: true,
+            isDarkThief: false,
             supportsMods: true,
             supportsImport: true,
             supportsLanguages: true,
             supportsResourceDetection: true,
-            requiresBackupPath: true)]
-        SS2 = 8,
+            requiresBackupPath: true,
+            versionPrefix: "",
+            requiresInstalledDir30CharTruncation: true,
+            versionFileOverride: "")]
+        SS2 = 1 << 3,
 
         [FenGenGame(
             prefix: "TDM",
             steamId: "",
             editorName: "",
             isDarkEngine: false,
+            isDarkThief: false,
             supportsMods: false,
             supportsImport: false,
             supportsLanguages: false,
             supportsResourceDetection: false,
-            requiresBackupPath: false)]
-        TDM = 16,
+            requiresBackupPath: false,
+            versionPrefix: "",
+            requiresInstalledDir30CharTruncation: false,
+            versionFileOverride: "")]
+        TDM = 1 << 4,
+
+#if ENABLE_T1R_GAME_SOURCE
+        // @T1R: Change as needed before release.
+        [FenGenGame(
+            // @T1R: "R_T1" to avoid conflicting with "T1", like if we were to make it "T1R"
+            prefix: "R_T1",
+            steamId: "4200960",
+            editorName: "",
+            isDarkEngine: false,
+            isDarkThief: false,
+            supportsMods: false,
+            supportsImport: false,
+            supportsLanguages: false,
+            supportsResourceDetection: false,
+            requiresBackupPath: false,
+            versionPrefix: "",
+            requiresInstalledDir30CharTruncation: false,
+            versionFileOverride: "")]
+        T1R = 1 << 5,
+#endif
 
         [FenGenIgnore]
-        Unsupported = 32,
+        Unsupported = 1 << 6,
     }
 
     #endregion
@@ -106,22 +148,11 @@ public static partial class GameSupport
         FMScanner.Game.Thief3 => Game.Thief3,
         FMScanner.Game.SS2 => Game.SS2,
         FMScanner.Game.TDM => Game.TDM,
+#if ENABLE_T1R
+        FMScanner.Game.Thief1Remastered => Game.T1R,
+#endif
         _ => Game.Null,
     };
-
-    internal static bool ConvertsToDarkThief(this Game game, out GameIndex gameIndex)
-    {
-        if (game is Game.Thief1 or Game.Thief2)
-        {
-            gameIndex = GameToGameIndex(game);
-            return true;
-        }
-        else
-        {
-            gameIndex = GameIndex.Thief1;
-            return false;
-        }
-    }
 
     #endregion
 
@@ -155,14 +186,42 @@ public static partial class GameSupport
                 Difficulty.Expert => LText.Difficulties.Expert,
                 _ => LText.Difficulties.Extreme,
             },
+            // @T1R: Difficulty names
         };
     }
 
     #endregion
 
-    internal static bool GameDirNeedsWriteAccess(GameIndex gameIndex)
+    // Screenshots dir name is the same for all currently supported games. Make it per-game if we need to in the
+    // future.
+    internal const string ScreenshotsDirName = "screenshots";
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static List<FanMission> GetFMDataIniList(GameIndex gameIndex)
     {
-        return gameIndex != GameIndex.Thief3 || Paths.SneakyUpgradeIsPortable();
+        return gameIndex == GameIndex.TDM ? FMDataIniListTDM : FMDataIniList;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static List<FanMission> GetFMDataIniList(Game game)
+    {
+        return game == Game.TDM ? FMDataIniListTDM : FMDataIniList;
+    }
+
+    // @T1R: Does T1R need game dir write access?
+    internal static bool GameDirNeedsWriteAccess(GameIndex gameIndex, bool? suIsPortable = null)
+    {
+        if (GameIsDark(gameIndex))
+        {
+            return true;
+        }
+
+        if (gameIndex == GameIndex.Thief3)
+        {
+            return suIsPortable ?? Paths.SneakyUpgradeIsPortable();
+        }
+
+        return false;
     }
 
     internal static string GetLocalizedOpenInEditorMessage(GameIndex gameIndex) => gameIndex switch
@@ -170,7 +229,14 @@ public static partial class GameSupport
         GameIndex.Thief1 => LText.FMsList.FMMenu_OpenInDromEd,
         GameIndex.Thief2 => LText.FMsList.FMMenu_OpenInDromEd,
         GameIndex.SS2 => LText.FMsList.FMMenu_OpenInShockEd,
+        // @T1R: Handle the presumably existent editor here
         _ => "",
+    };
+
+    internal static string GetLocalized_FileThatContainsGameVersionNotFound(GameIndex gameIndex) => gameIndex switch
+    {
+        GameIndex.Thief3 => LText.GameVersionsWindow.Error_SneakyDllNotFound,
+        _ => LText.GameVersionsWindow.Error_GameExeNotFound,
     };
 
     private static readonly Version _newDark128_Thief = new(1, 2, 8, 0);

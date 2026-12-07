@@ -54,6 +54,24 @@ internal static partial class Misc
         w.WL();
     }
 
+    internal static void WriteListBody_GameEnum(
+    CodeWriters.IndentingWriter w,
+    ListOfAllInstancesOfAGivenParamPerGame list,
+    bool addQuotes = false,
+    bool isEnum = false)
+    {
+        string quote = addQuotes ? "\"" : "";
+
+        w.WL("{");
+        for (int i = 0; i < list.Count; i++)
+        {
+            GameParamInstance item = list[i];
+            w.WL(quote + item.ParamValue + quote + ",");
+        }
+        w.WL("}" + (isEnum ? "" : ";"));
+        w.WL();
+    }
+
     internal static void WriteDictionaryBody(
         CodeWriters.IndentingWriter w,
         List<string> keys,
@@ -542,5 +560,131 @@ internal static partial class Misc
         return
             (bool)((LiteralExpressionSyntax)attrSyntax.ArgumentList!.Arguments[argIndex].Expression).Token
             .Value!;
+    }
+
+    internal const string GameIsKnownAndSupportedFuncName = "GameIsKnownAndSupported";
+    internal const string ConvertsToKnownAndSupportedFuncName = "ConvertsToKnownAndSupported";
+
+    internal static void WriteArrayAndGetter(
+        CodeWriters.IndentingWriter w,
+        GameInfo gameInfo,
+        string arrayName,
+        string getterName,
+        ListOfAllInstancesOfAGivenParamPerGame items,
+        bool addQuotes = true,
+        bool addRegion = true)
+    {
+        string typeName = items.Param.ParamTypeString;
+        if (addRegion)
+        {
+            w.WL("#region " + getterName);
+            w.WL();
+        }
+        w.WL("private static readonly " + typeName + "[] " + arrayName + " =");
+        WriteListBody_GameEnum(w, items, addQuotes: addQuotes);
+        w.WL("public static " + typeName + " " + getterName + "(" + gameInfo.GameIndexName + " index) => " + arrayName + "[(" + Cache.GamesEnum.EnumType + ")index];");
+        w.WL();
+        if (addRegion)
+        {
+            w.WL("#endregion");
+            w.WL();
+        }
+    }
+
+    internal static void WriteGetterForGameNonIndex(
+        CodeWriters.IndentingWriter w,
+        GameInfo gameInfo,
+        string getterName)
+    {
+        w.WL("public static bool " + getterName + "(" + gameInfo.GameName + " " + gameInfo.GameNameVarCase + ") =>");
+        w.IncrementIndent();
+        w.WL(gameInfo.GameNameVarCase + "." + ConvertsToKnownAndSupportedFuncName + "(out " + gameInfo.GameIndexName + " " + gameInfo.GameIndexNameVarCase + ") &&");
+        w.WL(getterName + "(" + gameInfo.GameIndexNameVarCase + ");");
+        w.DecrementIndent();
+        w.WL();
+    }
+
+    internal static void WriteConvertsToFunction(
+        CodeWriters.IndentingWriter w,
+        GameInfo gameInfo,
+        string convertsToSuffix,
+        string getterName)
+    {
+        w.WL("public static bool ConvertsTo" + convertsToSuffix + "(this " + gameInfo.GameName + " " + gameInfo.GameNameVarCase + ", out " + gameInfo.GameIndexName + " " + gameInfo.GameIndexNameVarCase + ")");
+        w.WL("{");
+        w.WL("if (" + getterName + "(" + gameInfo.GameNameVarCase + "))");
+        w.WL("{");
+        w.WL(gameInfo.GameIndexNameVarCase + " = " + gameInfo.GameToGameIndexFuncName + "(" + gameInfo.GameNameVarCase + ");");
+        w.WL("return true;");
+        w.WL("}");
+        w.WL("else");
+        w.WL("{");
+        w.WL(gameInfo.GameIndexNameVarCase + " = default;");
+        w.WL("return false;");
+        w.WL("}");
+        w.WL("}");
+        w.WL();
+    }
+
+    internal static void WriteConvertsToKnownButNotFunction(
+        CodeWriters.IndentingWriter w,
+        GameInfo gameInfo,
+        string convertsToSuffix,
+        string getterName)
+    {
+        w.WL("public static bool ConvertsToKnownButNot" + convertsToSuffix + "(this " + gameInfo.GameName + " " + gameInfo.GameNameVarCase + ", out " + gameInfo.GameIndexName + " " + gameInfo.GameIndexNameVarCase + ")");
+        w.WL("{");
+        w.WL("if (" + GameIsKnownAndSupportedFuncName + "(" + gameInfo.GameNameVarCase + ") && !" + getterName + "(" + gameInfo.GameNameVarCase + "))");
+        w.WL("{");
+        w.WL(gameInfo.GameIndexNameVarCase + " = " + gameInfo.GameToGameIndexFuncName + "(" + gameInfo.GameNameVarCase + ");");
+        w.WL("return true;");
+        w.WL("}");
+        w.WL("else");
+        w.WL("{");
+        w.WL(gameInfo.GameIndexNameVarCase + " = default;");
+        w.WL("return false;");
+        w.WL("}");
+        w.WL("}");
+        w.WL();
+    }
+
+    internal static void WriteBoolSection(
+        CodeWriters.IndentingWriter w,
+        GameInfo gameInfo,
+        string arrayName,
+        string getterName,
+        string convertsToSuffix,
+        ListOfAllInstancesOfAGivenParamPerGame boolsList)
+    {
+        w.WL("#region " + getterName);
+        w.WL();
+        WriteArrayAndGetter(w, gameInfo, arrayName, getterName, boolsList, addQuotes: false, addRegion: false);
+        WriteGetterForGameNonIndex(w, gameInfo, getterName);
+        WriteConvertsToFunction(w, gameInfo, convertsToSuffix, getterName);
+        WriteConvertsToKnownButNotFunction(w, gameInfo, convertsToSuffix, getterName);
+        w.WL("#endregion");
+        w.WL();
+    }
+
+    internal static bool ConstantEnabled(string tag, string value)
+    {
+        try
+        {
+            string propsFile = Path.Combine(Core.ALSolutionPath, "Directory.Build.props");
+            if (!File.Exists(propsFile)) return false;
+
+            XmlDocument xml = new();
+            xml.Load(propsFile);
+
+            XmlNodeList enableT1RTags = xml.GetElementsByTagName(tag);
+            if (enableT1RTags.Count == 0) return false;
+
+            string[] values = enableT1RTags[0].InnerText.Split(';');
+            return values.FirstOrDefault(x => x == value) != null;
+        }
+        catch
+        {
+            return false;
+        }
     }
 }

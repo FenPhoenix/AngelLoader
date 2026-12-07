@@ -1,5 +1,10 @@
-﻿using System.Windows.Forms;
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing;
+using System.Windows.Forms;
 using AngelLoader.Forms.CustomControls;
+using static AngelLoader.GameSupport;
 
 namespace AngelLoader.Forms;
 
@@ -10,6 +15,40 @@ public sealed partial class PathsPage : UserControlCustom, Interfaces.ISettingsP
     /// </summary>
     public bool DoLayout;
 
+    internal readonly DarkLabel[] GameExeLabels = new DarkLabel[SupportedGameCount];
+    internal readonly DarkTextBox[] GameExeTextBoxes = new DarkTextBox[SupportedGameCount];
+    internal readonly StandardButton[] GameExeBrowseButtons = new StandardButton[SupportedGameCount];
+    internal readonly DarkCheckBox[] GameUseSteamCheckBoxes = new DarkCheckBox[SupportedGameCount];
+
+#if false
+    internal sealed class GameDefinitionControlSet
+    {
+        internal readonly DarkTextBox ExeTextBox;
+        internal readonly DarkButton BrowseButton;
+
+        public GameDefinitionControlSet(DarkTextBox exeTextBox, DarkButton browseButton)
+        {
+            ExeTextBox = exeTextBox;
+            BrowseButton = browseButton;
+        }
+    }
+
+    internal sealed class GameDefinition
+    {
+        internal readonly DarkLabel GameSectionLabel;
+        internal readonly DarkButton AddGameButton;
+        internal readonly List<GameDefinitionControlSet> ControlSets = new();
+
+        public GameDefinition(DarkLabel gameSectionLabel, DarkButton addGameButton)
+        {
+            GameSectionLabel = gameSectionLabel;
+            AddGameButton = addGameButton;
+        }
+    }
+#endif
+
+    private readonly Dictionary<Type, IDisposable> _dummyDisposables = new();
+
     public PathsPage()
     {
 #if DEBUG
@@ -18,8 +57,109 @@ public sealed partial class PathsPage : UserControlCustom, Interfaces.ISettingsP
         InitSlim();
 #endif
 
+        /*
+        @PERF_TODO: We take a few milliseconds hit here by doing this outside a suspend block, but we don't want
+        to suspend for reasons (too brittle with having to suspend multiple things, and also seems to break the
+        layout in quick testing). Just leave it as is for now... the Settings window is already slow to come up
+        anyway, and no one will notice a few extra milliseconds.
+        */
+
         BackupHelpPictureBox.Image = Images.HelpSmall;
         BackupHelpTDMPictureBox.Image = Images.TDM_16();
+
+        UpdatePathsArea();
+    }
+
+    internal void UpdatePathsArea()
+    {
+        int containerWidth = PathsToGameExesGroupBox.Width;
+
+        for (
+            int i = 0,
+            labelY = 24,
+            baseTabIndex = 0;
+            i < SupportedGameCount;
+            i++,
+            labelY += 40,
+            baseTabIndex += 2)
+        {
+            DarkLabel exeLabel = new()
+            {
+                AutoSize = true,
+                Location = new Point(16, labelY)
+            };
+
+            DarkTextBox exeTextBox = new()
+            {
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                Location = new Point(16, labelY + 16),
+                Size = new Size(containerWidth - 90, 20),
+                TabIndex = baseTabIndex
+            };
+
+            StandardButton exeBrowseButton = new()
+            {
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                Location = new Point(containerWidth - 88, labelY + 15),
+                TabIndex = baseTabIndex + 1
+            };
+
+            GameExeLabels[i] = exeLabel;
+            GameExeTextBoxes[i] = exeTextBox;
+            GameExeBrowseButtons[i] = exeBrowseButton;
+
+            PathsToGameExesGroupBox.Controls.Add(exeLabel);
+            PathsToGameExesGroupBox.Controls.Add(exeTextBox);
+            PathsToGameExesGroupBox.Controls.Add(exeBrowseButton);
+        }
+
+        components ??= new Container();
+        int steamCheckBoxCount = 0;
+        int steamCheckBoxY = 24;
+        for (int i = 0; i < SupportedGameCount; i++)
+        {
+            GameIndex gameIndex = (GameIndex)i;
+            if (!GetGameSteamId(gameIndex).IsEmpty())
+            {
+                DarkCheckBox steamCheckBox = new()
+                {
+                    AutoSize = true,
+                    Checked = true,
+                    Location = new Point(8, steamCheckBoxY),
+                    TabIndex = i
+                };
+
+                GameUseSteamCheckBoxes[i] = steamCheckBox;
+                LaunchTheseGamesThroughSteamPanel.Controls.Add(steamCheckBox);
+                steamCheckBoxY += 16;
+                steamCheckBoxCount++;
+            }
+            else
+            {
+                DarkCheckBox dummySteamCheckBox = SettingsForm.GetDummy<DarkCheckBox>(_dummyDisposables);
+                GameUseSteamCheckBoxes[i] = dummySteamCheckBox;
+                components.Add(dummySteamCheckBox);
+            }
+        }
+
+        LaunchTheseGamesThroughSteamPanel.Height =
+            24 +
+            (steamCheckBoxCount * GameUseSteamCheckBoxes[0].Height) +
+            18;
+        SteamOptionsGroupBox.Height = LaunchTheseGamesThroughSteamPanel.Bottom + 4;
+    }
+
+    internal int HackyHeight => LayoutFLP.Bottom;
+
+    public void DoManualLayout()
+    {
+        int oldHeight = PathsToGameExesGroupBox.Height;
+
+        PathsToGameExesGroupBox.Height = GameExeTextBoxes[^1].Bottom + GameRequirementsLabel.Height + 34;
+
+        int moveDownBy = PathsToGameExesGroupBox.Height - oldHeight;
+
+        ControlUtils.MoveLowerControlsDownToFit(ActualPathsPanel, PathsToGameExesGroupBox, moveDownBy);
     }
 
     public void SetVScrollPos(int value) => PagePanel.VerticalScroll.Value = value.Clamp(PagePanel.VerticalScroll.Minimum, PagePanel.VerticalScroll.Maximum);

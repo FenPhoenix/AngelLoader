@@ -12,6 +12,8 @@ using static AngelLoader.Utils;
 
 namespace AngelLoader;
 
+// @T1R: Screenshots
+
 public sealed class ScreenshotWatcher(GameIndex gameIndex)
 {
     private readonly GameIndex _gameIndex = gameIndex;
@@ -139,21 +141,14 @@ public sealed class ScreenshotWatcher(GameIndex gameIndex)
 
         fullPath = fullPath.ToForwardSlashes_Net();
 
-        string screenshotsParentDir;
-
         // @GENGAMES(Screenshots watcher)
-        if (gameIndex == GameIndex.TDM)
-        {
-            string gamePath = Config.GetGamePath(GameIndex.TDM).ToForwardSlashes_Net();
-            if (gamePath.IsEmpty()) return;
-            screenshotsParentDir = gamePath.GetDirNameFast();
-        }
-        else
-        {
-            screenshotsParentDir = fm.RealInstalledDir;
-        }
+        string screenshotsParentDir = gameIndex == GameIndex.TDM
+            ? Config.GetGamePath(GameIndex.TDM).GetDirNameFast()
+            : fm.RealInstalledDir;
 
-        string fmPlusScreenshotsPathSegment = "/" + screenshotsParentDir + "/screenshots";
+        if (screenshotsParentDir.IsEmpty()) return;
+
+        string fmPlusScreenshotsPathSegment = "/" + screenshotsParentDir + "/" + ScreenshotsDirName;
         if (fullPath.ContainsI(fmPlusScreenshotsPathSegment + "/") ||
             fullPath.PathEndsWithI(fmPlusScreenshotsPathSegment))
         {
@@ -315,7 +310,7 @@ internal static class Screenshots
                 so we'd have a performance issue too. It's not even close to worth it to try to do this, so we're
                 just not supporting central screenshots for Thief 3 right now.
                 */
-                string ssPath = Path.Combine(screenshotsDirParentPath, "screenshots");
+                string ssPath = Path.Combine(screenshotsDirParentPath, ScreenshotsDirName);
                 DirectoryInfo di = new(ssPath);
                 // Standard practice is to let the GetFiles() call throw if the directory doesn't exist, but for
                 // some reason that takes ~30ms whereas this check is <2ms (cold) to <.1ms (warm).

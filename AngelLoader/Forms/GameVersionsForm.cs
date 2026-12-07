@@ -1,4 +1,5 @@
-﻿using System.Drawing;
+﻿using System;
+using System.Drawing;
 using System.Windows.Forms;
 using AngelLoader.Forms.CustomControls;
 using static AngelLoader.GameSupport;
@@ -98,12 +99,13 @@ public sealed class GameVersionsForm : DarkFormBase
 
             if (!Config.GetGameExe(gameIndex).IsEmpty())
             {
-                (Error error, _, string version) = Core.GetGameVersion((GameIndex)i);
+                string versionPrefix = GetVersionPrefix(gameIndex);
+                (Error error, string version) = Core.GetGameVersionString((GameIndex)i);
                 textBox.Text =
-                    error == Error.GameExeNotFound ? LText.GameVersionsWindow.Error_GameExeNotFound :
-                    error == Error.SneakyDllNotFound ? LText.GameVersionsWindow.Error_SneakyDllNotFound :
+                    error == Error.FileThatContainsGameVersionNotFound ? GetLocalized_FileThatContainsGameVersionNotFound(gameIndex) :
                     error == Error.GameVersionNotFound ? LText.GameVersionsWindow.Error_GameVersionNotFound :
-                    gameIndex == GameIndex.Thief3 ? "Sneaky Upgrade " + version : version;
+                    error == Error.GameExeNotSpecified ? "" :
+                    !versionPrefix.IsWhiteSpace() ? GetVersionPrefix(gameIndex).Trim() + " " + version : version;
             }
             else
             {

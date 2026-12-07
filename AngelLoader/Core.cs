@@ -21,6 +21,87 @@ NOTE(Core notes):
 
  We're reading output from ffprobe.exe and 7z.exe. We're only pulling out ascii strings, so we're fine with all
  the Windows and DOS codepages (125x, 437 etc.) but we should see if we can switch to UTF8 and have it still work.
+
+---
+@T1R research notes:
+
+-T1R-specific FMs are packaged in .kpf files, which appear to be simply renamed zips.
+-The game can load FMs from folders or from zip files. It recognizes 7z files in the in-game "Campaign" selector,
+ but it doesn't actually load them up when you go to play. I assume this is because solid archives cannot be
+ efficiently loaded from (don't I know it). So this means when we check which FMs are installed for T1R, we need
+ to look for zip files, kpf files, and folders.
+-Rar files are not recognized at all, so that makes things simpler.
+
+-kpf files have campaignimage.png (an fmthumb-like image) and campaigninfo.json (metadata: title/author/description
+ etc.)
+-The Tarnished Mirror's campaignimage.png is 347x187. Unknown if this exact size is required.
+-The Tarnished Mirror's campaigninfo.json contains the following fields:
+
+ title
+ version
+ description
+ author
+ mod_hd
+ requirements
+
+ The "description" field is multi-language, and is formatted like this for example:
+
+ "description": {
+		"en": "<description here>",
+		"fr": "<description here>",
+		"de": "<description here>",
+		"it": "<description here>",
+		"es": "<description here>",
+		"pt": "<description here>",
+		"ja": "<description here>",
+		"zh-Hans": "<description here>",
+		"zh-Hant": "<description here>"
+ }
+
+ TTM's "mod_hd" value is "ttm_hd". Not totally sure what this field means, look into it.
+ TTM's "requirements" value is an empty array, so it's an array, but it's unknown what its contents should be.
+ thiefee.kpf also has a campaigninfo.json, also with an empty "requirements" field.
+ No other kpf files in the basic install have campaigninfo.json.
+
+-In %UserProfile%\Saved Games\Nightdive Studios\Thief Remastered\saves, FMs have have folders with their saves
+ in them, and also sometimes a missionSelect.json with a bunch of data in it including what looks to possibly be
+ a played-time stamp, but with a value that doesn't really match up with what play time should be - it's too low
+ for milliseconds, too high for seconds etc. Anyway, this missionSelect.json file is not always there, and I
+ don't know what causes it to be there or not.
+
+-NewDark mods are supported, you have to enable them in-game through Extras -> Mods
+ However, I'm not sure if you can pass mod enables/disables to the game, as the way you do that with NewDark is
+ through the API, which T1R doesn't appear to have. The only way to do it absent an API would be mucking with
+ cam_mod.ini again, which I don't like, but we could.
+
+-I'm assuming T1R can't support the NewDark API for the simple reason that the original game and the NewDark
+ loaders are all 32-bit, so 64-bit T1R can't load the dll. But maybe I'm wrong and if I were to compile a loader
+ dll in 64-bit mode maybe it would actually work. Test this!
+ UPDATE: Tested with a 64-bit loader dll and it didn't work. I'm going to assume the game doesn't support it at
+ all then, until proven otherwise.
+
+-The game appears to support FMs with arbitrary length names and every legal Windows path char EXCEPT '+' and ';'
+ We could add a third format to our name manglers that would just replace these chars, and check for the format
+ when linking up existing FMs.
+
+-Note: NewDark says that file/dir names over 30 chars "may have worked" or "may sometimes work", but that it
+ shouldn't be done. This might mean T1R may "appear to work" for longer FMs but may not have removed the limit
+ properly, or it may have, but we can't really know. Should we be cautious and truncate anyway?
+
+FMSel replacement chars:
++;:.,<>?*~| "
+
+Legal Windows path characters that aren't supported for FM names:
++;
+
+-When a zip and folder with the same names exist, the game shows both (as for example "1MIL_Alcazar_v1" and
+ "1MIL_Alcazar_v1.zip"), individually selectable. However, when you select either one, the one it actually loads
+ up for play is always the zip one. To be able to actually play the folder one, you have to rename it.
+
+It really does seem like the campaign selection and the campaign play programmers were not communicating with
+each other, as both sections often behave very differently.
+
+Things I still need to check:
 */
 using System;
 using System.Collections.Generic;
@@ -175,6 +256,7 @@ internal static class Core
                             {
                                 (gameDataErrors[i], bool _enableTdmWatchers, perGameCamModIniLines[i]) =
                                     SetGameDataFromDisk(gameIndex, storeConfigInfo: true);
+                                // @GENGAMES: TDM watchers
                                 if (gameIndex == GameIndex.TDM) enableTDMWatchers = _enableTdmWatchers;
                             }
                         }
@@ -571,6 +653,7 @@ internal static class Core
 
             // Set it regardless of game existing, because we want to blank the data
             (setGameDataErrors[i], bool _enableTDMWatchers, _) = SetGameDataFromDisk(gameIndex, storeConfigInfo: startup || individualGamePathsChanged[i]);
+            // @GENGAMES: TDM watchers
             if (gameIndex == GameIndex.TDM) enableTDMWatchers = _enableTDMWatchers;
 
             Config.SetUseSteamSwitch(gameIndex, outConfig.GetUseSteamSwitch(gameIndex));
@@ -827,6 +910,60 @@ internal static class Core
         return (true, false);
     }
 
+#if false
+    internal async static Task<bool> ChangeGameVersion(GameIndex gameIndex, string newGameExe)
+    {
+        // @MGV: TDM is slightly problematic so just disable for now and do it later
+        if (gameIndex == GameIndex.TDM) return false;
+        if (newGameExe.IsWhiteSpace()) return false;
+        if (!File.Exists(newGameExe))
+        {
+            // @MGV: Localize
+            Dialogs.ShowAlert(
+                "The specified game executable could not be found:" + $"{NL}{NL}" +
+                newGameExe,
+                LText.AlertMessages.Alert);
+            return false;
+        }
+
+        if (Config.GetGameExe(gameIndex).EqualsI(newGameExe)) return false;
+
+        PerGameGoFlags goFlags = PerGameGoFlags.SingleGame(gameIndex);
+
+        GameConfigFiles.ResetGameConfigTempChanges(goFlags);
+
+        // This must be done first!
+        Config.SetGameExe(gameIndex, newGameExe);
+
+        SetGameDataError[] setGameDataErrors = new SetGameDataError[SupportedGameCount];
+        (SetGameDataError error, bool _enableTDMWatchers, _) = SetGameDataFromDisk(gameIndex, storeConfigInfo: true);
+        setGameDataErrors[(int)gameIndex] = error;
+
+        ThrowDialogIfSneakyOptionsIniNotFound(setGameDataErrors);
+        ThrowDialogIfGameDirNotWriteable(setGameDataErrors);
+
+        // @MGV: Do we want per-game-version Steam switches too? Probably...
+        //Config.SetUseSteamSwitch(gameIndex, outConfig.GetUseSteamSwitch(gameIndex));
+
+        // @MGV: Web search strings too?
+
+        ListFast<FanMission> fmsViewListUnscanned = FindFMs.Find();
+        View.ChangeGameOrganization();
+        View.SetPlayOriginalGameControlsState();
+#if !ReleaseBeta && !ReleasePublic
+        View.UpdateGameModes();
+#endif
+        // @DISPLAYED_FM_SYNC(OpenSettings() SortAndSetFilter() call):
+        // It is REQUIRED to force-display the FM, to ensure the main view's internal displayed FM field
+        // is not referencing a stale FM object that no longer exists in the list!
+        await View.SortAndSetFilter(forceDisplayFM: true, keepSelection: true);
+
+        Ini.WriteConfigIni();
+
+        return true;
+    }
+#endif
+
     /// <summary>
     /// Sets the per-game config data that we pull directly from the game folders on disk. Game paths,
     /// FM install paths, editors detected, pre-modification cam_mod.ini lines, etc.
@@ -904,13 +1041,13 @@ internal static class Core
 
             if (!gamePath.IsEmpty() && data.AllLines != null && Directory.Exists(gamePath))
             {
-                (bool success, mods) = GameConfigFiles.GetGameMods(data.AllLines);
+                (bool success, mods) = GameConfigFiles.GetGameMods_NewDark(data.AllLines);
                 if (success)
                 {
                     for (int i = 0; i < mods.Count; i++)
                     {
                         Mod mod = mods[i];
-                        if (!GameConfigFiles.ModExistsOnDisk(gamePath, mod.InternalName) ||
+                        if (!GameConfigFiles.ModExistsOnDisk_NewDark(gamePath, mod.InternalName) ||
                             !hash.Add(mod.InternalName))
                         {
                             mods.RemoveAt(i);
@@ -945,28 +1082,10 @@ internal static class Core
                 }
             }
 
-            var gv = GetGameVersion(gameIndex);
-            Config.SetDarkGameVersion(gameIndex, gv.Error == Error.None ? gv.Version : null);
+            Version? version = GetGameVersion(gameIndex);
+            Config.SetDarkGameVersion(gameIndex, version);
         }
-        else if (gameIndex == GameIndex.TDM)
-        {
-            if (!gamePath.IsEmpty() && !DirectoryHasWritePermission(gamePath))
-            {
-                error |= SetGameDataError.GameDirNotWriteable;
-            }
-
-            if (gameExeSpecified && !gamePath.IsEmpty())
-            {
-                Config.SetFMInstallPath(GameIndex.TDM, Path.Combine(gamePath, "fms"));
-                enableTDMWatchers = true;
-            }
-            else
-            {
-                Config.SetFMInstallPath(GameIndex.TDM, "");
-                enableTDMWatchers = false;
-            }
-        }
-        else
+        else if (gameIndex == GameIndex.Thief3)
         {
             if (gameExeSpecified)
             {
@@ -1011,9 +1130,44 @@ internal static class Core
                 }
                 Config.T3UseCentralSaves = false;
             }
-
-            // We don't set mod dirs for Thief 3 because it doesn't support programmatic mod enabling/disabling
         }
+        else if (gameIndex == GameIndex.TDM)
+        {
+            if (!gamePath.IsEmpty() && !DirectoryHasWritePermission(gamePath))
+            {
+                error |= SetGameDataError.GameDirNotWriteable;
+            }
+
+            if (gameExeSpecified && !gamePath.IsEmpty())
+            {
+                Config.SetFMInstallPath(GameIndex.TDM, Path.Combine(gamePath, "fms"));
+                enableTDMWatchers = true;
+            }
+            else
+            {
+                Config.SetFMInstallPath(GameIndex.TDM, "");
+                enableTDMWatchers = false;
+            }
+        }
+#if ENABLE_T1R
+        else if (gameIndex == GameIndex.T1R)
+        {
+            if (!gamePath.IsEmpty() && !DirectoryHasWritePermission(gamePath))
+            {
+                error |= SetGameDataError.GameDirNotWriteable;
+            }
+
+            if (gameExeSpecified && !gamePath.IsEmpty())
+            {
+                Config.SetFMInstallPath(GameIndex.T1R, Path.Combine(gamePath, "fms"));
+            }
+            else
+            {
+                Config.SetFMInstallPath(GameIndex.T1R, "");
+            }
+        }
+#endif
+        // @T1R: Set game data from disk here
 
         ScreenshotWatcher watcher = Screenshots.GetScreenshotWatcher(gameIndex);
         string fmInstallPath = Config.GetFMInstallPath(gameIndex);
@@ -1988,58 +2142,76 @@ internal static class Core
 
     #endregion
 
-    internal static (Error Error, Version? Version, string VersionString)
-    GetGameVersion(GameIndex gameIndex)
+    #region Get game version
+
+    internal static (Error error, string VersionString)
+    GetGameVersionString(GameIndex gameIndex)
+    {
+        (Error error, _, string versionString) = GetGameVersionAndVersionString(gameIndex);
+        return (error, versionString);
+    }
+
+    internal static Version? GetGameVersion(GameIndex gameIndex)
+    {
+        (_, Version? version, _) = GetGameVersionAndVersionString(gameIndex);
+        return version;
+    }
+
+    private static (Error Error, Version? Version, string VersionString)
+    GetGameVersionAndVersionString(GameIndex gameIndex)
     {
         string gameExe = Config.GetGameExe(gameIndex);
         if (gameExe.IsWhiteSpace()) return (Error.GameExeNotSpecified, null, "");
 
-        bool gameIsNormal = GameIsDark(gameIndex) || gameIndex == GameIndex.TDM;
-        string exeToSearch;
-        if (gameIsNormal)
+        // @T1R: Find out the situation here with the game version
+        string fileToSearch;
+        string versionFileOverride = GetVersionFileOverride(gameIndex);
+        if (!versionFileOverride.IsEmpty())
         {
-            exeToSearch = gameExe;
-        }
-        else
-        {
-            // TODO: If Sneaky.dll not found, just use the version from specified exe and don't say "Sneaky Upgrade" before it
             try
             {
-                exeToSearch = Path.Combine(Config.GetGamePath(GameIndex.Thief3), Paths.SneakyDll);
+                fileToSearch = Path.Combine(Config.GetGamePath(gameIndex), versionFileOverride);
             }
             catch
             {
-                return (Error.SneakyDllNotFound, null, "");
+                return (Error.FileThatContainsGameVersionNotFound, null, "");
             }
         }
+        else
+        {
+            fileToSearch = gameExe;
+        }
 
-        FileVersionInfo vi;
+        FileVersionInfo fileVersionInfo;
         try
         {
             // This thing does a File.Exists() check itself, so no need to do any duplicate ones beforehand
-            vi = FileVersionInfo.GetVersionInfo(exeToSearch);
+            fileVersionInfo = FileVersionInfo.GetVersionInfo(fileToSearch);
         }
         catch (FileNotFoundException)
         {
-            return (gameIsNormal ? Error.GameExeNotFound : Error.SneakyDllNotFound, null, "");
+            return (Error.FileThatContainsGameVersionNotFound, null, "");
         }
 
+        string versionString;
         Version? version;
-        try
+        // @GENGAMES(Game version): TDM check
+        if (gameIndex == GameIndex.TDM)
         {
-            version = gameIndex == GameIndex.TDM
-                ? new Version(vi.FileMajorPart, vi.FileMinorPart, vi.FileBuildPart, vi.FilePrivatePart)
-                : new Version(vi.ProductMajorPart, vi.ProductMinorPart, vi.ProductBuildPart, vi.ProductPrivatePart);
+            versionString = TDM.GetTDMVersionString(fileVersionInfo);
+            version = Version.TryParse(versionString, out Version? result) ? result : null;
         }
-        catch
+        else
         {
-            version = null;
+            versionString = fileVersionInfo.ProductVersion ?? "";
+            version = fileVersionInfo.ToProductVersionOrNull();
         }
 
-        string finalVersion = gameIndex == GameIndex.TDM ? TDM.GetTDMVersion(vi, version) : vi.ProductVersion ?? "";
-
-        return finalVersion.IsEmpty() ? (Error.GameVersionNotFound, null, "") : (Error.None, version, finalVersion);
+        Error error = versionString.IsEmpty() ? Error.GameVersionNotFound : Error.None;
+        return (error, version, versionString);
     }
+
+    #endregion
 
     internal static Task PinOrUnpinFM(bool pin)
     {

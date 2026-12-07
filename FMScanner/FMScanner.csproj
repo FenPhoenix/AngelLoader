@@ -13,31 +13,32 @@
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseRTFTest|x64'">
-    <DefineConstants>TRACE;ReleaseRTFTest</DefineConstants>
+    <DefineConstants>TRACE;ReleaseRTFTest;$(EnableT1R)</DefineConstants>
     <Optimize>true</Optimize>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugRTFTest|x64'">
-    <DefineConstants>TRACE;DEBUG;DebugRTFTest</DefineConstants>
+    <DefineConstants>TRACE;DEBUG;DebugRTFTest;$(EnableT1R)</DefineConstants>
     <Optimize>false</Optimize>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <DefineConstants>TRACE;DEBUG</DefineConstants>
+    <DefineConstants>TRACE;DEBUG;$(EnableT1R)</DefineConstants>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugFullTest|x64'">
-    <DefineConstants>TRACE;DEBUG;FMScanner_FullCode</DefineConstants>
+    <DefineConstants>TRACE;DEBUG;FMScanner_FullCode;$(EnableT1R)</DefineConstants>
     <Optimize>false</Optimize>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseFullTest|x64'">
-    <DefineConstants>TRACE;FMScanner_FullCode</DefineConstants>
+    <DefineConstants>TRACE;FMScanner_FullCode;$(EnableT1R)</DefineConstants>
     <Optimize>true</Optimize>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />
+    <PackageReference Condition="'$(EnableT1R)'!=''" Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="SpanExtensions.Net" Version="2.0.1" />
   </ItemGroup>
 

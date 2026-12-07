@@ -479,10 +479,10 @@ internal static class TDM
     So do some whatever heuristics and try to get something reasonable. If we can't, oh well.
     But we can get the version from lastinstall.ini in the form of like "release211".
     */
-    internal static string GetTDMVersion(FileVersionInfo vi, Version? version)
+    internal static string GetTDMVersionString(FileVersionInfo fileVersionInfo)
     {
         string gamePath = Config.GetGamePath(GameIndex.TDM);
-        if (gamePath.IsEmpty()) return GetFileVersion(vi, version);
+        if (gamePath.IsEmpty()) return GetFileVersion(fileVersionInfo);
 
         try
         {
@@ -508,7 +508,7 @@ internal static class TDM
                     }
                     else
                     {
-                        return GetFileVersion(vi, version);
+                        return GetFileVersion(fileVersionInfo);
                     }
                 }
                 else if (lineT == "[Version]")
@@ -523,21 +523,21 @@ internal static class TDM
         }
         catch
         {
-            return GetFileVersion(vi, version);
+            return GetFileVersion(fileVersionInfo);
         }
 
-        return GetFileVersion(vi, version);
+        return GetFileVersion(fileVersionInfo);
 
-        static string GetFileVersion(FileVersionInfo vi, Version? version)
+        static string GetFileVersion(FileVersionInfo fileVersionInfo)
         {
-            int majorPart = vi.FileMajorPart;
-            int minorPart = vi.FileMinorPart;
-            int buildPart = vi.FileBuildPart;
-            int privatePart = vi.FilePrivatePart;
+            int majorPart = fileVersionInfo.FileMajorPart;
+            int minorPart = fileVersionInfo.FileMinorPart;
+            int buildPart = fileVersionInfo.FileBuildPart;
+            int privatePart = fileVersionInfo.FilePrivatePart;
 
             return majorPart > 0 && minorPart == 0 && privatePart == 0
                 ? majorPart.ToStrInv() + "." + (buildPart > 9 ? buildPart.ToStrInv() : ".0" + buildPart.ToStrInv())
-                : version?.ToString() ?? "";
+                : fileVersionInfo.ToFileVersionOrNull()?.ToString() ?? "";
         }
     }
 }

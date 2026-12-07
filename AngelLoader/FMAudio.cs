@@ -338,12 +338,7 @@ internal static class FMAudio
                 const uint JUNK = 0x4B4E554A; // "JUNK"
                 const uint fmt_ = 0x20746D66; // "fmt "
 
-                using SafeFileHandle fileHandle = File.OpenHandle(
-                    file,
-                    FileMode.Open,
-                    FileAccess.Read,
-                    FileShare.Read,
-                    FileOptions.None);
+                using SafeFileHandle fileHandle = File.OpenHandle(file);
                 long fileLength = RandomAccess.GetLength(fileHandle);
                 if (fileLength < buffer.Length) return -1;
 
@@ -431,9 +426,9 @@ internal static class FMAudio
             return ret;
         }
 
-        // Only Dark games can have audio converted for now, because it looks like SU's FMSel pointedly
-        // doesn't do any conversion whatsoever, neither automatically nor even with a menu option. I'll
-        // assume Thief 3 doesn't need it and leave it at that.
+        // Only Dark games can have audio converted for now, because it looks like SU's FMSel pointedly doesn't
+        // do any conversion whatsoever, neither automatically nor even with a menu option. I'll assume Thief 3
+        // doesn't need it and leave it at that.
         static string[] GetFMSoundPathsByGame(ValidAudioConvertibleFM fm)
         {
             string instPath = Path.Combine(Config.GetFMInstallPath(fm.GameIndex), fm.InstalledDir);

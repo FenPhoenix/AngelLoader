@@ -23,67 +23,68 @@
 		<NeutralLanguage>en-US</NeutralLanguage>
 		<Description>A standalone fan mission loader and manager for Thief Gold, Thief II, Thief: Deadly Shadows, System Shock 2, and The Dark Mod.</Description>
 		<Copyright>Copyright © 2018 - 2026</Copyright>
-		<Version>1.12.2</Version>
-		<AssemblyVersion>1.12.2</AssemblyVersion>
-		<FileVersion>1.12.2</FileVersion>
+		<Version>1.12.3</Version>
+		<AssemblyVersion>1.12.3</AssemblyVersion>
+		<FileVersion>1.12.3</FileVersion>
 		<AllowUnsafeBlocks>True</AllowUnsafeBlocks>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-		<DefineConstants>DEBUG;TRACE;Debug;$(SmartNewColumnInsert)</DefineConstants>
+		<DefineConstants>DEBUG;TRACE;Debug;$(SmartNewColumnInsert);$(EnableT1R)</DefineConstants>
 		<OutputPath>bin\x64\Debug\</OutputPath>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug_UIWork|x64'">
-		<DefineConstants>DEBUG;TRACE;Debug;$(SmartNewColumnInsert)</DefineConstants>
+		<DefineConstants>DEBUG;TRACE;Debug;$(SmartNewColumnInsert);$(EnableT1R)</DefineConstants>
 		<OutputPath>bin\x64\Debug\</OutputPath>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
 		<Optimize>true</Optimize>
-		<DefineConstants>TRACE;Release;$(SmartNewColumnInsert)</DefineConstants>
+		<DefineConstants>TRACE;Release;$(SmartNewColumnInsert);$(EnableT1R)</DefineConstants>
 		<OutputPath>bin\x64\Release\</OutputPath>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_Testing|x64'">
 		<Optimize>true</Optimize>
-		<DefineConstants>TRACE;Release,Release_Testing;$(SmartNewColumnInsert)</DefineConstants>
+		<DefineConstants>TRACE;Release,Release_Testing;$(SmartNewColumnInsert);$(EnableT1R)</DefineConstants>
 		<OutputPath>bin\x64\Release\</OutputPath>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='RT_HeavyTests|x64'">
 		<Optimize>true</Optimize>
-		<DefineConstants>TRACE;Release,Release_Testing;RT_HeavyTests;$(SmartNewColumnInsert)</DefineConstants>
+		<DefineConstants>TRACE;Release,Release_Testing;RT_HeavyTests;$(SmartNewColumnInsert);$(EnableT1R)</DefineConstants>
 		<OutputPath>bin\x64\Release\</OutputPath>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_Testing_NoAsserts|x64'">
 		<Optimize>true</Optimize>
-		<DefineConstants>TRACE;Release,Release_Testing,NoAsserts;$(SmartNewColumnInsert)</DefineConstants>
+		<DefineConstants>TRACE;Release,Release_Testing,NoAsserts;$(SmartNewColumnInsert);$(EnableT1R)</DefineConstants>
 		<OutputPath>bin\x64\Release\</OutputPath>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_Beta|x64'">
 		<Optimize>true</Optimize>
 		<OutputPath>bin\x64\Release_Beta\</OutputPath>
-		<DefineConstants>TRACE;Release, ReleaseBeta;$(SmartNewColumnInsert)</DefineConstants>
+		<DefineConstants>TRACE;Release, ReleaseBeta;$(SmartNewColumnInsert);$(EnableT1R)</DefineConstants>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_Public|x64'">
 		<Optimize>true</Optimize>
-		<DefineConstants>TRACE;Release, ReleasePublic;$(SmartNewColumnInsert)</DefineConstants>
+		<DefineConstants>TRACE;Release, ReleasePublic;$(SmartNewColumnInsert);$(EnableT1R)</DefineConstants>
 		<OutputPath>bin\x64\Release_Public\</OutputPath>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='RT_StartupOnly|x64'">
 		<Optimize>true</Optimize>
-		<DefineConstants>TRACE;Release,Release_Testing,RT_StartupOnly;$(SmartNewColumnInsert)</DefineConstants>
+		<DefineConstants>TRACE;Release,Release_Testing,RT_StartupOnly;$(SmartNewColumnInsert);$(EnableT1R)</DefineConstants>
 		<OutputPath>bin\x64\Release\</OutputPath>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<PackageReference Condition="'$(Platform)'=='x64'" Include="CoreHook" Version="1.0.4" />
 		<PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />
+		<PackageReference Condition="'$(EnableT1R)'!=''" Include="Newtonsoft.Json" Version="13.0.4" />
 		<PackageReference Include="SpanExtensions.Net" Version="2.0.1" />
 	</ItemGroup>
 

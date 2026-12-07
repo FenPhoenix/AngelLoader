@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.Linq;
 using System.Windows.Forms;
 using AngelLoader.DataClasses;
 using AngelLoader.Properties;
@@ -898,13 +899,21 @@ public static class Images
         PerGameSizedImage t3 = new(large: Thief3_21, small: Thief3_16);
         PerGameSizedImage ss2 = new(large: Shock2_21, small: Shock2_16);
         PerGameSizedImage tdm = new(large: TDM_21, small: TDM_16);
+#if ENABLE_T1R
+        PerGameSizedImage t1r = new(large: T1R_21, small: T1R_16);
+#endif
 
         ret[(int)GameIndex.Thief1] = new PerGameImage(t1Primary, t1Secondary);
         ret[(int)GameIndex.Thief2] = new PerGameImage(t2, t2);
         ret[(int)GameIndex.Thief3] = new PerGameImage(t3, t3);
         ret[(int)GameIndex.SS2] = new PerGameImage(ss2, ss2);
         ret[(int)GameIndex.TDM] = new PerGameImage(tdm, tdm);
+#if ENABLE_T1R
+        ret[(int)GameIndex.T1R] = new PerGameImage(t1r, t1r);
+#endif
         // @GENGAMES (Images.InitPerGameImageGetters()) - End
+
+        AssertR(ret.All(static x => x != null), nameof(_perGameImageGetters) + " is missing at least one item");
 
         return ret;
     });
@@ -940,6 +949,15 @@ public static class Images
     private static Bitmap? _tdm_16;
     internal static Bitmap TDM_16() => _tdm_16 ??= Resources.TDM_16;
 
+#if ENABLE_T1R
+    private static Bitmap? _t1r_16;
+    private static Bitmap? _t1r_16_Dark;
+    private static Bitmap T1R_16() =>
+        Config.DarkMode
+            ? _t1r_16_Dark ??= Resources.T1R_16_Dark
+            : _t1r_16 ??= Resources.T1R_16;
+#endif
+
     private static Bitmap? _t1_21;
     private static Bitmap? _t1_21_Dark;
     private static Bitmap Thief1_21() =>
@@ -968,6 +986,15 @@ public static class Images
 
     private static Bitmap? _tdm_21;
     private static Bitmap TDM_21() => _tdm_21 ??= Resources.TDM_21;
+
+#if ENABLE_T1R
+    private static Bitmap? _t1r_21;
+    private static Bitmap? _t1r_21_Dark;
+    private static Bitmap T1R_21() =>
+        Config.DarkMode
+            ? _t1r_21_Dark ??= Resources.T1R_21_Dark
+            : _t1r_21 ??= Resources.T1R_21;
+#endif
 
     // @GENGAMES (Images/game image properties): End
 

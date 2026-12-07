@@ -4,6 +4,8 @@ using System.Text;
 
 namespace AngelLoader;
 
+// @T1R: Installed dir name mangling - how much if any is necessary?
+
 public static partial class Utils
 {
     /// <summary>30</summary>
@@ -42,6 +44,13 @@ public static partial class Utils
     {
         return ToInstDirName(archiveName, "+;:.,<>?*~| ", truncate, context);
     }
+
+#if ENABLE_T1R
+    internal static string ToInstDirNameT1R(this string archiveName, InstDirNameContext context)
+    {
+        return ToInstDirName(archiveName, "+;", false, context);
+    }
+#endif
 
     private static string ToInstDirName(string archiveName, string illegalChars, bool truncate, InstDirNameContext context)
     {

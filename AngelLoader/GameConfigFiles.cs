@@ -12,6 +12,8 @@ using static AngelLoader.Utils;
 
 namespace AngelLoader;
 
+// @T1R: Game config files
+
 /*
 @BetterErrors(GameConfigFiles):
 Go through this whole thing and check what we want to do for each error. Some of these should maybe remain
@@ -315,6 +317,7 @@ internal static class GameConfigFiles
     /// do the reset work for that game. If false, we skip it.
     /// </param>
     // @CAN_RUN_BEFORE_VIEW_INIT
+    // @T1R: Does T1R require this?
     internal static void ResetGameConfigTempChanges(PerGameGoFlags perGameGoFlags)
     {
         for (int i = 0; i < SupportedGameCount; i++)
@@ -343,10 +346,16 @@ internal static class GameConfigFiles
                     }
                     else if (gameIndex == GameIndex.Thief3)
                     {
-                        // For Thief 3, we actually just need SneakyOptions.ini. The game itself existing
-                        // is not technically a requirement.
+                        // For Thief 3, we actually just need SneakyOptions.ini. The game itself existing is not
+                        // technically a requirement.
                         SetT3FMSelector(out _, resetSelector: true);
                     }
+#if ENABLE_T1R
+                    else if (gameIndex == GameIndex.T1R)
+                    {
+                        Set_T1R_FM("", reset: true);
+                    }
+#endif
                 }
             }
             catch (Exception ex)
@@ -391,7 +400,7 @@ internal static class GameConfigFiles
     */
     internal static void FixCharacterDetailLine(GameIndex gameIndex, List<string>? camModIniLines = null)
     {
-        if (gameIndex is not GameIndex.Thief1 and not GameIndex.Thief2) return;
+        if (!GameIsDarkThief(gameIndex)) return;
 
         if (!Config.EnableCharacterDetailFix) return;
 
@@ -519,6 +528,83 @@ internal static class GameConfigFiles
     }
 
     #region Set selectors
+
+#if ENABLE_T1R
+    internal static bool Set_T1R_FM(string fmName, bool reset = false)
+    {
+        if (Config.GetGameExe(GameIndex.T1R).IsEmpty()) return false;
+
+        if (!TryCombineFilePathAndCheckExistence(Paths.T1R_DataPath, Paths.CamModIni, out string camModIni))
+        {
+            // The above try-combine thing won't log any exceptions, so let's log this one ourselves.
+            Log(Paths.CamModIni + $" not found in " + Paths.T1R_DataPath + $"{NL}" +
+                "Game: " + GameIndex.T1R,
+                stackTrace: true
+            );
+            return false;
+        }
+
+        if (!TryReadAllLines_Timeout_DefaultEncoding(camModIni, out List<string>? lines))
+        {
+            return false;
+        }
+
+        const string explicitFMCommentLine = "; start game with FM (the name is the FM's directory name, located in the FM path)";
+
+        /*
+        @T1R: Just do a basic dumb remove-all-previous for now, because the game has a built-in FM loader of
+        sorts, and it doesn't retain your selected FM between game runs.
+        We should still probably save and restore any previous explicit fm lines just in case that changes in the
+        future.
+
+        NOTE: You can pass the fm on the command line like "-fm=TDP20AC_theburningbedlam" for example, but then
+        if there's also an FM specified in cam_mod.ini, the game just loads no FM at all. That means we'd have to
+        go through cam_mod.ini and remove or comment out any specified FM anyway, so we almost might as well just
+        pass the FM through cam_mod.ini and not bother with the command line. Steam-friendly too.
+        */
+
+        for (int i = 0; i < lines.Count; i++)
+        {
+            string lineT = lines[i].Trim();
+            if (lineT.StartsWithIPlusWhiteSpace(key_fm) &&
+                lineT.Substring(2).Trim().Length > 0)
+            {
+                lines.RemoveAt(i);
+                i--;
+            }
+        }
+
+        if (!reset)
+        {
+            int fmCommentLineIndex = -1;
+            for (int i = 0; i < lines.Count; i++)
+            {
+                string lineT = lines[i].Trim();
+
+                if (fmCommentLineIndex == -1 && lineT.EqualsI(explicitFMCommentLine))
+                {
+                    fmCommentLineIndex = i;
+                }
+            }
+
+            // It shouldn't be possible to have an FM dir name with a trailing space, but make sure there isn't
+            // anyway, because T1R outright crashes if there is (at least on the launch day version).
+            string explicitFMLine = key_fm + " " + fmName.Trim();
+
+            if (fmCommentLineIndex == -1 || fmCommentLineIndex == lines.Count - 1)
+            {
+                lines.Add(explicitFMLine);
+            }
+            else
+            {
+                lines.Insert(fmCommentLineIndex + 1, explicitFMLine);
+            }
+        }
+
+        bool success = TryWriteAllLines_Timeout_DefaultEncoding(camModIni, lines, out Exception? ex);
+        return success;
+    }
+#endif
 
     // @CAN_RUN_BEFORE_VIEW_INIT
     // TODO(SetDarkFMSelector): Rewrite this mess into something readable!
@@ -912,7 +998,7 @@ internal static class GameConfigFiles
     #region Mods
 
     internal static (bool Success, List<Mod> Mods)
-    GetGameMods(List<string> lines)
+    GetGameMods_NewDark(List<string> lines)
     {
         List<Mod> list = new();
 
@@ -1000,7 +1086,7 @@ internal static class GameConfigFiles
         }
     }
 
-    private static bool ModDirExists(string fullPath)
+    private static bool ModDirExists_NewDark(string fullPath)
     {
         if (Directory.Exists(fullPath)) return true;
 
@@ -1053,7 +1139,7 @@ internal static class GameConfigFiles
         return false;
     }
 
-    internal static bool ModExistsOnDisk(string gamePath, string modName)
+    internal static bool ModExistsOnDisk_NewDark(string gamePath, string modName)
     {
         /*
         @Mods: Notes for supporting directory-in-zip mods:
@@ -1080,7 +1166,7 @@ internal static class GameConfigFiles
             return false;
         }
 
-        if (ModDirExists(fullPath))
+        if (ModDirExists_NewDark(fullPath))
         {
             return true;
         }
@@ -1149,6 +1235,7 @@ internal static class GameConfigFiles
         return false;
     }
 
+    // @T1R: Personal features
 #if !ReleaseBeta && !ReleasePublic
 
     private static void RemoveKeyLine(string key, List<string> lines)

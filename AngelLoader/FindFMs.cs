@@ -11,6 +11,8 @@ using static AngelLoader.Utils;
 
 namespace AngelLoader;
 
+// @T1R: Finding FMs - figure out how to merge them in
+
 /*
 @BetterErrors(FindFMs - All disk hits)
 This is tricky. Should we throw on all I/O fails? If we're on startup, we currently just exit the app if we
@@ -335,27 +337,49 @@ internal static class FindFMs
             string instPath = Config.GetFMInstallPath(gameIndex);
             if (Directory.Exists(instPath))
             {
-                try
+                // @T1R: Find FMs, only finding kpf files for now, but will need to handle T1R's support for
+                // regular NewDark FMs too later
+#if ENABLE_T1R
+                if (gameIndex == GameIndex.T1R)
                 {
-                    FastIO.GetDirsTopOnly_FMs(instPath, "*", files, dateTimes);
-                    for (int di = 0; di < files.Count; di++)
+                    FastIO.GetFilesTopOnly_FMs(instPath, "*.kpf", files, dateTimes);
+                    for (int fi = 0; fi < files.Count; fi++)
                     {
-                        string d = files[di];
-                        if (!d.EqualsI(Paths.FMSelCache))
+                        string f = files[fi];
+                        FanMission fm = new()
                         {
-                            FanMission fm = new()
-                            {
-                                InstalledDir = d,
-                                Game = GameIndexToGame(gameIndex),
-                                Installed = true,
-                            };
-                            perGameInstFMDirsItems[gi][d] = new InstDirValueData(fm, dateTimes[di]);
-                        }
+                            InstalledDir = f,
+                            Game = Game.T1R,
+                            Installed = true
+                        };
+                        perGameInstFMDirsItems[gi][f] = new InstDirValueData(fm, dateTimes[fi]);
                     }
                 }
-                catch (Exception ex)
+                else
+#endif
                 {
-                    Log(ErrorText.ExGet + "directories in " + instPath, ex);
+                    try
+                    {
+                        FastIO.GetDirsTopOnly_FMs(instPath, "*", files, dateTimes);
+                        for (int di = 0; di < files.Count; di++)
+                        {
+                            string d = files[di];
+                            if (!d.EqualsI(Paths.FMSelCache))
+                            {
+                                FanMission fm = new()
+                                {
+                                    InstalledDir = d,
+                                    Game = GameIndexToGame(gameIndex),
+                                    Installed = true,
+                                };
+                                perGameInstFMDirsItems[gi][d] = new InstDirValueData(fm, dateTimes[di]);
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Log(ErrorText.ExGet + "directories in " + instPath, ex);
+                    }
                 }
             }
         }
@@ -704,7 +728,7 @@ internal static class FindFMs
             FanMission fm = FMDataIniList[i];
             if (!hash.Add(fm.InstalledDir))
             {
-                bool truncate = fm.Game != Game.Thief3;
+                bool truncate = GetRequiresInstalledDir30CharTruncation(fm.Game);
                 for (int j = 0; ; j++)
                 {
                     // Yeah, this'll never happen, but hey
@@ -769,7 +793,7 @@ internal static class FindFMs
 
                 if (fm.InstalledDir.IsEmpty())
                 {
-                    bool truncate = fm.Game != Game.Thief3;
+                    bool truncate = GetRequiresInstalledDir30CharTruncation(fm.Game);
                     fm.InstalledDir = fm.Archive.ToInstDirNameFMSel(instDirNameContext, truncate);
                 }
             }
@@ -782,7 +806,7 @@ internal static class FindFMs
 
                 if (fm.InstalledDir.IsEmpty())
                 {
-                    bool truncate = fm.Game != Game.Thief3;
+                    bool truncate = GetRequiresInstalledDir30CharTruncation(fm.Game);
                     fm.InstalledDir = fm.Archive.ToInstDirNameFMSel(instDirNameContext, truncate);
                 }
             }
@@ -879,7 +903,7 @@ internal static class FindFMs
             // Now that I know the NoArchive value can be set back in MergeNewArchiveFMs, I wonder if this is
             // wholly or at least partially unnecessary. If we don't have an archive name by this point, do
             // we therefore already know this is not going to find anything?
-            bool truncate = fm.Game != Game.Thief3;
+            bool truncate = GetRequiresInstalledDir30CharTruncation(fm.Game);
 
             if (!context.GetInstDirFMSelToArchives(archives, truncate).TryGetValue(fm.InstalledDir, out string? tryArchive) &&
                 !context.GetInstDirNDLTruncatedToArchives(archives).TryGetValue(fm.InstalledDir, out tryArchive) &&

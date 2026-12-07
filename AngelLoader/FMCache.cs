@@ -7,6 +7,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using AL_Common.FastZipReader;
 using AngelLoader.DataClasses;
+#if ENABLE_T1R
+using Newtonsoft.Json.Linq;
+#endif
 using SharpCompress;
 using SharpCompress.Archives.Rar;
 using SharpCompress.Archives.SevenZip;
@@ -17,6 +20,8 @@ using static AngelLoader.Global;
 using static AngelLoader.Utils;
 
 namespace AngelLoader;
+
+// @T1R: FM caching
 
 /*
 @BetterErrors(FMCache)
@@ -82,7 +87,7 @@ internal static class FMCache
     // a button, so don't worry about it
     internal static async Task<CacheData> GetCacheableData(FanMission fm, bool refreshCache)
     {
-        if (fm.Game == Game.Unsupported)
+        if (!fm.Game.ConvertsToKnownAndSupported(out GameIndex gameIndex))
         {
             if (!fm.InstalledDir.IsEmpty()) ClearCacheDir(fm);
             return new CacheData();
@@ -119,15 +124,23 @@ internal static class FMCache
                 ClearCacheDir(fm);
 
                 string fmArchivePath;
-                if (fm.Game == Game.TDM)
+                if (gameIndex == GameIndex.TDM)
                 {
-                    string fmInstallPath = Config.GetFMInstallPath(GameIndex.TDM);
+                    string fmInstallPath = Config.GetFMInstallPath(gameIndex);
                     if (fmInstallPath.IsEmpty()) return new CacheData();
                     DictionaryI<string> pk4FilesConverted = TDM.GetTDMBaseFMsDirPK4sConverted();
                     fmArchivePath = pk4FilesConverted.TryGetValue(fm.TDMInstalledDir, out string? realPK4)
                         ? Path.Combine(fmInstallPath, realPK4)
                         : Path.Combine(fmInstallPath, fm.TDMInstalledDir + ".pk4");
                 }
+#if ENABLE_T1R
+                else if (gameIndex == GameIndex.T1R)
+                {
+                    string fmInstallPath = Config.GetFMInstallPath(gameIndex);
+                    if (fmInstallPath.IsEmpty()) return new CacheData();
+                    fmArchivePath = Path.Combine(fmInstallPath, fm.RealInstalledDir);
+                }
+#endif
                 else
                 {
                     fmArchivePath = FMArchives.FindFirstMatch(fm.Archive, FMArchives.GetFMArchivePaths());
@@ -136,15 +149,14 @@ internal static class FMCache
                 // In weird situations this could be true, so just say none and at least don't crash
                 if (fmArchivePath.IsEmpty()) return new CacheData();
 
-                if ((fm.Game == Game.TDM &&
+                if ((gameIndex == GameIndex.TDM &&
                      (fmArchivePath.ExtIsPk4() || fmArchivePath.ExtIsZip())) ||
                     fm.Archive.ExtIsZip())
                 {
                     IOBufferPools ioBufferPools = new();
+                    Extract_Zip(fmArchivePath, fmCachePath, readmes, gameIndex, ioBufferPools);
 
-                    Extract_Zip(fmArchivePath, fmCachePath, readmes, fm.Game == Game.TDM, ioBufferPools);
-
-                    if (fm.Game != Game.TDM)
+                    if (gameIndex != GameIndex.TDM)
                     {
                         if (HtmlReadmeExists(readmes, fmCachePath))
                         {
@@ -152,6 +164,13 @@ internal static class FMCache
                         }
                     }
                 }
+#if ENABLE_T1R
+                else if (gameIndex == GameIndex.T1R)
+                {
+                    IOBufferPools ioBufferPools = new();
+                    Extract_Zip(fmArchivePath, fmCachePath, readmes, gameIndex, ioBufferPools);
+                }
+#endif
                 else if (fm.Archive.ExtIsRar())
                 {
                     IOBufferPools ioBufferPools = new();
@@ -276,7 +295,7 @@ internal static class FMCache
         string fmArchivePath,
         string fmCachePath,
         List<string> readmes,
-        bool isTDM,
+        GameIndex gameIndex,
         IOBufferPools ioBufferPools)
     {
         byte[] fileStreamReadBuffer = ioBufferPools.FileStream.Rent();
@@ -290,7 +309,7 @@ internal static class FMCache
                 string fn = entry.FullName;
                 string? t3ReadmeDir = null;
 
-                if (isTDM)
+                if (gameIndex == GameIndex.TDM)
                 {
                     // @TDM_CASE("darkmod.txt", "readme.txt" constants)
                     if (entry.Length == 0 || (!fn.EqualsI("darkmod.txt") && !fn.EqualsI("readme.txt")))
@@ -298,6 +317,15 @@ internal static class FMCache
                         continue;
                     }
                 }
+#if ENABLE_T1R
+                else if (gameIndex == GameIndex.T1R)
+                {
+                    if (!fn.EqualsI("campaigninfo.json"))
+                    {
+                        continue;
+                    }
+                }
+#endif
                 else
                 {
                     if (!fn.IsValidReadme() ||
@@ -333,19 +361,71 @@ internal static class FMCache
                     ? Path.Combine(fmCachePath, t3ReadmeDir)
                     : fmCachePath);
 
-                string fileNameFull;
-                try
+#if ENABLE_T1R
+                if (gameIndex == GameIndex.T1R)
                 {
-                    fileNameFull = ZipHelpers.GetExtractedNameOrThrowIfMalicious(fmCachePath, fn);
+                    using Stream es = entry.Open();
+                    using StreamReaderCustom.SRC_Wrapper sr = new(es, new StreamReaderCustom());
+                    string jsonText = sr.Reader.ReadToEnd();
+
+                    JObject jo = JObject.Parse(jsonText);
+
+                    string title = "";
+                    string author = "";
+
+                    JToken? titleToken = jo.SelectToken("title");
+                    if (titleToken != null)
+                    {
+                        title = titleToken.ToString();
+                    }
+                    JToken? authorToken = jo.SelectToken("author");
+                    if (authorToken != null)
+                    {
+                        author = authorToken.ToString();
+                    }
+
+                    Dictionary<string, string>? descriptionDict =
+                        jo
+                        .SelectToken("description")?
+                        .ToObject<Dictionary<string, string>>() ?? null;
+
+                    if (descriptionDict != null)
+                    {
+                        foreach (KeyValuePair<string, string> item in descriptionDict)
+                        {
+                            string suffix = ReplaceAllInvalidPathChars(item.Key);
+                            string fileName = "Readme-" + suffix + ".txt";
+                            string fullFilePath = Path.Combine(fmCachePath, fileName);
+                            string text = item.Value;
+                            if (!title.IsEmpty())
+                            {
+                                text =
+                                    title + "\n" +
+                                    new string('-', title.Length) + "\n\n" +
+                                    text;
+                            }
+                            File.WriteAllText(fullFilePath, text);
+                            readmes.Add(fileName);
+                        }
+                    }
                 }
-                catch
+                else
+#endif
                 {
-                    // ignore, message already logged
-                    continue;
+                    string fileNameFull;
+                    try
+                    {
+                        fileNameFull = ZipHelpers.GetExtractedNameOrThrowIfMalicious(fmCachePath, fn);
+                    }
+                    catch
+                    {
+                        // ignore, message already logged
+                        continue;
+                    }
+                    entry.ExtractToFile_Fast(fileNameFull, overwrite: true, ioBufferPools);
+                    File_UnSetReadOnly(fileNameFull);
+                    readmes.Add(fn);
                 }
-                entry.ExtractToFile_Fast(fileNameFull, overwrite: true, ioBufferPools);
-                File_UnSetReadOnly(fileNameFull);
-                readmes.Add(fn);
             }
         }
         catch (Exception ex)
@@ -357,6 +437,19 @@ internal static class FMCache
             ioBufferPools.FileStream.Return(fileStreamReadBuffer);
         }
     }
+
+    // @T1R: Make this common?
+#if ENABLE_T1R
+    private static string ReplaceAllInvalidPathChars(string value)
+    {
+        char[] invalidPathChars = Path.GetInvalidPathChars();
+        foreach (char c in invalidPathChars)
+        {
+            value = value.Replace(c, '_');
+        }
+        return value;
+    }
+#endif
 
     private static async Task Extract_7z(string fmArchivePath, string fmCachePath, List<string> readmes)
     {
