@@ -3188,7 +3188,7 @@ public sealed class Scanner : IDisposable
                 _modIni = new NameAndIndex(fn, i);
             }
 #if ENABLE_T1R
-            else if (_campaignInfo == null && fn.EqualsI_Local(FMFiles.T1R_CampaignInfo))
+            else if (_campaignInfo == null && fn.EqualsI(FMFiles.T1R_CampaignInfo))
             {
                 _campaignInfo = new NameAndIndex(fn, i);
             }
