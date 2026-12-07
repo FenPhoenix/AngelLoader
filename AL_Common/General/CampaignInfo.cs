@@ -16,8 +16,11 @@ public static partial class Common
         string author = "";
         Dictionary<string, string>? descriptionDict = null;
 
-        using (JsonDocument document = JsonDocument.Parse(stream))
+        var fail = (false, "", "", (Dictionary<string, string>?)null);
+
+        try
         {
+            using JsonDocument document = JsonDocument.Parse(stream);
             JsonElement root = document.RootElement;
             try
             {
@@ -68,6 +71,10 @@ public static partial class Common
                 }
             }
         }
+        catch
+        {
+            return fail;
+        }
 
 #if TESTING
         System.Diagnostics.Trace.WriteLine(title);
@@ -84,7 +91,7 @@ public static partial class Common
         if (title.IsEmpty() && author.IsEmpty() &&
             (!getDescription || descriptionDict == null || descriptionDict.Count == 0))
         {
-            return (false, "", "", null);
+            return fail;
         }
 
         return (true, title, author, descriptionDict);
