@@ -67,7 +67,6 @@
 
   <ItemGroup>
     <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />
-    <PackageReference Condition="'$(EnableT1R)'!=''" Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="SpanExtensions.Net" Version="2.0.1" />
   </ItemGroup>
 

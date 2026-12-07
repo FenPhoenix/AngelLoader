@@ -38,9 +38,6 @@ using System.Xml;
 using AL_Common.FastZipReader;
 using AL_Common.RTF;
 using JetBrains.Annotations;
-#if ENABLE_T1R
-using Newtonsoft.Json.Linq;
-#endif
 using SharpCompress.Archives.Rar;
 using SharpCompress.Archives.SevenZip;
 using SharpCompress.Readers.Rar;
@@ -3313,24 +3310,21 @@ public sealed class Scanner : IDisposable
     {
         try
         {
-            string jsonText;
-            using (Stream es = GetEntry(file).Open())
-            {
-                using StreamReaderCustom.SRC_Wrapper sr = new(es, _streamReaderCustom);
-                jsonText = sr.Reader.ReadToEnd();
-            }
+            using Stream es = GetEntry(file).Open();
 
-            JObject jo = JObject.Parse(jsonText);
+            (bool success, string title, string author, _) =
+                GetCampaignInfo(stream: es, getDescription: false);
 
-            JToken? titleToken = jo.SelectToken("title");
-            if (titleToken != null)
+            if (success)
             {
-                fm.Title = titleToken.ToString();
-            }
-            JToken? authorToken = jo.SelectToken("author");
-            if (authorToken != null)
-            {
-                fm.Author = authorToken.ToString();
+                if (!title.IsEmpty())
+                {
+                    fm.Title = title;
+                }
+                if (!author.IsEmpty())
+                {
+                    fm.Author = author;
+                }
             }
         }
         catch

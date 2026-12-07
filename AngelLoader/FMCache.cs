@@ -7,9 +7,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using AL_Common.FastZipReader;
 using AngelLoader.DataClasses;
-#if ENABLE_T1R
-using Newtonsoft.Json.Linq;
-#endif
 using SharpCompress;
 using SharpCompress.Archives.Rar;
 using SharpCompress.Archives.SevenZip;
@@ -365,33 +362,13 @@ internal static class FMCache
                 if (gameIndex == GameIndex.T1R)
                 {
                     using Stream es = entry.Open();
-                    using StreamReaderCustom.SRC_Wrapper sr = new(es, new StreamReaderCustom());
-                    string jsonText = sr.Reader.ReadToEnd();
 
-                    JObject jo = JObject.Parse(jsonText);
+                    (bool success, string title, string author, Dictionary<string, string>? description) =
+                        GetCampaignInfo(stream: es, getDescription: true);
 
-                    string title = "";
-                    string author = "";
-
-                    JToken? titleToken = jo.SelectToken("title");
-                    if (titleToken != null)
+                    if (success && description != null)
                     {
-                        title = titleToken.ToString();
-                    }
-                    JToken? authorToken = jo.SelectToken("author");
-                    if (authorToken != null)
-                    {
-                        author = authorToken.ToString();
-                    }
-
-                    Dictionary<string, string>? descriptionDict =
-                        jo
-                        .SelectToken("description")?
-                        .ToObject<Dictionary<string, string>>() ?? null;
-
-                    if (descriptionDict != null)
-                    {
-                        foreach (KeyValuePair<string, string> item in descriptionDict)
+                        foreach (KeyValuePair<string, string> item in description)
                         {
                             string suffix = ReplaceAllInvalidPathChars(item.Key);
                             string fileName = "Readme-" + suffix + ".txt";
