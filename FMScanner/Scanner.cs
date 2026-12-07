@@ -4748,7 +4748,7 @@ public sealed class Scanner : IDisposable
     {
         string author = "";
 
-        loop_outer: for (int readmeIndex = 0; readmeIndex < _readmeFiles.Count; readmeIndex++)
+        loop_readmes: for (int readmeIndex = 0; readmeIndex < _readmeFiles.Count; readmeIndex++)
         {
             ReadmeInternal readme = _readmeFiles[readmeIndex];
             if (!readme.Scan) continue;
@@ -4772,7 +4772,7 @@ public sealed class Scanner : IDisposable
                     if (m.Success)
                     {
                         author = m.Groups["Author"].Value;
-                        break loop_outer;
+                        break loop_readmes;
                     }
 
                     pastFirstLineOfCopyrightSection = true;
@@ -4781,7 +4781,7 @@ public sealed class Scanner : IDisposable
                 author = AuthorCopyrightRegexesMatch(line, _ctx.AuthorMissionCopyrightRegexes);
                 if (!author.IsEmpty())
                 {
-                    break loop_outer;
+                    break loop_readmes;
                 }
 
                 string lineT = line.Trim(_ctx.CA_AsteriskHyphen).Trim();

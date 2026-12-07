@@ -267,7 +267,7 @@ internal static partial class Ini
             _ => ByteSize.MB * 1,
         };
 
-        using var sr = File_OpenTextFast(fileName, bufferSize);
+        using StreamReaderCustom.SRC_Wrapper sr = File_OpenTextFast(fileName, bufferSize);
 
         FanMission? fm = null;
         while (sr.Reader.ReadLine() is { } line)
