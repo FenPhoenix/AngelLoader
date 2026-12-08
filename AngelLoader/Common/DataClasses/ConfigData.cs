@@ -476,6 +476,10 @@ public sealed class ConfigData
     // @ND128: Make this a UI option
     internal bool ExcludeSoundDirsFromBackupAndRestore = true;
 
+    // @T1R(Skip movies): Make this a UI option, and save/restore it (remember to write it out as "SkipMoviesT1R"
+    // or similar, don't use any taken per-game prefix).
+    internal bool T1R_SkipMovies = true;
+
 #if !ReleaseBeta && !ReleasePublic
     // Quick-n-dirty session-only var for now
     internal bool ForceWindowed;

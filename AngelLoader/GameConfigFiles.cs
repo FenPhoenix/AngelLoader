@@ -594,7 +594,13 @@ internal static class GameConfigFiles
 
             // It shouldn't be possible to have an FM dir name with a trailing space, but make sure there isn't
             // anyway, because T1R outright crashes if there is (at least on the launch day version).
-            string explicitFMLine = key_fm + " " + fmName.Trim();
+            fmName = fmName.Trim();
+            // The game requires this to be the FM name without the extension. Writing it with the extension will
+            // just load up the default OM campaign.
+            // Extra trim to prevent tomfoolery like "fan_mission .kpf" -> "fan_mission "
+            if (fmName.EndsWithI(".kpf")) fmName = fmName.RemoveExtension().Trim();
+
+            string explicitFMLine = key_fm + " " + fmName;
 
             if (fmCommentLineIndex == -1 || fmCommentLineIndex == lines.Count - 1)
             {
