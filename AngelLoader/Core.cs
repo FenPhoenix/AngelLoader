@@ -1787,6 +1787,31 @@ internal static class Core
             return;
         }
 
+        // @T1R(OpenFMFolder): Egh, what a mess... what about FMs that are in archives and directly in the T1R
+        // folder but are regular T1 FMs?
+        if (fm.Game == Game.T1R)
+        {
+            string fmInstallDir = Config.GetFMInstallPath(GameIndex.T1R);
+            if (!fmInstallDir.IsEmpty())
+            {
+                try
+                {
+                    string fmFile = Path.Combine(fmInstallDir, fm.Archive);
+                    if (!NativeCommon.OpenFolderAndSelectFile(fmFile))
+                    {
+                        ProcessStart_UseShellExecute(fmInstallDir);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    fm.LogInfo(ErrorText.ExTry + "open FM folder " + fmInstallDir, ex);
+                    Dialogs.ShowError(ErrorText.UnOpenFMDir);
+                }
+            }
+
+            return;
+        }
+
         if (!FMIsReallyInstalled(fm, out string fmDir))
         {
             fm.LogInfo(ErrorText.FMInstDirNF);
