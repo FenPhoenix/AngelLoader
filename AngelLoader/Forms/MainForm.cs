@@ -4791,6 +4791,7 @@ public sealed partial class MainForm : DarkFormBase,
         bool playShouldBeEnabled;
         bool installShouldBeEnabled;
         bool anyAreTDM;
+        bool anyAreT1R;
         bool installShouldBeVisible;
         bool allAreSupportedAndAvailable;
 
@@ -4800,6 +4801,7 @@ public sealed partial class MainForm : DarkFormBase,
             int markedUnavailableCount = 0;
             int gameIsDarkCount = 0;
             int gameIsTDMCount = 0;
+            int gameIsT1RCount = 0;
             int knownAndSupportedCount = 0;
 
             bool atLeastOnePinned = false;
@@ -4851,8 +4853,16 @@ public sealed partial class MainForm : DarkFormBase,
             {
                 if (selectedFM.Installed) installedCount++;
                 if (selectedFM.MarkedUnavailable) markedUnavailableCount++;
-                if (selectedFM.Game == Game.TDM) gameIsTDMCount++;
-                if (selectedFM.Game.ConvertsToKnownAndSupported(out GameIndex gi))
+                Game selectedFMGame = selectedFM.Game;
+                if (selectedFMGame == Game.TDM)
+                {
+                    gameIsTDMCount++;
+                }
+                else if (selectedFMGame == Game.T1R)
+                {
+                    gameIsT1RCount++;
+                }
+                if (selectedFMGame.ConvertsToKnownAndSupported(out GameIndex gi))
                 {
                     knownAndSupportedCount++;
                     if (GameIsDark(gi))
@@ -4896,6 +4906,12 @@ public sealed partial class MainForm : DarkFormBase,
                                      ((multiSelected && !noneAreAvailable && allAreKnownAndSupported) || allAreSupportedAndAvailable));
             installShouldBeVisible = gameIsTDMCount == 0 || (gameIsTDMCount == 1 && !multiSelected);
             anyAreTDM = gameIsTDMCount > 0;
+            anyAreT1R = gameIsT1RCount > 0;
+
+            if (anyAreT1R)
+            {
+                installShouldBeEnabled = false;
+            }
         }
 
         // Exactly this order or we get the FM tabs not being in a properly refreshed state

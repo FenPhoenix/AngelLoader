@@ -480,6 +480,12 @@ internal sealed class LText_Class
         internal readonly string FMMenu_PlayFM_Multiplayer = "Play FM (multiplayer)";
         internal readonly string FMMenu_PinFM = "Pin to top";
         internal readonly string FMMenu_UnpinFM = "Unpin from top";
+        /*
+        @T1R: We should say "Delete FM..." without mentioning an archive, because that would just confuse
+        people. T1R FMs _are_ technically in archives, but they don't have the concept of "archive and installed
+        version" because they're always installed, like TDM, and like it always should have been but for historical
+        technical limitations, but anyway.
+        */
         internal readonly string FMMenu_DeleteFM = "Delete FM archive...";
         internal readonly string FMMenu_DeleteFMs = "Delete FM archives...";
         internal readonly string FMMenu_DeleteFMFromDB = "Delete FM from database...";
