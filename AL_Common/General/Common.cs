@@ -16,8 +16,6 @@ public static partial class Common
 
     public const int MaxArrayLength = 2146435071;
 
-    public const int MAX_PATH = 260;
-
     public const RegexOptions Regex_IgnoreCaseInvariant = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
 
     /// <summary>

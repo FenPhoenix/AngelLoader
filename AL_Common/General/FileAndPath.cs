@@ -12,6 +12,19 @@ namespace AL_Common;
 
 public static partial class Common
 {
+    public const int MAX_PATH = 260;
+
+    public static readonly char[] InvalidPathChars = Path.GetInvalidPathChars();
+
+    public static string ReplaceAllInvalidPathCharsWithUnderscore(string value)
+    {
+        foreach (char c in InvalidPathChars)
+        {
+            value = value.Replace(c, '_');
+        }
+        return value;
+    }
+
     #region Forward/backslash conversion
 
     public static string ToForwardSlashes(this string value) => value.Replace('\\', '/');

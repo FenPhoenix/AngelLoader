@@ -371,7 +371,7 @@ internal static class FMCache
                     {
                         foreach (KeyValuePair<string, string> item in description)
                         {
-                            string suffix = ReplaceAllInvalidPathChars(item.Key);
+                            string suffix = ReplaceAllInvalidPathCharsWithUnderscore(item.Key);
                             string fileName = "Readme-" + suffix + ".txt";
                             string fullFilePath = Path.Combine(fmCachePath, fileName);
                             string text = item.Value;
@@ -415,19 +415,6 @@ internal static class FMCache
             ioBufferPools.FileStream.Return(fileStreamReadBuffer);
         }
     }
-
-    // @T1R: Make this common?
-#if ENABLE_T1R
-    private static string ReplaceAllInvalidPathChars(string value)
-    {
-        char[] invalidPathChars = Path.GetInvalidPathChars();
-        foreach (char c in invalidPathChars)
-        {
-            value = value.Replace(c, '_');
-        }
-        return value;
-    }
-#endif
 
     private static async Task Extract_7z(string fmArchivePath, string fmCachePath, List<string> readmes)
     {
