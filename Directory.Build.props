@@ -1,8 +1,8 @@
 <Project>
 	<PropertyGroup>
 		<!--
-		<EnableT1R>ENABLE_T1R;ENABLE_T1R_GAME_SOURCE</EnableT1R>
 		-->
+		<EnableT1R>ENABLE_T1R;ENABLE_T1R_GAME_SOURCE</EnableT1R>
 		<SolutionTargetFramework>net472</SolutionTargetFramework>
 	</PropertyGroup>
 	<PropertyGroup>

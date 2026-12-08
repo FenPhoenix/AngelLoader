@@ -348,6 +348,8 @@ internal static class FindFMs
                         string f = files[fi];
                         FanMission fm = new()
                         {
+                            NoArchive = false,
+                            Archive = f,
                             InstalledDir = f,
                             Game = Game.T1R,
                             Installed = true
@@ -984,6 +986,14 @@ internal static class FindFMs
         for (int i = 0; i < FMDataIniList.Count; i++)
         {
             FanMission fm = FMDataIniList[i];
+
+            // @T1R/@GENGAMES: NoArchive Hack
+            if (fm.Game == Game.T1R)
+            {
+                fm.NoArchive = false;
+                fm.Archive = fm.InstalledDir;
+                fm.Installed = true;
+            }
 
             #region Checks
 

@@ -117,6 +117,10 @@ internal static partial class Ini
         {
             fm.Game = Game.TDM;
         }
+        else if (val.ValueEqualsIAscii("T1R", eqIndex + 1))
+        {
+            fm.Game = Game.T1R;
+        }
         else if (val.ValueEqualsIAscii("Unsupported", eqIndex + 1))
         {
             fm.Game = Game.Unsupported;
@@ -510,6 +514,9 @@ internal static partial class Ini
                     break;
                 case Game.TDM:
                     sw.WriteLine("Game=TDM");
+                    break;
+                case Game.T1R:
+                    sw.WriteLine("Game=T1R");
                     break;
                 case Game.Unsupported:
                     sw.WriteLine("Game=Unsupported");

@@ -71,7 +71,12 @@ public sealed class FanMission
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get => GetFMFlag(FMFlag.NoArchive);
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        set => SetFMFlag(FMFlag.NoArchive, value);
+        set
+        {
+            // @T1R/@GENGAMES: NoArchive Hack
+            if (Game == Game.T1R) value = false;
+            SetFMFlag(FMFlag.NoArchive, value);
+        }
     }
 
     // Since our scanned values are very complex due to having the option to choose what to scan for as well
