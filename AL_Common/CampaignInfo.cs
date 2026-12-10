@@ -34,10 +34,13 @@ public static partial class Common
                 author = authorToken.ToString();
             }
 
-            descriptionDict =
-                jo
-                .SelectToken("description")?
-                .ToObject<Dictionary<string, string>>() ?? null;
+            if (getDescription)
+            {
+                descriptionDict =
+                    jo
+                    .SelectToken("description")?
+                    .ToObject<Dictionary<string, string>>() ?? null;
+            }
         }
         catch
         {
