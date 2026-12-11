@@ -1794,6 +1794,7 @@ internal static class Core
             return;
         }
 
+#if ENABLE_T1R
         // @T1R(OpenFMFolder): Egh, what a mess... what about FMs that are in archives and directly in the T1R
         // folder but are regular T1 FMs?
         if (fm.Game == Game.T1R)
@@ -1818,6 +1819,7 @@ internal static class Core
 
             return;
         }
+#endif
 
         if (!FMIsReallyInstalled(fm, out string fmDir))
         {

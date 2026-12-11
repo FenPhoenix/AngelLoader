@@ -74,7 +74,9 @@ public sealed class FanMission
         set
         {
             // @T1R/@GENGAMES: NoArchive Hack
+#if ENABLE_T1R
             if (Game == Game.T1R) value = false;
+#endif
             SetFMFlag(FMFlag.NoArchive, value);
         }
     }

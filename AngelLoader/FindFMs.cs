@@ -988,12 +988,14 @@ internal static class FindFMs
             FanMission fm = FMDataIniList[i];
 
             // @T1R/@GENGAMES: NoArchive Hack
+#if ENABLE_T1R
             if (fm.Game == Game.T1R)
             {
                 fm.NoArchive = false;
                 fm.Archive = fm.InstalledDir;
                 fm.Installed = true;
             }
+#endif
 
             #region Checks
 

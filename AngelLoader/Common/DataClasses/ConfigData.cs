@@ -478,7 +478,9 @@ public sealed class ConfigData
 
     // @T1R(Skip movies): Make this a UI option, and save/restore it (remember to write it out as "SkipMoviesT1R"
     // or similar, don't use any taken per-game prefix).
+#if ENABLE_T1R
     internal bool T1R_SkipMovies = true;
+#endif
 
 #if !ReleaseBeta && !ReleasePublic
     // Quick-n-dirty session-only var for now

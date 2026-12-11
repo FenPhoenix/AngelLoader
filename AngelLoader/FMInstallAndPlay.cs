@@ -750,10 +750,12 @@ internal static partial class FMInstallAndPlay
                 if (workingPath.IsEmpty()) return (false, "", "", "");
 
                 string args = "-applaunch " + GetGameSteamId(gameIndex);
+#if ENABLE_T1R
                 if (gameIndex == GameIndex.T1R && Config.T1R_SkipMovies)
                 {
                     args += " -skipmovies";
                 }
+#endif
 
                 return (true, Config.SteamExe, workingPath, args);
             }
