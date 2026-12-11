@@ -16,8 +16,7 @@ public static partial class GameSupport
         GameIndex.Thief2 => LText.Global.Thief2,
         GameIndex.Thief3 => LText.Global.Thief3,
         GameIndex.SS2 => LText.Global.SystemShock2,
-        GameIndex.TDM => LText.Global.TheDarkMod,
-        _ => LText.Global.Thief1Remastered,
+        _ => LText.Global.TheDarkMod,
     };
 
     internal static string GetShortLocalizedGameName(GameIndex gameIndex) => gameIndex switch
@@ -26,8 +25,7 @@ public static partial class GameSupport
         GameIndex.Thief2 => LText.Global.Thief2_Short,
         GameIndex.Thief3 => LText.Global.Thief3_Short,
         GameIndex.SS2 => LText.Global.SystemShock2_Short,
-        GameIndex.TDM => LText.Global.TheDarkMod_Short,
-        _ => LText.Global.Thief1Remastered_Short,
+        _ => LText.Global.TheDarkMod_Short,
     };
 
     internal static string GetLocalizedGameNameColon(GameIndex gameIndex) => gameIndex switch
@@ -36,8 +34,7 @@ public static partial class GameSupport
         GameIndex.Thief2 => LText.Global.Thief2_Colon,
         GameIndex.Thief3 => LText.Global.Thief3_Colon,
         GameIndex.SS2 => LText.Global.SystemShock2_Colon,
-        GameIndex.TDM => LText.Global.TheDarkMod_Colon,
-        _ => LText.Global.Thief1Remastered_Colon,
+        _ => LText.Global.TheDarkMod_Colon,
     };
 
     internal static string GetLocalizedCustomResourcesNotSupportedMessage(GameIndex gameIndex) => gameIndex switch
@@ -46,8 +43,7 @@ public static partial class GameSupport
         GameIndex.Thief2 => LText.StatisticsTab.CustomResourcesNotSupportedForThief2,
         GameIndex.Thief3 => LText.StatisticsTab.CustomResourcesNotSupportedForThief3,
         GameIndex.SS2 => LText.StatisticsTab.CustomResourcesNotSupportedForSS2,
-        GameIndex.TDM => LText.StatisticsTab.CustomResourcesNotSupportedForTDM,
-        _ => LText.StatisticsTab.CustomResourcesNotSupportedForThief1Remastered,
+        _ => LText.StatisticsTab.CustomResourcesNotSupportedForTDM,
     };
 
     internal static string GetLocalizedModsNotSupportedMessage(GameIndex gameIndex) => gameIndex switch
@@ -56,8 +52,7 @@ public static partial class GameSupport
         GameIndex.Thief2 => LText.ModsTab.Thief2_ModsNotSupported,
         GameIndex.Thief3 => LText.ModsTab.Thief3_ModsNotSupported,
         GameIndex.SS2 => LText.ModsTab.SS2_ModsNotSupported,
-        GameIndex.TDM => LText.ModsTab.TDM_ModsNotSupported,
-        _ => LText.ModsTab.Thief1Remastered_ModsNotSupported,
+        _ => LText.ModsTab.TDM_ModsNotSupported,
     };
 
     internal static string GetLocalizedGamePlayOriginalText(GameIndex gameIndex) => gameIndex switch
@@ -66,8 +61,7 @@ public static partial class GameSupport
         GameIndex.Thief2 => LText.PlayOriginalGameMenu.Thief2_PlayOriginal,
         GameIndex.Thief3 => LText.PlayOriginalGameMenu.Thief3_PlayOriginal,
         GameIndex.SS2 => LText.PlayOriginalGameMenu.SystemShock2_PlayOriginal,
-        GameIndex.TDM => LText.PlayOriginalGameMenu.TheDarkMod_PlayOriginal,
-        _ => LText.PlayOriginalGameMenu.Thief1Remastered_PlayOriginal,
+        _ => LText.PlayOriginalGameMenu.TheDarkMod_PlayOriginal,
     };
 
     internal static string GetLocalizedGameSettingsNotSupportedMessage(GameIndex gameIndex) => gameIndex switch
@@ -76,8 +70,7 @@ public static partial class GameSupport
         GameIndex.Thief2 => LText.PlayOriginalGameMenu.Mods_Thief2NotSupported,
         GameIndex.Thief3 => LText.PlayOriginalGameMenu.Mods_Thief3NotSupported,
         GameIndex.SS2 => LText.PlayOriginalGameMenu.Mods_SS2NotSupported,
-        GameIndex.TDM => LText.PlayOriginalGameMenu.Mods_TDMNotSupported,
-        _ => LText.PlayOriginalGameMenu.Mods_Thief1RemasteredNotSupported,
+        _ => LText.PlayOriginalGameMenu.Mods_TDMNotSupported,
     };
 
     internal static string GetLocalizedOriginalModHeaderText(GameIndex gameIndex) => gameIndex switch
@@ -86,8 +79,7 @@ public static partial class GameSupport
         GameIndex.Thief2 => LText.PlayOriginalGameMenu.Mods_EnableOrDisableModsForThief2,
         GameIndex.Thief3 => LText.PlayOriginalGameMenu.Mods_EnableOrDisableModsForThief3,
         GameIndex.SS2 => LText.PlayOriginalGameMenu.Mods_EnableOrDisableModsForSS2,
-        GameIndex.TDM => LText.PlayOriginalGameMenu.Mods_EnableOrDisableModsForTDM,
-        _ => LText.PlayOriginalGameMenu.Mods_EnableOrDisableModsForT1R,
+        _ => LText.PlayOriginalGameMenu.Mods_EnableOrDisableModsForTDM,
     };
 
     internal static string GetLocalizedSelectGameExecutableMessage(GameIndex gameIndex) => gameIndex switch
@@ -96,8 +88,7 @@ public static partial class GameSupport
         GameIndex.Thief2 => LText.SettingsWindow.Paths_ChooseT2Exe_DialogTitle,
         GameIndex.Thief3 => LText.SettingsWindow.Paths_ChooseT3Exe_DialogTitle,
         GameIndex.SS2 => LText.SettingsWindow.Paths_ChooseSS2Exe_DialogTitle,
-        GameIndex.TDM => LText.SettingsWindow.Paths_ChooseTDMExe_DialogTitle,
-        _ => LText.SettingsWindow.Paths_ChooseT1RExe_DialogTitle,
+        _ => LText.SettingsWindow.Paths_ChooseTDMExe_DialogTitle,
     };
 
     internal static string GetLocalizedSelectFMSelIniDialogTitle(GameIndex gameIndex) => gameIndex switch
@@ -106,8 +97,7 @@ public static partial class GameSupport
         GameIndex.Thief2 => LText.Importing.ChooseT2FMSelIni_DialogTitle,
         GameIndex.Thief3 => LText.Importing.ChooseT3FMSelIni_DialogTitle,
         GameIndex.SS2 => LText.Importing.ChooseSS2FMSelIni_DialogTitle,
-        GameIndex.TDM => LText.Importing.ChooseTdmFMSelIni_DialogTitle,
-        _ => LText.Importing.ChooseT1RFMSelIni_DialogTitle,
+        _ => LText.Importing.ChooseTdmFMSelIni_DialogTitle,
     };
 
     internal static string GetLocalizedSelectNewDarkLoaderIniDialogTitle(GameIndex gameIndex) => gameIndex switch
@@ -116,8 +106,7 @@ public static partial class GameSupport
         GameIndex.Thief2 => LText.Importing.ChooseT2NewDarkLoaderIni_DialogTitle,
         GameIndex.Thief3 => LText.Importing.ChooseT3NewDarkLoaderIni_DialogTitle,
         GameIndex.SS2 => LText.Importing.ChooseSS2NewDarkLoaderIni_DialogTitle,
-        GameIndex.TDM => LText.Importing.ChooseTdmNewDarkLoaderIni_DialogTitle,
-        _ => LText.Importing.ChooseT1RNewDarkLoaderIni_DialogTitle,
+        _ => LText.Importing.ChooseTdmNewDarkLoaderIni_DialogTitle,
     };
 
     #endregion

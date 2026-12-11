@@ -604,7 +604,18 @@ internal static partial class FMInstallAndPlay
             // the above, but everything works as is so let's just leave it alone for now.
             !steamArgs.IsEmpty() ? steamArgs :
             playingOriginalGame ? "" :
+#if ENABLE_T1R
+            gameIndex == GameIndex.T1R ? "" :
+#endif
             "-fm";
+
+#if ENABLE_T1R
+        if (gameIndex == GameIndex.T1R && Config.T1R_SkipMovies)
+        {
+            if (!args.IsEmpty()) args += " ";
+            args += "-skipmovies";
+        }
+#endif
 
         return new PlayPrepValues(
             success: true,
@@ -750,12 +761,6 @@ internal static partial class FMInstallAndPlay
                 if (workingPath.IsEmpty()) return (false, "", "", "");
 
                 string args = "-applaunch " + GetGameSteamId(gameIndex);
-#if ENABLE_T1R
-                if (gameIndex == GameIndex.T1R && Config.T1R_SkipMovies)
-                {
-                    args += " -skipmovies";
-                }
-#endif
 
                 return (true, Config.SteamExe, workingPath, args);
             }
