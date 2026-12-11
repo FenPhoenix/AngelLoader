@@ -91,6 +91,13 @@ Legal Windows path characters that aren't supported for FM names:
 It really does seem like the campaign selection and the campaign play programmers were not communicating with
 each other, as both sections often behave very differently.
 
+-Screenshots: They can be taken through Steam, but Steam puts them in some ridiculous directory
+ (C:\Program Files (x86)\Steam\userdata\<User ID>\760\remote\4200960\screenshots) and they're just named as a
+ date/time stamp and an appended number. No way to link them to a particular FM. A bind can be added to user.bnd
+ to take screenshots (bind print_screen screen_dump), and screen_dump can be executed from the in-game console
+ and it does not give a "command not found" message, but either way it appears to do nothing. No screenshots are
+ saved to the saved-games directory or anywhere else that I can find.
+
 Things I still need to check:
 */
 using System;
