@@ -27,6 +27,30 @@ namespace AngelLoader;
 
 // @T1R: FM install and play
 
+/*
+@ND128: NewDark 1.28+ accepts a new command line arg for disabled mods (https://github.com/FenPhoenix/AngelLoader/issues/155).
+However, we also pass language and forced-langauge through the API, and those may or may not also be args now.
+If they're not, then we still need the stub and can forget the below at least for now.
+
+If language and forced-language _are_ args now:
+
+We could theoretically switch to args-only for NewDark 1.28+, but we would need to test whether we can remove all
+the possible reasons why we might currently use the stub (eg. playing original game explicitly) or modify cam_mod.ini
+for other reasons (eg. remove explicit fm specifiers).
+
+Even if we can, there are two things to consider:
+-It would create two code paths and one would get basically no testing.
+-We would still need to at least check cam_mod.ini and possibly modify it to clean up any mess we may previously
+ have made in it.
+
+From the user's perspective, the advantage would probably be minimal to none. cam_mod.ini would remain unmodified
+in most cases, although modification of config files for language may still need to happen. Whether most users
+care about the temp modifications is dubious, but it _would_ be cleaner.
+
+We can look deeper into this later, but for now our system works even if it may not be strictly necessary for
+NewDark 1.28+, so no urgent need to change it.
+*/
+
 internal static partial class FMInstallAndPlay
 {
 #if TIMING_TEST
