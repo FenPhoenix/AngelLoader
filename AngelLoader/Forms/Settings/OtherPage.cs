@@ -75,9 +75,9 @@ public sealed partial class OtherPage : UserControlCustom, Interfaces.ISettingsP
 
     public int GetVScrollPos() => PagePanel.VerticalScroll.Value;
 
-    private void WebSearchUrlResetButton_Paint(object sender, PaintEventArgs e)
+    private void WebSearchUrlResetButton_Paint(object? sender, PaintEventArgs e)
     {
-        DarkButton button = (DarkButton)sender;
+        if (sender is not DarkButton button) return;
         Rectangle cr = button.ClientRectangle;
         Images.PaintBitmapButton(
             e: e,

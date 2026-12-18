@@ -661,7 +661,6 @@ internal sealed class LText_Class
         [FenGenDoNotWrite] // Dummy to keep the game count the same
         internal readonly string SS2_ModsNotSupported = "";
         internal readonly string TDM_ModsNotSupported = "Mod management is not supported for The Dark Mod.";
-
         [FenGenComment("This is for when the selected FM has an unknown or unsupported game type.")]
         internal readonly string Generic_ModsNotSupported = "Mod management is not supported for unknown FMs.";
 
