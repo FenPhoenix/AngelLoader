@@ -102,9 +102,6 @@ internal sealed class LText_Class
         internal readonly string Thief3 = "Thief 3";
         internal readonly string SystemShock2 = "System Shock 2";
         internal readonly string TheDarkMod = "The Dark Mod";
-#if ENABLE_T1R
-        internal readonly string Thief1Remastered = "Thief 1 Remastered";
-#endif
 
         [FenGenBlankLine]
 
@@ -114,9 +111,6 @@ internal sealed class LText_Class
         internal readonly string Thief3_Short = "T3";
         internal readonly string SystemShock2_Short = "SS2";
         internal readonly string TheDarkMod_Short = "TDM";
-#if ENABLE_T1R
-        internal readonly string Thief1Remastered_Short = "T1R";
-#endif
 
         [FenGenBlankLine]
 
@@ -126,9 +120,6 @@ internal sealed class LText_Class
         internal readonly string Thief3_Colon = "Thief 3:";
         internal readonly string SystemShock2_Colon = "System Shock 2:";
         internal readonly string TheDarkMod_Colon = "The Dark Mod:";
-#if ENABLE_T1R
-        internal readonly string Thief1Remastered_Colon = "Thief 1 Remastered:";
-#endif
 
         // @GENGAMES (Localization - Global): End
 
@@ -480,12 +471,6 @@ internal sealed class LText_Class
         internal readonly string FMMenu_PlayFM_Multiplayer = "Play FM (multiplayer)";
         internal readonly string FMMenu_PinFM = "Pin to top";
         internal readonly string FMMenu_UnpinFM = "Unpin from top";
-        /*
-        @T1R: We should say "Delete FM..." without mentioning an archive, because that would just confuse
-        people. T1R FMs _are_ technically in archives, but they don't have the concept of "archive and installed
-        version" because they're always installed, like TDM, and like it always should have been but for historical
-        technical limitations, but anyway.
-        */
         internal readonly string FMMenu_DeleteFM = "Delete FM archive...";
         internal readonly string FMMenu_DeleteFMs = "Delete FM archives...";
         internal readonly string FMMenu_DeleteFMFromDB = "Delete FM from database...";
@@ -557,11 +542,6 @@ internal sealed class LText_Class
         [FenGenDoNotWrite] // Dummy to keep the game count the same
         internal readonly string CustomResourcesNotSupportedForSS2 = "";
         internal readonly string CustomResourcesNotSupportedForTDM = "Custom resource detection is not supported for Dark Mod FMs.";
-        // @T1R: Do we support custom resource detection for T1R FMs?
-#if ENABLE_T1R
-        [FenGenDoNotWrite] // Dummy to keep the game count the same
-        internal readonly string CustomResourcesNotSupportedForThief1Remastered = "";
-#endif        
 
         // @GENGAMES (Localization - Custom resource detection not supported): End
 
@@ -681,11 +661,6 @@ internal sealed class LText_Class
         [FenGenDoNotWrite] // Dummy to keep the game count the same
         internal readonly string SS2_ModsNotSupported = "";
         internal readonly string TDM_ModsNotSupported = "Mod management is not supported for The Dark Mod.";
-        // @T1R: Do we support mods for T1R?
-#if ENABLE_T1R
-        [FenGenDoNotWrite] // Dummy to keep the game count the same
-        internal readonly string Thief1Remastered_ModsNotSupported = "";
-#endif
 
         [FenGenComment("This is for when the selected FM has an unknown or unsupported game type.")]
         internal readonly string Generic_ModsNotSupported = "Mod management is not supported for unknown FMs.";
@@ -726,9 +701,6 @@ internal sealed class LText_Class
         internal readonly string Thief3_PlayOriginal = "Play Thief 3 without FM";
         internal readonly string SystemShock2_PlayOriginal = "Play System Shock 2 without FM";
         internal readonly string TheDarkMod_PlayOriginal = "Play The Dark Mod without FM";
-#if ENABLE_T1R
-        internal readonly string Thief1Remastered_PlayOriginal = "Play Thief: The Dark Project Remastered without FM";
-#endif
 
         internal readonly string Mods_ToolTipMessage = "Right-click to manage settings for this game.";
 
@@ -741,10 +713,6 @@ internal sealed class LText_Class
         [FenGenDoNotWrite] // Dummy to keep the game count the same
         internal readonly string Mods_SS2NotSupported = "";
         internal readonly string Mods_TDMNotSupported = "AngelLoader does not support managing settings for The Dark Mod.";
-        // @T1R: Change as needed before release.
-#if ENABLE_T1R
-        internal readonly string Mods_Thief1RemasteredNotSupported = "AngelLoader does not support managing settings for Thief: The Dark Project Remastered.";
-#endif
 
         [FenGenGameSet("GetLocalizedOriginalModHeaderText")]
         internal readonly string Mods_EnableOrDisableModsForThief1 = "Enable or disable mods for Thief 1:";
@@ -754,11 +722,6 @@ internal sealed class LText_Class
         internal readonly string Mods_EnableOrDisableModsForSS2 = "Enable or disable mods for System Shock 2:";
         [FenGenDoNotWrite] // Dummy to keep the game count the same
         internal readonly string Mods_EnableOrDisableModsForTDM = "";
-        // @T1R: Do we support this for T1R?
-#if ENABLE_T1R
-        [FenGenDoNotWrite] // Dummy to keep the game count the same
-        internal readonly string Mods_EnableOrDisableModsForT1R = "";
-#endif
 
         internal readonly string Mods_SubMenu = "Settings";
     }
@@ -857,9 +820,6 @@ internal sealed class LText_Class
         internal readonly string Paths_ChooseT3Exe_DialogTitle = "Choose Thief: Deadly Shadows Executable";
         internal readonly string Paths_ChooseSS2Exe_DialogTitle = "Choose System Shock 2 Executable";
         internal readonly string Paths_ChooseTDMExe_DialogTitle = "Choose The Dark Mod Executable";
-#if ENABLE_T1R
-        internal readonly string Paths_ChooseT1RExe_DialogTitle = "Choose Thief: The Dark Project Remastered Executable";
-#endif
         internal readonly string Paths_ChooseSteamExe_DialogTitle = "Choose Steam Executable";
         internal readonly string Paths_ChooseBackupPath_DialogTitle = "Choose Backup Path";
         internal readonly string Paths_AddFMArchivePath_DialogTitle = "Add Archive Path";
@@ -1064,10 +1024,6 @@ internal sealed class LText_Class
         internal readonly string ChooseSS2FMSelIni_DialogTitle = "Choose fmsel.ini for System Shock 2";
         [FenGenDoNotWrite] // Dummy to keep the game count the same
         internal readonly string ChooseTdmFMSelIni_DialogTitle = "";
-#if ENABLE_T1R
-        [FenGenDoNotWrite] // Dummy to keep the game count the same
-        internal readonly string ChooseT1RFMSelIni_DialogTitle = "";
-#endif
         [FenGenBlankLine]
         [FenGenGameSet("GetLocalizedSelectNewDarkLoaderIniDialogTitle")]
         internal readonly string ChooseT1NewDarkLoaderIni_DialogTitle = "Choose NewDarkLoader.ini for Thief";
@@ -1076,10 +1032,6 @@ internal sealed class LText_Class
         internal readonly string ChooseSS2NewDarkLoaderIni_DialogTitle = "Choose NewDarkLoader.ini for System Shock 2";
         [FenGenDoNotWrite] // Dummy to keep the game count the same
         internal readonly string ChooseTdmNewDarkLoaderIni_DialogTitle = "";
-#if ENABLE_T1R
-        [FenGenDoNotWrite] // Dummy to keep the game count the same
-        internal readonly string ChooseT1RNewDarkLoaderIni_DialogTitle = "";
-#endif
         [FenGenBlankLine]
         internal readonly string ImportData_Title = "Title";
         internal readonly string ImportData_ReleaseDate = "Release date";

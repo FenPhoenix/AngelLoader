@@ -18,8 +18,6 @@ using static AngelLoader.Utils;
 
 namespace AngelLoader;
 
-// @T1R: FM caching
-
 /*
 @BetterErrors(FMCache)
 We should probably rethrow after logging so we can put up one dialog if any exceptions and then they can view the
@@ -130,14 +128,6 @@ internal static class FMCache
                         ? Path.Combine(fmInstallPath, realPK4)
                         : Path.Combine(fmInstallPath, fm.TDMInstalledDir + ".pk4");
                 }
-#if ENABLE_T1R
-                else if (gameIndex == GameIndex.T1R)
-                {
-                    string fmInstallPath = Config.GetFMInstallPath(gameIndex);
-                    if (fmInstallPath.IsEmpty()) return new CacheData();
-                    fmArchivePath = Path.Combine(fmInstallPath, fm.RealInstalledDir);
-                }
-#endif
                 else
                 {
                     fmArchivePath = FMArchives.FindFirstMatch(fm.Archive, FMArchives.GetFMArchivePaths());
@@ -161,13 +151,6 @@ internal static class FMCache
                         }
                     }
                 }
-#if ENABLE_T1R
-                else if (gameIndex == GameIndex.T1R)
-                {
-                    IOBufferPools ioBufferPools = new();
-                    Extract_Zip(fmArchivePath, fmCachePath, readmes, gameIndex, ioBufferPools);
-                }
-#endif
                 else if (fm.Archive.ExtIsRar())
                 {
                     IOBufferPools ioBufferPools = new();
@@ -314,15 +297,6 @@ internal static class FMCache
                         continue;
                     }
                 }
-#if ENABLE_T1R
-                else if (gameIndex == GameIndex.T1R)
-                {
-                    if (!fn.EqualsI("campaigninfo.json"))
-                    {
-                        continue;
-                    }
-                }
-#endif
                 else
                 {
                     if (!fn.IsValidReadme() ||
@@ -358,52 +332,19 @@ internal static class FMCache
                     ? Path.Combine(fmCachePath, t3ReadmeDir)
                     : fmCachePath);
 
-#if ENABLE_T1R
-                if (gameIndex == GameIndex.T1R)
+                string fileNameFull;
+                try
                 {
-                    using Stream es = entry.Open();
-                    using StreamReaderCustom.SRC_Wrapper sr = new(es, new StreamReaderCustom());
-
-                    (bool success, string title, string author, Dictionary<string, string>? description) =
-                        GetCampaignInfo(sr: sr, getDescription: true);
-
-                    if (success && description != null)
-                    {
-                        foreach (KeyValuePair<string, string> item in description)
-                        {
-                            string suffix = ReplaceAllInvalidPathCharsWithUnderscore(item.Key);
-                            string fileName = "Readme-" + suffix + ".txt";
-                            string fullFilePath = Path.Combine(fmCachePath, fileName);
-                            string text = item.Value;
-                            if (!title.IsEmpty())
-                            {
-                                text =
-                                    title + "\n" +
-                                    new string('-', title.Length) + "\n\n" +
-                                    text;
-                            }
-                            File.WriteAllText(fullFilePath, text);
-                            readmes.Add(fileName);
-                        }
-                    }
+                    fileNameFull = ZipHelpers.GetExtractedNameOrThrowIfMalicious(fmCachePath, fn);
                 }
-                else
-#endif
+                catch
                 {
-                    string fileNameFull;
-                    try
-                    {
-                        fileNameFull = ZipHelpers.GetExtractedNameOrThrowIfMalicious(fmCachePath, fn);
-                    }
-                    catch
-                    {
-                        // ignore, message already logged
-                        continue;
-                    }
-                    entry.ExtractToFile_Fast(fileNameFull, overwrite: true, ioBufferPools);
-                    File_UnSetReadOnly(fileNameFull);
-                    readmes.Add(fn);
+                    // ignore, message already logged
+                    continue;
                 }
+                entry.ExtractToFile_Fast(fileNameFull, overwrite: true, ioBufferPools);
+                File_UnSetReadOnly(fileNameFull);
+                readmes.Add(fn);
             }
         }
         catch (Exception ex)

@@ -110,26 +110,6 @@ public static partial class GameSupport
             versionFileOverride: "")]
         TDM = 1 << 4,
 
-#if ENABLE_T1R_GAME_SOURCE
-        // @T1R: Change as needed before release.
-        [FenGenGame(
-            // @T1R: "R_T1" to avoid conflicting with "T1", like if we were to make it "T1R"
-            prefix: "R_T1",
-            steamId: "4200960",
-            editorName: "",
-            isDarkEngine: false,
-            isDarkThief: false,
-            supportsMods: false,
-            supportsImport: false,
-            supportsLanguages: false,
-            supportsResourceDetection: false,
-            requiresBackupPath: false,
-            versionPrefix: "",
-            requiresInstalledDir30CharTruncation: false,
-            versionFileOverride: "")]
-        T1R = 1 << 5,
-#endif
-
         [FenGenIgnore]
         Unsupported = 1 << 6,
     }
@@ -148,9 +128,6 @@ public static partial class GameSupport
         FMScanner.Game.Thief3 => Game.Thief3,
         FMScanner.Game.SS2 => Game.SS2,
         FMScanner.Game.TDM => Game.TDM,
-#if ENABLE_T1R
-        FMScanner.Game.Thief1Remastered => Game.T1R,
-#endif
         _ => Game.Null,
     };
 
@@ -186,7 +163,6 @@ public static partial class GameSupport
                 Difficulty.Expert => LText.Difficulties.Expert,
                 _ => LText.Difficulties.Extreme,
             },
-            // @T1R: Difficulty names
         };
     }
 
@@ -208,7 +184,6 @@ public static partial class GameSupport
         return game == Game.TDM ? FMDataIniListTDM : FMDataIniList;
     }
 
-    // @T1R: Does T1R need game dir write access?
     internal static bool GameDirNeedsWriteAccess(GameIndex gameIndex, bool? suIsPortable = null)
     {
         if (GameIsDark(gameIndex))
@@ -229,7 +204,6 @@ public static partial class GameSupport
         GameIndex.Thief1 => LText.FMsList.FMMenu_OpenInDromEd,
         GameIndex.Thief2 => LText.FMsList.FMMenu_OpenInDromEd,
         GameIndex.SS2 => LText.FMsList.FMMenu_OpenInShockEd,
-        // @T1R: Handle the presumably existent editor here
         _ => "",
     };
 

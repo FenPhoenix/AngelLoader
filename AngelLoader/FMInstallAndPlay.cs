@@ -25,8 +25,6 @@ using static AngelLoader.Utils;
 
 namespace AngelLoader;
 
-// @T1R: FM install and play
-
 /*
 @ND128: NewDark 1.28+ accepts a new command line arg for disabled mods (https://github.com/FenPhoenix/AngelLoader/issues/155).
 However, we also pass language and forced-langauge through the API, and those may or may not also be args now.
@@ -628,18 +626,7 @@ internal static partial class FMInstallAndPlay
             // the above, but everything works as is so let's just leave it alone for now.
             !steamArgs.IsEmpty() ? steamArgs :
             playingOriginalGame ? "" :
-#if ENABLE_T1R
-            gameIndex == GameIndex.T1R ? "" :
-#endif
             "-fm";
-
-#if ENABLE_T1R
-        if (gameIndex == GameIndex.T1R && Config.T1R_SkipMovies)
-        {
-            if (!args.IsEmpty()) args += " ";
-            args += "-skipmovies";
-        }
-#endif
 
         return new PlayPrepValues(
             success: true,
@@ -829,13 +816,6 @@ internal static partial class FMInstallAndPlay
             return true;
         }
 
-#if ENABLE_T1R
-        if (gameIndex == GameIndex.T1R)
-        {
-            return true;
-        }
-#endif
-
         bool suIsPortable = false;
 
         (bool success, Exception? ex) = GameIsDark(gameIndex)
@@ -893,14 +873,6 @@ internal static partial class FMInstallAndPlay
     {
         if (gameIndex == GameIndex.TDM) return true;
 
-#if ENABLE_T1R
-        if (gameIndex == GameIndex.T1R)
-        {
-            GameConfigFiles.Set_T1R_FM("", reset: true);
-            return true;
-        }
-#endif
-
         if (GameIsDark(gameIndex)) GameConfigFiles.SetCamCfgLanguage(gamePath, "");
 
         try
@@ -939,14 +911,6 @@ internal static partial class FMInstallAndPlay
     private static bool WriteStubCommFileForFM(FanMission fm, string gamePath)
     {
         if (fm.Game == Game.TDM) return true;
-
-#if ENABLE_T1R
-        if (fm.Game == Game.T1R)
-        {
-            GameConfigFiles.Set_T1R_FM(fm.RealInstalledDir);
-            return true;
-        }
-#endif
 
         string sLanguage = "";
         bool? bForceLanguage = null;

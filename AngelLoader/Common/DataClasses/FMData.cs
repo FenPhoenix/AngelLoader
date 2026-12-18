@@ -71,14 +71,7 @@ public sealed class FanMission
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get => GetFMFlag(FMFlag.NoArchive);
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        set
-        {
-            // @T1R/@GENGAMES: NoArchive Hack
-#if ENABLE_T1R
-            if (Game == Game.T1R) value = false;
-#endif
-            SetFMFlag(FMFlag.NoArchive, value);
-        }
+        set => SetFMFlag(FMFlag.NoArchive, value);
     }
 
     // Since our scanned values are very complex due to having the option to choose what to scan for as well
@@ -120,7 +113,6 @@ public sealed class FanMission
 
     internal string Archive = "";
 
-    // @T1R: DisplayArchive
     [FenGenIgnore]
     internal string DisplayArchive
     {
@@ -136,7 +128,6 @@ public sealed class FanMission
     For TDM FMs, we use InstalledDir only as a unique id and nothing else, so it can be whatever.
     Janky, but we're stuck with it for backward compatibility.
     */
-    // @T1R: InstalledDir/RealInstalled dir etc.
     /// <summary>
     /// For TDM FMs, a unique identifier only. For other games, also the actual installed folder name.
     /// </summary>

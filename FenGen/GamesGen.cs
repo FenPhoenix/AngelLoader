@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Xml;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -104,35 +103,7 @@ internal static class Games
 
         FillSourceParamData(ret);
 
-        string code;
-        if (ConstantEnabled("EnableT1R", "ENABLE_T1R_GAME_SOURCE"))
-        {
-            List<string> codeLines = File.ReadAllLines(file).ToList();
-            outer: for (int i = 0; i < codeLines.Count; i++)
-            {
-                string lineT = codeLines[i].Trim();
-                if (lineT == "#if ENABLE_T1R_GAME_SOURCE")
-                {
-                    codeLines.RemoveAt(i);
-                    i--;
-                    for (int subI = i; subI < codeLines.Count; subI++)
-                    {
-                        lineT = codeLines[i].Trim();
-                        if (lineT == "#endif")
-                        {
-                            codeLines.RemoveAt(i);
-                            i--;
-                            break outer;
-                        }
-                    }
-                }
-            }
-            code = string.Join(Environment.NewLine, codeLines);
-        }
-        else
-        {
-            code = File.ReadAllText(file);
-        }
+        string code = File.ReadAllText(file);
 
         SyntaxTree tree = ParseTextFast(code);
 

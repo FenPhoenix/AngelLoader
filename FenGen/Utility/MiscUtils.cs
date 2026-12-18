@@ -676,10 +676,10 @@ internal static partial class Misc
             XmlDocument xml = new();
             xml.Load(propsFile);
 
-            XmlNodeList enableT1RTags = xml.GetElementsByTagName(tag);
-            if (enableT1RTags.Count == 0) return false;
+            XmlNodeList enableTags = xml.GetElementsByTagName(tag);
+            if (enableTags.Count == 0) return false;
 
-            string[] values = enableT1RTags[0].InnerText.Split(';');
+            string[] values = enableTags[0].InnerText.Split(';');
             return values.FirstOrDefault(x => x == value) != null;
         }
         catch

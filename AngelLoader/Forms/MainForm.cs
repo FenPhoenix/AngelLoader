@@ -4774,7 +4774,6 @@ public sealed partial class MainForm : DarkFormBase,
     */
     internal void UpdateUIControlsForMultiSelectState(FanMission fm)
     {
-        // @T1R: UI logic for selection and menu option show/hide/enable/disable etc.
         // @GENGAMES: UI logic for selection and menu option show/hide/enable/disable etc.
 
         #region Get attributes that apply to all items
@@ -4791,9 +4790,6 @@ public sealed partial class MainForm : DarkFormBase,
         bool playShouldBeEnabled;
         bool installShouldBeEnabled;
         bool anyAreTDM;
-#if ENABLE_T1R
-        bool anyAreT1R;
-#endif
         bool installShouldBeVisible;
         bool allAreSupportedAndAvailable;
 
@@ -4803,9 +4799,6 @@ public sealed partial class MainForm : DarkFormBase,
             int markedUnavailableCount = 0;
             int gameIsDarkCount = 0;
             int gameIsTDMCount = 0;
-#if ENABLE_T1R
-            int gameIsT1RCount = 0;
-#endif
             int knownAndSupportedCount = 0;
 
             bool atLeastOnePinned = false;
@@ -4862,12 +4855,6 @@ public sealed partial class MainForm : DarkFormBase,
                 {
                     gameIsTDMCount++;
                 }
-#if ENABLE_T1R
-                else if (selectedFMGame == Game.T1R)
-                {
-                    gameIsT1RCount++;
-                }
-#endif
                 if (selectedFMGame.ConvertsToKnownAndSupported(out GameIndex gi))
                 {
                     knownAndSupportedCount++;
@@ -4912,14 +4899,6 @@ public sealed partial class MainForm : DarkFormBase,
                                      ((multiSelected && !noneAreAvailable && allAreKnownAndSupported) || allAreSupportedAndAvailable));
             installShouldBeVisible = gameIsTDMCount == 0 || (gameIsTDMCount == 1 && !multiSelected);
             anyAreTDM = gameIsTDMCount > 0;
-#if ENABLE_T1R
-            anyAreT1R = gameIsT1RCount > 0;
-
-            if (anyAreT1R)
-            {
-                installShouldBeEnabled = false;
-            }
-#endif
         }
 
         // Exactly this order or we get the FM tabs not being in a properly refreshed state
