@@ -14,8 +14,6 @@ using static AngelLoader.Utils;
 
 namespace AngelLoader;
 
-// @T1R: FM languages
-
 internal static class FMLanguages
 {
     #region Public fields

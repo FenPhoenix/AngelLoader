@@ -12,8 +12,6 @@ using static AngelLoader.Utils;
 
 namespace AngelLoader;
 
-// @T1R: Screenshots
-
 public sealed class ScreenshotWatcher(GameIndex gameIndex)
 {
     private readonly GameIndex _gameIndex = gameIndex;

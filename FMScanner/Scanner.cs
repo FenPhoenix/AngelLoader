@@ -244,9 +244,6 @@ public sealed class Scanner : IDisposable
     private NameAndIndex? _fmInfoXml;
     private NameAndIndex? _fmIni;
     private NameAndIndex? _modIni;
-#if ENABLE_T1R
-    private NameAndIndex? _campaignInfo;
-#endif
 
     private readonly ListFast<NameAndIndex> _readmeDirFiles = new(10);
 
@@ -962,9 +959,6 @@ public sealed class Scanner : IDisposable
         _fmInfoXml = null;
         _fmIni = null;
         _modIni = null;
-#if ENABLE_T1R
-        _campaignInfo = null;
-#endif
 
         _readmeDirFiles.ClearFast();
 
@@ -1106,9 +1100,6 @@ public sealed class Scanner : IDisposable
         {
             string fmPath = fm.Path;
             _fmFormat =
-#if ENABLE_T1R
-                fm.IsT1R ? FMFormat.Zip :
-#endif
                 !fm.IsArchive ? FMFormat.NotInArchive :
                 fmPath.ExtIsZip() ? FMFormat.Zip :
                 fmPath.ExtIs7z() ? FMFormat.SevenZip :
@@ -1799,20 +1790,7 @@ public sealed class Scanner : IDisposable
 
         bool fmIsSS2 = false;
 
-#if ENABLE_T1R
-        if (fm.IsT1R)
-        {
-            fmData.Game = Game.Thief1Remastered;
-            if (_campaignInfo is { } campaignInfo)
-            {
-                GetInfoFromCampaignInfoFile(campaignInfo, fmData);
-            }
-        }
-        else if
-#else
-        if
-#endif
-        (!fmIsT3)
+        if (!fmIsT3)
         {
             #region Game type checks
 
@@ -3184,12 +3162,6 @@ public sealed class Scanner : IDisposable
             {
                 _modIni = new NameAndIndex(fn, i);
             }
-#if ENABLE_T1R
-            else if (_campaignInfo == null && fn.EqualsI(FMFiles.T1R_CampaignInfo))
-            {
-                _campaignInfo = new NameAndIndex(fn, i);
-            }
-#endif
         }
 
         static bool MapFileExists(string path)
@@ -3304,35 +3276,6 @@ public sealed class Scanner : IDisposable
     }
 
     #region Read FM info files
-
-#if ENABLE_T1R
-    private void GetInfoFromCampaignInfoFile(NameAndIndex file, ScannedFMData fm)
-    {
-        try
-        {
-            using Stream es = GetEntry(file).Open();
-
-            (bool success, string title, string author, _) =
-                GetCampaignInfo(stream: es, getDescription: false);
-
-            if (success)
-            {
-                if (!title.IsEmpty())
-                {
-                    fm.Title = title;
-                }
-                if (!author.IsEmpty())
-                {
-                    fm.Author = author;
-                }
-            }
-        }
-        catch
-        {
-            return;
-        }
-    }
-#endif
 
     private (string Title, string Author, DateTime? ReleaseDate)
     ReadFMInfoXml(NameAndIndex file)

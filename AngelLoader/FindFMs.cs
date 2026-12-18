@@ -11,8 +11,6 @@ using static AngelLoader.Utils;
 
 namespace AngelLoader;
 
-// @T1R: Finding FMs - figure out how to merge them in
-
 /*
 @BetterErrors(FindFMs - All disk hits)
 This is tricky. Should we throw on all I/O fails? If we're on startup, we currently just exit the app if we
@@ -337,49 +335,27 @@ internal static class FindFMs
             string instPath = Config.GetFMInstallPath(gameIndex);
             if (Directory.Exists(instPath))
             {
-                // @T1R: Find FMs, only finding kpf files for now, but will need to handle T1R's support for
-                // regular NewDark FMs too later
-#if ENABLE_T1R
-                if (gameIndex == GameIndex.T1R)
+                try
                 {
-                    FastIO.GetFilesTopOnly_FMs(instPath, "*.kpf", files, dateTimes);
-                    for (int fi = 0; fi < files.Count; fi++)
+                    FastIO.GetDirsTopOnly_FMs(instPath, "*", files, dateTimes);
+                    for (int di = 0; di < files.Count; di++)
                     {
-                        string f = files[fi];
-                        FanMission fm = new()
+                        string d = files[di];
+                        if (!d.EqualsI(Paths.FMSelCache))
                         {
-                            InstalledDir = f,
-                            Game = Game.T1R,
-                            Installed = true
-                        };
-                        perGameInstFMDirsItems[gi][f] = new InstDirValueData(fm, dateTimes[fi]);
-                    }
-                }
-                else
-#endif
-                {
-                    try
-                    {
-                        FastIO.GetDirsTopOnly_FMs(instPath, "*", files, dateTimes);
-                        for (int di = 0; di < files.Count; di++)
-                        {
-                            string d = files[di];
-                            if (!d.EqualsI(Paths.FMSelCache))
+                            FanMission fm = new()
                             {
-                                FanMission fm = new()
-                                {
-                                    InstalledDir = d,
-                                    Game = GameIndexToGame(gameIndex),
-                                    Installed = true,
-                                };
-                                perGameInstFMDirsItems[gi][d] = new InstDirValueData(fm, dateTimes[di]);
-                            }
+                                InstalledDir = d,
+                                Game = GameIndexToGame(gameIndex),
+                                Installed = true,
+                            };
+                            perGameInstFMDirsItems[gi][d] = new InstDirValueData(fm, dateTimes[di]);
                         }
                     }
-                    catch (Exception ex)
-                    {
-                        Log(ErrorText.ExGet + "directories in " + instPath, ex);
-                    }
+                }
+                catch (Exception ex)
+                {
+                    Log(ErrorText.ExGet + "directories in " + instPath, ex);
                 }
             }
         }

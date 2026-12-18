@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
-using System.IO;
 using System.Runtime.InteropServices;
 
 namespace AL_Common;
@@ -146,8 +145,6 @@ public static partial class FastIO_Native
 
     #endregion
 
-    private static readonly char[] _invalidPathChars = Path.GetInvalidPathChars();
-
     public static string NormalizeAndCheckPath(string path, bool pathIsKnownValid)
     {
         // Vital, path must not have a trailing separator
@@ -158,7 +155,7 @@ public static partial class FastIO_Native
         {
             bool pathContainsInvalidChars = false;
 
-            foreach (char c in _invalidPathChars)
+            foreach (char c in InvalidPathChars)
             {
                 if (path.Contains(c))
                 {
