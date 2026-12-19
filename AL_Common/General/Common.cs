@@ -14,7 +14,7 @@ public static partial class Common
 {
     #region Fields / classes
 
-    public const int MaxArrayLength = 2146435071;
+    public const int MaxArrayLength = 0x7FEFFFFF;
 
     public const RegexOptions Regex_IgnoreCaseInvariant = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
 
