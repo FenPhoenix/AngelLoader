@@ -23,8 +23,7 @@ public sealed class DarkTabControl : TabControl, IDarkable, IOptionallyLazyTabCo
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public TabPage? DragTab { get; private set; }
 
-    private List<BackingTab> _backingTabList = new(0);
-    internal List<BackingTab> BackingTabList => _backingTabList;
+    internal List<BackingTab> BackingTabList = new(0);
 
     #region Back up backing tabs
 
@@ -41,8 +40,8 @@ public sealed class DarkTabControl : TabControl, IDarkable, IOptionallyLazyTabCo
 
     private void BackUpTempDragData()
     {
-        _backedUpBackingTabs = new List<BackingTab>(_backingTabList.Count);
-        foreach (BackingTab backingTab in _backingTabList)
+        _backedUpBackingTabs = new List<BackingTab>(BackingTabList.Count);
+        foreach (BackingTab backingTab in BackingTabList)
         {
             _backedUpBackingTabs.Add(new BackingTab(backingTab.TabPage, backingTab.VisibleIn));
         }
@@ -54,14 +53,14 @@ public sealed class DarkTabControl : TabControl, IDarkable, IOptionallyLazyTabCo
 
     public void RestoreBackedUpBackingTabs()
     {
-        if (_backedUpBackingTabs == null || _backedUpBackingTabs.Count != _backingTabList.Count)
+        if (_backedUpBackingTabs == null || _backedUpBackingTabs.Count != BackingTabList.Count)
         {
             return;
         }
 
-        for (int i = 0; i < _backingTabList.Count; i++)
+        for (int i = 0; i < BackingTabList.Count; i++)
         {
-            BackingTab backingTab = _backingTabList[i];
+            BackingTab backingTab = BackingTabList[i];
             BackingTab backedUpBackingTab = _backedUpBackingTabs[i];
             backedUpBackingTab.CopyTo(backingTab);
         }
@@ -81,7 +80,7 @@ public sealed class DarkTabControl : TabControl, IDarkable, IOptionallyLazyTabCo
     /// Use when you want multiple controls to use the same list.
     /// </summary>
     /// <param name="list"></param>
-    internal void SetBackingList(List<BackingTab> list) => _backingTabList = list;
+    internal void SetBackingList(List<BackingTab> list) => BackingTabList = list;
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal WhichTabControl WhichTabControl { get; private set; } = WhichTabControl.Top;
@@ -173,7 +172,7 @@ public sealed class DarkTabControl : TabControl, IDarkable, IOptionallyLazyTabCo
             if (contains)
             {
                 TabPage tabPage = TabPages[i];
-                var (index, backingTab) = FindBackingTab(_backingTabList, tabPage);
+                var (index, backingTab) = FindBackingTab(BackingTabList, tabPage);
 
                 return index == -1 || backingTab == null! ? (-1, null) : (index, tabPage);
             }
@@ -405,7 +404,7 @@ public sealed class DarkTabControl : TabControl, IDarkable, IOptionallyLazyTabCo
         InvokeMouseDragCustomIfNeeded(e);
 
         int dragTabIndex = TabPages.IndexOf(DragTab);
-        var (bDragTabIndex, _) = FindBackingTab(_backingTabList, DragTab);
+        var (bDragTabIndex, _) = FindBackingTab(BackingTabList, DragTab);
 
         Rectangle dragTabRect = GetTabRect(dragTabIndex);
 
@@ -438,7 +437,7 @@ public sealed class DarkTabControl : TabControl, IDarkable, IOptionallyLazyTabCo
             }
             for (int i = bDragTabIndex; i < bNewTabIndex; i++)
             {
-                _backingTabList[i + 1].CopyTo(_backingTabList[i]);
+                BackingTabList[i + 1].CopyTo(BackingTabList[i]);
             }
         }
         else
@@ -449,12 +448,12 @@ public sealed class DarkTabControl : TabControl, IDarkable, IOptionallyLazyTabCo
             }
             for (int i = bDragTabIndex - 1; i >= bNewTabIndex; i--)
             {
-                _backingTabList[i].CopyTo(_backingTabList[i + 1]);
+                BackingTabList[i].CopyTo(BackingTabList[i + 1]);
             }
         }
 
         TabPages[newTabIndex] = DragTab;
-        _backingTabList[bNewTabIndex].TabPage = DragTab;
+        BackingTabList[bNewTabIndex].TabPage = DragTab;
 
         SelectedTab = DragTab;
 
@@ -504,14 +503,14 @@ public sealed class DarkTabControl : TabControl, IDarkable, IOptionallyLazyTabCo
         }
 
         if (TabCount > 0) TabPages.Clear();
-        _backingTabList.Clear();
+        BackingTabList.Clear();
 
-        _backingTabList.Capacity = tabPages.Length;
+        BackingTabList.Capacity = tabPages.Length;
 
         foreach (TabPage tabPage in tabPages)
         {
             TabPages.Add(tabPage);
-            _backingTabList.Add(new BackingTab(tabPage));
+            BackingTabList.Add(new BackingTab(tabPage));
         }
     }
 
@@ -523,7 +522,7 @@ public sealed class DarkTabControl : TabControl, IDarkable, IOptionallyLazyTabCo
     [PublicAPI]
     public void ShowTab(TabPage tabPage, bool show)
     {
-        var (index, bt) = FindBackingTab(_backingTabList, tabPage, indexVisibleOnly: true);
+        var (index, bt) = FindBackingTab(BackingTabList, tabPage, indexVisibleOnly: true);
         if (index < 0 || bt == null!) return;
 
         if (show)
