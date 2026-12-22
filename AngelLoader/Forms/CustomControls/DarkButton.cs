@@ -48,7 +48,7 @@ public class DarkButton : Button, IDarkable
     /// If this control represents a game in some way, you can set its <see cref="GameSupport.GameIndex"/> here.
     /// </summary>
     [PublicAPI]
-    public GameSupport.GameIndex GameIndex = GameSupport.GameIndex.Thief1;
+    public GameSupport.GameIndex GameIndex;
 
 #if DEBUG
 

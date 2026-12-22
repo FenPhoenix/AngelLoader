@@ -38,7 +38,7 @@ public class DarkTabPageCustom : TabPage, IDarkable
     /// If this component represents a game in some way, you can set its <see cref="GameSupport.GameIndex"/> here.
     /// </summary>
     [PublicAPI]
-    public GameSupport.GameIndex GameIndex = GameSupport.GameIndex.Thief1;
+    public GameSupport.GameIndex GameIndex;
 
     protected override void WndProc(ref Message m)
     {
