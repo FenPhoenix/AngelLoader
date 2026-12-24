@@ -4780,7 +4780,7 @@ public sealed partial class MainForm : DarkFormBase,
 
         // Crap-garbage code to loop through only once in case we have a large selection set
 
-        int selRowsCount = 0;
+        int selRowsCount = FMsDGV.GetRowSelectedCount();
 
         bool multiSelected;
         bool noneAreInstalled;
@@ -4819,10 +4819,9 @@ public sealed partial class MainForm : DarkFormBase,
             This whole stuff is business logic but it's the direct access of the DGV rows that prevents us from
             extracting it out without taking a large allocation hit.
             */
-            if (FMsDGV.GetRowSelectedCount() == 1)
+            if (selRowsCount == 1)
             {
                 DataGridViewSelectedRowCollection selRows = FMsDGV.SelectedRows;
-                selRowsCount = selRows.Count;
 
                 for (int i = 0; i < selRowsCount; i++)
                 {
@@ -4834,12 +4833,15 @@ public sealed partial class MainForm : DarkFormBase,
                 DataGridViewRowCollection rows = FMsDGV.Rows;
                 int rowCount = rows.Count;
 
-                for (int i = 0; i < rowCount; i++)
+                // Stop when we've hit all selected rows. How much it helps depends on how many rows are selected
+                // and how close to the top the last selected row is. So there's cases where it doesn't help at
+                // all. Still, it's better than nothing.
+                for (int i = 0, selectedCount = 0; i < rowCount && selectedCount < selRowsCount; i++)
                 {
                     DataGridViewRow row = rows[i];
                     if (!row.Selected) continue;
 
-                    selRowsCount++;
+                    selectedCount++;
 
                     UpdateValues(FMsDGV.GetFMFromIndex(row.Index));
                 }
