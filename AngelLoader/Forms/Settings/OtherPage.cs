@@ -51,7 +51,7 @@ public sealed partial class OtherPage : UserControlCustom, Interfaces.ISettingsP
                 TabIndex = baseTabIndex + 1
             };
 
-            button.PaintCustom += WebSearchUrlResetButton_Paint;
+            button.PaintCustom += WebSearchUrlResetButtons_Paint;
 
             GameWebSearchUrlLabels[i] = label;
             GameWebSearchUrlTextBoxes[i] = textBox;
@@ -75,7 +75,7 @@ public sealed partial class OtherPage : UserControlCustom, Interfaces.ISettingsP
 
     public int GetVScrollPos() => PagePanel.VerticalScroll.Value;
 
-    private void WebSearchUrlResetButton_Paint(object? sender, PaintEventArgs e)
+    private void WebSearchUrlResetButtons_Paint(object? sender, PaintEventArgs e)
     {
         if (sender is not DarkButton button) return;
         Rectangle cr = button.ClientRectangle;

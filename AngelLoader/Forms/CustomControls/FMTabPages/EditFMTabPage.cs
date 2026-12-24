@@ -291,8 +291,8 @@ public sealed class EditFMTabPage : Lazy_TabsBase
 
     private void EditFMAltTitlesMenuItems_Click(object? sender, EventArgs e)
     {
-        if (sender is not ToolStripMenuItemWithBackingText s) return;
-        _page.EditFMTitleTextBox.Text = s.BackingText;
+        if (sender is not ToolStripMenuItemWithBackingText menuItem) return;
+        _page.EditFMTitleTextBox.Text = menuItem.BackingText;
         Ini.WriteFullFMDataIni();
     }
 

@@ -186,12 +186,12 @@ public sealed partial class ModsControl : UserControlCustom, IEventDisabler
     {
         if (EventsDisabled > 0) return;
 
-        if (sender is not DarkCheckBox s) return;
+        if (sender is not DarkCheckBox checkBox) return;
 
-        int checkBoxIndex = Array.IndexOf(_checkBoxes, s, 0, CheckItems.Length);
+        int checkBoxIndex = Array.IndexOf(_checkBoxes, checkBox, 0, CheckItems.Length);
         if (checkBoxIndex == -1) return;
 
-        CheckItems[checkBoxIndex].Checked = s.Checked;
+        CheckItems[checkBoxIndex].Checked = checkBox.Checked;
 
         UpdateDisabledMods();
     }

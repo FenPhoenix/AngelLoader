@@ -238,7 +238,7 @@ internal sealed class Lazy_FMsDGV_FM_Menu : IDarkable
         foreach (ToolStripMenuItemCustom item in RatingMenu.Items)
         {
             item.Click += RatingMenuItems_Click;
-            item.CheckedChanged += RatingRCMenuItems_CheckedChanged;
+            item.CheckedChanged += RatingMenuItems_CheckedChanged;
         }
 
         for (int i = 0; i < FinishedOnMenu.Items.Count; i++)
@@ -803,14 +803,13 @@ internal sealed class Lazy_FMsDGV_FM_Menu : IDarkable
         Ini.WriteFullFMDataIni();
     }
 
-    private void RatingRCMenuItems_CheckedChanged(object? sender, EventArgs e)
+    private void RatingMenuItems_CheckedChanged(object? sender, EventArgs e)
     {
-        if (sender is not ToolStripMenuItemCustom s) return;
-        if (!s.Checked) return;
+        if (sender is not ToolStripMenuItemCustom { Checked: true } menuItem) return;
 
         foreach (ToolStripMenuItemCustom item in RatingMenu.Items)
         {
-            if (item != s) item.Checked = false;
+            if (item != menuItem) item.Checked = false;
         }
     }
 

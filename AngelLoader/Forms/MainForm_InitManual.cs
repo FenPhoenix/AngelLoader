@@ -547,7 +547,7 @@ public sealed partial class MainForm
         TopFMTabsMenuButton.Size = new Size(18, 20);
         TopFMTabsMenuButton.TabIndex = 13;
         TopFMTabsMenuButton.Click += TopFMTabsMenuButton_Click;
-        TopFMTabsMenuButton.PaintCustom += FMTabsMenuButton_Paint;
+        TopFMTabsMenuButton.PaintCustom += FMTabsMenuButtons_Paint;
         // 
         // TopFMTabsCollapseButton
         // 
@@ -666,7 +666,7 @@ public sealed partial class MainForm
         BottomFMTabsMenuButton.Location = new Point(533, 0);
         BottomFMTabsMenuButton.Size = new Size(18, 20);
         BottomFMTabsMenuButton.TabIndex = 1;
-        BottomFMTabsMenuButton.PaintCustom += FMTabsMenuButton_Paint;
+        BottomFMTabsMenuButton.PaintCustom += FMTabsMenuButtons_Paint;
         BottomFMTabsMenuButton.Click += BottomFMTabsMenuButton_Click;
         // 
         // BottomFMTabsCollapseButton

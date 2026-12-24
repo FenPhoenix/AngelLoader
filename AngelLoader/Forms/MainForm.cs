@@ -2205,11 +2205,11 @@ public sealed partial class MainForm : DarkFormBase,
 
     internal async void GameFilterControlsMenuItems_Click(object? sender, EventArgs e)
     {
-        if (sender is not ToolStripMenuItemCustom s) return;
+        if (sender is not ToolStripMenuItemCustom menuItem) return;
 
-        if (!s.Checked && Lazy_GameFilterControlsMenu.GetCheckedStates().All(static x => !x))
+        if (!menuItem.Checked && Lazy_GameFilterControlsMenu.GetCheckedStates().All(static x => !x))
         {
-            s.Checked = true;
+            menuItem.Checked = true;
             return;
         }
 
@@ -2217,12 +2217,12 @@ public sealed partial class MainForm : DarkFormBase,
         {
             ToolStripButtonCustom button = GetObjectFromMenuItem(
                 Lazy_GameFilterControlsMenu.Menu,
-                s,
+                menuItem,
                 _filterByGameButtons,
                 SupportedGameCount);
 
-            button.Visible = s.Checked;
-            if (button.Checked && !s.Checked) button.Checked = false;
+            button.Visible = menuItem.Checked;
+            if (button.Checked && !menuItem.Checked) button.Checked = false;
 
             // We have to refresh manually because Checked change doesn't trigger the refresh, only Click
             await SortAndSetFilter(keepSelection: true);
@@ -2231,11 +2231,11 @@ public sealed partial class MainForm : DarkFormBase,
         {
             TabPage tab = GetObjectFromMenuItem(
                 Lazy_GameFilterControlsMenu.Menu,
-                s,
+                menuItem,
                 _gameTabs,
                 SupportedGameCount);
 
-            ShowGameTab(tab, s.Checked);
+            ShowGameTab(tab, menuItem.Checked);
         }
     }
 
@@ -2678,8 +2678,8 @@ public sealed partial class MainForm : DarkFormBase,
 
     internal void FMsListZoomButtons_Click(object? sender, EventArgs e)
     {
-        if (sender is not ToolStripButtonCustom s) return;
-        ZoomFMsDGVType zoomType = (ZoomFMsDGVType)Array.IndexOf(Lazy_FMsListZoomButtons.Buttons, s);
+        if (sender is not ToolStripButtonCustom menuItem) return;
+        ZoomFMsDGVType zoomType = (ZoomFMsDGVType)Array.IndexOf(Lazy_FMsListZoomButtons.Buttons, menuItem);
         ZoomFMsDGV(zoomType);
     }
 
@@ -2971,35 +2971,35 @@ public sealed partial class MainForm : DarkFormBase,
 
     internal async void FilterControlsMenuItems_Click(object? sender, EventArgs e)
     {
-        if (sender is not ToolStripMenuItemCustom s) return;
+        if (sender is not ToolStripMenuItemCustom menuItem) return;
 
         try
         {
             FilterBarFLP.SuspendDrawing();
 
-            Component[] filterItems = _hideableFilterControls[(int)s.Tag!];
+            Component[] filterItems = _hideableFilterControls[(int)menuItem.Tag!];
             foreach (Component filterItem in filterItems)
             {
                 switch (filterItem)
                 {
                     case Control control:
-                        control.Visible = s.Checked;
-                        if (control is TextBox textBox && !s.Checked)
+                        control.Visible = menuItem.Checked;
+                        if (control is TextBox textBox && !menuItem.Checked)
                         {
                             // Just let the normal event handle it
                             textBox.Clear();
                         }
                         break;
                     case ToolStripItem toolStripItem:
-                        toolStripItem.Visible = s.Checked;
-                        if (toolStripItem is ToolStripButton toolStripButton && !s.Checked)
+                        toolStripItem.Visible = menuItem.Checked;
+                        if (toolStripItem is ToolStripButton toolStripButton && !menuItem.Checked)
                         {
                             // Some buttons aren't just toggles but bring up windows, so we can't just call
                             // PerformClick() on them. So let's do like in the clear filters method but just
                             // for this one filter.
                             bool buttonWasChecked = toolStripButton.Checked;
                             toolStripButton.Checked = false;
-                            HideableFilterControls filterControl = (HideableFilterControls)s.Tag;
+                            HideableFilterControls filterControl = (HideableFilterControls)menuItem.Tag;
                             switch (filterControl)
                             {
                                 case HideableFilterControls.ReleaseDate:
@@ -3334,11 +3334,11 @@ public sealed partial class MainForm : DarkFormBase,
 
     internal void FMTabsMenu_MenuItems_Click(object? sender, EventArgs e)
     {
-        if (sender is not ToolStripMenuItemCustom s) return;
+        if (sender is not ToolStripMenuItemCustom menuItem) return;
 
-        TabPage tab = GetObjectFromMenuItem(Lazy_FMTabsMenu.Menu, s, _fmTabPages, FMTabCount);
+        TabPage tab = GetObjectFromMenuItem(Lazy_FMTabsMenu.Menu, menuItem, _fmTabPages, FMTabCount);
 
-        WhichTabControl which = s.Owner is DarkContextMenu { Data: WhichTabControl dataWhich }
+        WhichTabControl which = menuItem.Owner is DarkContextMenu { Data: WhichTabControl dataWhich }
             ? dataWhich
             : WhichTabControl.Top;
 
@@ -3354,7 +3354,7 @@ public sealed partial class MainForm : DarkFormBase,
             explicitly run our custom ShowTab() method in order to keep the backing list synced. Otherwise, the
             tab order gets messed up.
             */
-            if (s.Checked)
+            if (menuItem.Checked)
             {
                 HideFMTab(which == WhichTabControl.Top ? WhichTabControl.Bottom : WhichTabControl.Top, tab);
                 ShowFMTab(which, tab);
@@ -3376,7 +3376,7 @@ public sealed partial class MainForm : DarkFormBase,
         }
         finally
         {
-            if (s.Checked)
+            if (menuItem.Checked)
             {
                 EverythingPanel.ResumeDrawingAndFocusControl(new Control?[] { tab, group.TabControl.SelectedTab });
             }
@@ -4645,8 +4645,8 @@ public sealed partial class MainForm : DarkFormBase,
 
     internal async void PlayOriginalGameMenuItems_Click(object? sender, EventArgs e)
     {
-        if (sender is not ToolStripMenuItemCustom s) return;
-        GameIndex gameIndex = s.GameIndex;
+        if (sender is not ToolStripMenuItemCustom menuItem) return;
+        GameIndex gameIndex = menuItem.GameIndex;
 
         bool playMP = sender == Lazy_PlayOriginalGameMenu.Thief2MPMenuItem;
 
@@ -4655,8 +4655,8 @@ public sealed partial class MainForm : DarkFormBase,
 
     internal void PlayOriginalGameModMenuItems_Click(object? sender, EventArgs e)
     {
-        if (sender is not ToolStripMenuItemCustom s) return;
-        ShowPerGameModsWindow(s.GameIndex);
+        if (sender is not ToolStripMenuItemCustom menuItem) return;
+        ShowPerGameModsWindow(menuItem.GameIndex);
     }
 
     #endregion
@@ -5208,7 +5208,7 @@ public sealed partial class MainForm : DarkFormBase,
         SettingsButton.Enabled ? Images.Settings : Images.GetDisabledImage(Images.Settings),
         x: 10);
 
-    private void FMTabsMenuButton_Paint(object? sender, PaintEventArgs e)
+    private void FMTabsMenuButtons_Paint(object? sender, PaintEventArgs e)
     {
         if (sender is not Button button) return;
         Images.PaintHamburgerMenuButton_FMTabs(button, e);

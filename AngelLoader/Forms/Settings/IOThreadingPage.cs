@@ -41,7 +41,7 @@ public sealed partial class IOThreadingPage : UserControlCustom, Interfaces.ISet
 
     private void IOThreadsResetButton_PaintCustom(object? sender, PaintEventArgs e)
     {
-        if (sender is not DarkButton button) return;
+        DarkButton button = IOThreadsResetButton;
         Rectangle cr = button.ClientRectangle;
         Images.PaintBitmapButton(
             e: e,

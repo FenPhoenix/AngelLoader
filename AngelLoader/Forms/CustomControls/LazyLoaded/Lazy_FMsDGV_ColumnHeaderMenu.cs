@@ -93,8 +93,8 @@ internal sealed class Lazy_FMsDGV_ColumnHeaderMenu : IDarkable
 
     private void CheckBoxMenuItems_Click(object? sender, EventArgs e)
     {
-        if (sender is not ToolStripMenuItemCustom s) return;
-        _owner.FMsDGV.MakeColumnVisible(_owner.FMsDGV.Columns[(int)s.Tag!], s.Checked);
+        if (sender is not ToolStripMenuItemCustom menuItem) return;
+        _owner.FMsDGV.MakeColumnVisible(_owner.FMsDGV.Columns[(int)menuItem.Tag!], menuItem.Checked);
         _owner.FMsDGV.SelectProperly();
     }
 
