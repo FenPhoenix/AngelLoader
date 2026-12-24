@@ -176,6 +176,7 @@ sealed partial class AppearancePage
             this.FMsListGroupBox.TabIndex = 2;
             this.FMsListGroupBox.TabStop = false;
             this.FMsListGroupBox.Text = "FMs list";
+            this.FMsListGroupBox.PaintCustom += new System.EventHandler<System.Windows.Forms.PaintEventArgs>(this.FMsListGroupBox_PaintCustom);
             // 
             // DateFormatRBPanel
             // 
