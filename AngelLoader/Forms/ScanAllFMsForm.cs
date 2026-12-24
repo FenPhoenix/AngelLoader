@@ -62,9 +62,9 @@ public sealed partial class ScanAllFMsForm : DarkFormBase
         Cancel_Button.Text = LText.Global.Cancel;
     }
 
-    private void SelectAllButton_Click(object sender, EventArgs e) => SetCheckBoxValues(true);
+    private void SelectAllButton_Click(object? sender, EventArgs e) => SetCheckBoxValues(true);
 
-    private void SelectNoneButton_Click(object sender, EventArgs e) => SetCheckBoxValues(false);
+    private void SelectNoneButton_Click(object? sender, EventArgs e) => SetCheckBoxValues(false);
 
     private void SetCheckBoxValues(bool enabled)
     {

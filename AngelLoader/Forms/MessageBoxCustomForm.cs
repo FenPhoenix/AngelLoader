@@ -215,7 +215,7 @@ public sealed partial class MessageBoxCustomForm : DarkFormBase
         }
     }
 
-    private void SelectAllButton_Click(object sender, EventArgs e)
+    private void SelectAllButton_Click(object? sender, EventArgs e)
     {
         if (ChoiceListBox.Items.Count > 0)
         {
@@ -226,7 +226,7 @@ public sealed partial class MessageBoxCustomForm : DarkFormBase
         }
     }
 
-    private void ChoiceListBox_SelectedIndexChanged(object sender, EventArgs e)
+    private void ChoiceListBox_SelectedIndexChanged(object? sender, EventArgs e)
     {
         if (_multiChoice) OKButton.Enabled = ChoiceListBox.SelectedIndex > -1;
     }

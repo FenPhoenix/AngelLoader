@@ -17,5 +17,5 @@ public sealed partial class ExceptionBox : Form
         ExceptionTextBox.SelectionLength = 0;
     }
 
-    private void CopyButton_Click(object sender, EventArgs e) => ExceptionTextBox.Copy();
+    private void CopyButton_Click(object? sender, EventArgs e) => ExceptionTextBox.Copy();
 }

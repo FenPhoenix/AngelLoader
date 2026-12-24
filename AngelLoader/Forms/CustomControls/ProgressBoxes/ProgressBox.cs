@@ -416,7 +416,7 @@ public sealed partial class ProgressBox : UserControlCustom, IDarkable
 
     #endregion
 
-    private void ProgressCancelButton_Click(object sender, EventArgs e)
+    private void ProgressCancelButton_Click(object? sender, EventArgs e)
     {
         if (_cancelAction != NullAction) _cancelAction.Invoke();
     }

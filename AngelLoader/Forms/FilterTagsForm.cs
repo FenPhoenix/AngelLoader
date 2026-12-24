@@ -104,7 +104,7 @@ public sealed partial class FilterTagsForm : DarkFormBase
         return null;
     }
 
-    private void FindTagTextBox_TextChanged(object sender, EventArgs e)
+    private void FindTagTextBox_TextChanged(object? sender, EventArgs e)
     {
         string text = FindTagTextBox.Text.Replace(" ", "").Replace("\t", "");
         if (!text.Contains(':'))
@@ -139,7 +139,7 @@ public sealed partial class FilterTagsForm : DarkFormBase
         CheckTagInAny();
     }
 
-    private void AddTagsButtons_Click(object sender, EventArgs e)
+    private void AddTagsButtons_Click(object? sender, EventArgs e)
     {
         DarkTreeView o = OriginTreeView;
 
@@ -178,7 +178,7 @@ public sealed partial class FilterTagsForm : DarkFormBase
         FillTreeView(filteredTags);
     }
 
-    private void RemoveSelectedButtons_Click(object sender, EventArgs e)
+    private void RemoveSelectedButtons_Click(object? sender, EventArgs e)
     {
         FMCategoriesCollection tags =
             sender == RemoveSelectedAndButton ? TagsFilter.AndTags :
@@ -215,7 +215,7 @@ public sealed partial class FilterTagsForm : DarkFormBase
         FillTreeView(tags);
     }
 
-    private void RemoveAllButtons_Click(object sender, EventArgs e)
+    private void RemoveAllButtons_Click(object? sender, EventArgs e)
     {
         FMCategoriesCollection tags =
             sender == RemoveAllAndButton ? TagsFilter.AndTags :
@@ -227,7 +227,7 @@ public sealed partial class FilterTagsForm : DarkFormBase
         FillTreeView(tags);
     }
 
-    private void ResetButton_Click(object sender, EventArgs e)
+    private void ResetButton_Click(object? sender, EventArgs e)
     {
         TagsFilter.Clear();
         FillTreeView(TagsFilter.AndTags);
@@ -235,7 +235,7 @@ public sealed partial class FilterTagsForm : DarkFormBase
         FillTreeView(TagsFilter.NotTags);
     }
 
-    private void OriginTreeView_AfterSelect(object sender, TreeViewEventArgs e) => CheckTagInAny();
+    private void OriginTreeView_AfterSelect(object? sender, TreeViewEventArgs e) => CheckTagInAny();
 
     private void CheckTagInAny()
     {
@@ -272,20 +272,20 @@ public sealed partial class FilterTagsForm : DarkFormBase
     }
 
     [SuppressMessage("ReSharper", "MemberCanBeMadeStatic.Local")]
-    private void RemoveButtons_Paint(object sender, PaintEventArgs e)
+    private void RemoveButtons_Paint(object? sender, PaintEventArgs e)
     {
         if (sender is not Button button) return;
         Images.PaintMinusButton(button, e);
     }
 
     [SuppressMessage("ReSharper", "MemberCanBeMadeStatic.Local")]
-    private void RemoveAllButtons_Paint(object sender, PaintEventArgs e)
+    private void RemoveAllButtons_Paint(object? sender, PaintEventArgs e)
     {
         if (sender is not Button button) return;
         Images.PaintXButton(button, e);
     }
 
-    private void BottomFLP_Paint(object sender, PaintEventArgs e)
+    private void BottomFLP_Paint(object? sender, PaintEventArgs e)
     {
         Images.PaintControlSeparators(
             e: e,
@@ -293,7 +293,7 @@ public sealed partial class FilterTagsForm : DarkFormBase
             items: _separatorPaintControls);
     }
 
-    private void ArrowButtons_Paint(object sender, PaintEventArgs e)
+    private void ArrowButtons_Paint(object? sender, PaintEventArgs e)
     {
         if (sender is not Button button) return;
         Images.PaintArrow7x4(

@@ -230,5 +230,5 @@ public partial class DarkTaskDialog : DarkFormBase
         }
     }
 
-    private void ViewLogButton_Click(object sender, EventArgs e) => Core.OpenLogFile();
+    private void ViewLogButton_Click(object? sender, EventArgs e) => Core.OpenLogFile();
 }

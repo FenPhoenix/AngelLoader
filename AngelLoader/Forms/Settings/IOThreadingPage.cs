@@ -30,7 +30,7 @@ public sealed partial class IOThreadingPage : UserControlCustom, Interfaces.ISet
 
     internal readonly List<int> HorizDivYPositions = new();
 
-    private void IOThreadingLevelGroupBox_PaintCustom(object sender, PaintEventArgs e)
+    private void IOThreadingLevelGroupBox_PaintCustom(object? sender, PaintEventArgs e)
     {
         for (int i = 0; i < HorizDivYPositions.Count; i++)
         {
@@ -39,7 +39,7 @@ public sealed partial class IOThreadingPage : UserControlCustom, Interfaces.ISet
         }
     }
 
-    private void IOThreadsResetButton_PaintCustom(object sender, PaintEventArgs e)
+    private void IOThreadsResetButton_PaintCustom(object? sender, PaintEventArgs e)
     {
         if (sender is not DarkButton button) return;
         Rectangle cr = button.ClientRectangle;
@@ -55,7 +55,7 @@ public sealed partial class IOThreadingPage : UserControlCustom, Interfaces.ISet
                 cr.Height - 4f));
     }
 
-    private void LayoutFLP_Layout(object sender, LayoutEventArgs e)
+    private void LayoutFLP_Layout(object? sender, LayoutEventArgs e)
     {
         // Horrible hack to get everything to look right on first show
         if (!DoLayout) return;
@@ -132,7 +132,7 @@ public sealed partial class IOThreadingPage : UserControlCustom, Interfaces.ISet
         }
     }
 
-    private void HelpLabel_TextChanged(object sender, EventArgs e)
+    private void HelpLabel_TextChanged(object? sender, EventArgs e)
     {
         LayoutFLP.PerformLayout();
     }

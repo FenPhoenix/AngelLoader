@@ -116,12 +116,12 @@ public sealed class ScreenshotWatcher(GameIndex gameIndex)
         _constructed = true;
     }
 
-    private void Watcher_ChangedCreatedDeleted(object sender, FileSystemEventArgs e)
+    private void Watcher_ChangedCreatedDeleted(object? sender, FileSystemEventArgs e)
     {
         _timer.ResetWith(e.FullPath);
     }
 
-    private void Watcher_Renamed(object sender, RenamedEventArgs e)
+    private void Watcher_Renamed(object? sender, RenamedEventArgs e)
     {
         _timer.ResetWith(e.OldFullPath);
     }

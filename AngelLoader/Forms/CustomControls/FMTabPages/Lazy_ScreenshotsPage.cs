@@ -14,7 +14,7 @@ public sealed partial class Lazy_ScreenshotsPage : UserControlCustom
 #endif
     }
 
-    private void OpenScreenshotsFolderButton_PaintCustom(object sender, PaintEventArgs e)
+    private void OpenScreenshotsFolderButton_PaintCustom(object? sender, PaintEventArgs e)
     {
         Image image = Images.FolderDim;
         DarkButton button = OpenScreenshotsFolderButton;
@@ -25,7 +25,7 @@ public sealed partial class Lazy_ScreenshotsPage : UserControlCustom
             x: (button.Width - image.Width) / 2);
     }
 
-    private void CopyButton_PaintCustom(object sender, PaintEventArgs e)
+    private void CopyButton_PaintCustom(object? sender, PaintEventArgs e)
     {
         Image image = Images.Copy21;
         DarkButton button = CopyButton;

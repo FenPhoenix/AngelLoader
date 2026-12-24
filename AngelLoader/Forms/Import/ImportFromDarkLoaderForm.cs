@@ -82,7 +82,7 @@ public sealed partial class ImportFromDarkLoaderForm : DarkFormBase
         }
     }
 
-    private void ImportFMDataCheckBox_CheckedChanged(object sender, EventArgs e)
+    private void ImportFMDataCheckBox_CheckedChanged(object? sender, EventArgs e)
     {
         bool value = ImportFMDataCheckBox.Checked;
         ImportTitleCheckBox.Enabled = value;
@@ -221,7 +221,7 @@ public sealed partial class ImportFromDarkLoaderForm : DarkFormBase
 
     #endregion
 
-    private void SetBackupPathLinkLabel_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+    private void SetBackupPathLinkLabel_LinkClicked(object? sender, LinkLabelLinkClickedEventArgs e)
     {
         BackupPathSetRequested = true;
         DialogResult = DialogResult.Cancel;

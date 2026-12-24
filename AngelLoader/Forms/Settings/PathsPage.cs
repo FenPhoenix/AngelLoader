@@ -166,11 +166,11 @@ public sealed partial class PathsPage : UserControlCustom, Interfaces.ISettingsP
 
     public int GetVScrollPos() => PagePanel.VerticalScroll.Value;
 
-    private void AddFMArchivePathButton_Paint(object sender, PaintEventArgs e) => Images.PaintPlusButton(AddFMArchivePathButton, e);
+    private void AddFMArchivePathButton_Paint(object? sender, PaintEventArgs e) => Images.PaintPlusButton(AddFMArchivePathButton, e);
 
-    private void RemoveFMArchivePathButton_Paint(object sender, PaintEventArgs e) => Images.PaintMinusButton(RemoveFMArchivePathButton, e);
+    private void RemoveFMArchivePathButton_Paint(object? sender, PaintEventArgs e) => Images.PaintMinusButton(RemoveFMArchivePathButton, e);
 
-    private void LayoutFLP_Layout(object sender, LayoutEventArgs e)
+    private void LayoutFLP_Layout(object? sender, LayoutEventArgs e)
     {
         // Horrible hack to get everything to look right on first show
         if (!DoLayout) return;
@@ -254,7 +254,7 @@ public sealed partial class PathsPage : UserControlCustom, Interfaces.ISettingsP
         }
     }
 
-    private void BackupPathHelpLabel_TextChanged(object sender, EventArgs e)
+    private void BackupPathHelpLabel_TextChanged(object? sender, EventArgs e)
     {
         // The text changing might also require the box to change height, but the flow layout panel may not
         // have fired its layout event in that case, so do it manually here.
