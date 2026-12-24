@@ -4838,6 +4838,8 @@ public sealed partial class MainForm : DarkFormBase,
                 // all. Still, it's better than nothing.
                 for (int i = 0, selectedCount = 0; i < rowCount && selectedCount < selRowsCount; i++)
                 {
+                    // @PERF_TODO: Each DataGridViewRowCollection element has an initial wall of code it needs to
+                    // run when first accessed, and that's what makes this take forever on the first run only.
                     DataGridViewRow row = rows[i];
                     if (!row.Selected) continue;
 
