@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using AngelLoader.Forms.CustomControls;
@@ -40,7 +41,7 @@ public sealed partial class IOThreadingPage : UserControlCustom, Interfaces.ISet
 
     private void IOThreadsResetButton_PaintCustom(object sender, PaintEventArgs e)
     {
-        DarkButton button = (DarkButton)sender;
+        if (sender is not DarkButton button) return;
         Rectangle cr = button.ClientRectangle;
         Images.PaintBitmapButton(
             e: e,
@@ -131,7 +132,7 @@ public sealed partial class IOThreadingPage : UserControlCustom, Interfaces.ISet
         }
     }
 
-    private void HelpLabel_TextChanged(object sender, System.EventArgs e)
+    private void HelpLabel_TextChanged(object sender, EventArgs e)
     {
         LayoutFLP.PerformLayout();
     }

@@ -92,8 +92,8 @@ public sealed partial class FilterDateForm : DarkFormBase, IEventDisabler
     private void CheckBoxes_CheckedChanged(object sender, EventArgs e)
     {
         if (EventsDisabled > 0) return;
-        CheckBox s = (CheckBox)sender;
-        ShowDate(s == FromCheckBox ? DateType.From : DateType.To, s.Checked);
+        if (sender is not CheckBox checkBox) return;
+        ShowDate(checkBox == FromCheckBox ? DateType.From : DateType.To, checkBox.Checked);
     }
 
     private void ResetButton_Click(object sender, EventArgs e)

@@ -272,10 +272,18 @@ public sealed partial class FilterTagsForm : DarkFormBase
     }
 
     [SuppressMessage("ReSharper", "MemberCanBeMadeStatic.Local")]
-    private void RemoveButtons_Paint(object sender, PaintEventArgs e) => Images.PaintMinusButton((Button)sender, e);
+    private void RemoveButtons_Paint(object sender, PaintEventArgs e)
+    {
+        if (sender is not Button button) return;
+        Images.PaintMinusButton(button, e);
+    }
 
     [SuppressMessage("ReSharper", "MemberCanBeMadeStatic.Local")]
-    private void RemoveAllButtons_Paint(object sender, PaintEventArgs e) => Images.PaintXButton((Button)sender, e);
+    private void RemoveAllButtons_Paint(object sender, PaintEventArgs e)
+    {
+        if (sender is not Button button) return;
+        Images.PaintXButton(button, e);
+    }
 
     private void BottomFLP_Paint(object sender, PaintEventArgs e)
     {
@@ -287,7 +295,7 @@ public sealed partial class FilterTagsForm : DarkFormBase
 
     private void ArrowButtons_Paint(object sender, PaintEventArgs e)
     {
-        Button button = (Button)sender;
+        if (sender is not Button button) return;
         Images.PaintArrow7x4(
             g: e.Graphics,
             direction: Direction.Right,

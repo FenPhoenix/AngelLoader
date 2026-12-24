@@ -2581,7 +2581,7 @@ public sealed partial class MainForm : DarkFormBase,
     {
         if (sender == FilterByReleaseDateButton || sender == FilterByLastPlayedButton)
         {
-            var button = (ToolStripButtonCustom)sender;
+            if (sender is not ToolStripButtonCustom button) return;
 
             bool lastPlayed = button == FilterByLastPlayedButton;
             DateTime? fromDate = lastPlayed ? FMsDGV.Filter.LastPlayedFrom : FMsDGV.Filter.ReleaseDateFrom;
@@ -5208,7 +5208,11 @@ public sealed partial class MainForm : DarkFormBase,
         SettingsButton.Enabled ? Images.Settings : Images.GetDisabledImage(Images.Settings),
         x: 10);
 
-    private void FMTabsMenuButton_Paint(object? sender, PaintEventArgs e) => Images.PaintHamburgerMenuButton_FMTabs((Button)sender!, e);
+    private void FMTabsMenuButton_Paint(object? sender, PaintEventArgs e)
+    {
+        if (sender is not Button button) return;
+        Images.PaintHamburgerMenuButton_FMTabs(button, e);
+    }
 
     private void MainMenuButton_Paint(object? sender, PaintEventArgs e) => Images.PaintHamburgerMenuButton24(MainMenuButton, e);
 

@@ -106,9 +106,10 @@ public sealed partial class AboutForm : DarkFormBase
 
     private void LinkLabels_LinkClicked(object? sender, LinkLabelLinkClickedEventArgs e)
     {
+        if (sender is not DarkLinkLabel label) return;
         string link = sender == GitHubLinkLabel
             ? NonLocalizableText.AL_GitHub_Link
-            : NonLocalizableText.Dependencies[Array.IndexOf(_linkLabels, (DarkLinkLabel)sender!)].Link;
+            : NonLocalizableText.Dependencies[Array.IndexOf(_linkLabels, label)].Link;
 
         Core.OpenLink(link);
     }

@@ -200,7 +200,7 @@ public static class Fen7z
 
             p.OutputDataReceived += (sender, e) =>
             {
-                Process proc = (Process)sender;
+                if (sender is not Process proc) return;
                 if (!canceled && cancellationToken.IsCancellationRequested)
                 {
                     canceled = true;
