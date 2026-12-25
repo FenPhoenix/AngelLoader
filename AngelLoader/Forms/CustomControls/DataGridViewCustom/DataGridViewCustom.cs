@@ -1,8 +1,12 @@
 ﻿using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 using AngelLoader.DataClasses;
@@ -18,6 +22,87 @@ namespace AngelLoader.Forms.CustomControls;
 public sealed partial class DataGridViewCustom : DataGridView, IDarkable
 {
     #region Private fields
+
+    /*
+    @DGV: Unsafe assumptions that need to be dealt with:
+    -As the field is a non-generic IEnumerable that doesn't specify its type, it could in theory be something
+     other than int. The only way to know for sure would be to get the first item in a non-empty list and check
+     its type with is-semantics. Even then I guess in THEORY it could just be a list of objects (probably) but I
+     mean at some point here.
+    -The .NET Framework 4.8 code checks if the enumerator is disposable and disposes it if so. It isn't disposable
+     in fact, but still. If we do the same and dispose it and then the enumerator were to be cached, we would have
+     disposed it when it shouldn't have been. But if we don't dispose it, it might need it, and we'd leak memory.
+    */
+
+    private static readonly FieldInfo? _selectedBandIndexes_FieldInfo;
+
+    static DataGridViewCustom()
+    {
+        try
+        {
+            _selectedBandIndexes_FieldInfo =
+                typeof(DataGridView).
+                GetField(
+                    WinFormsReflection.DGV_SelectedBandIndexesFieldName,
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+        }
+        catch
+        {
+            _selectedBandIndexes_FieldInfo = null;
+        }
+    }
+
+    internal bool TryGetSelectedBandEnumerator([NotNullWhen(true)] out SelectedBandIndexEnumerator? outEnumerator)
+    {
+        if (_selectedBandIndexes_FieldInfo != null)
+        {
+            if (_selectedBandIndexes_FieldInfo.GetValue(this) is IEnumerable en)
+            {
+                outEnumerator = new SelectedBandIndexEnumerator(en.GetEnumerator());
+                return true;
+            }
+        }
+
+        outEnumerator = null;
+        return false;
+    }
+
+    internal sealed class SelectedBandIndexEnumerator : IEnumerable<int>, IDisposable
+    {
+        private readonly IEnumerator _enumerable;
+
+        public SelectedBandIndexEnumerator(IEnumerator en) => _enumerable = en;
+
+        public IEnumerator<int> GetEnumerator()
+        {
+            IEnumerator enumerator = _enumerable;
+            try
+            {
+                while (enumerator.MoveNext())
+                {
+                    int current = (int)enumerator.Current;
+                    yield return current;
+                }
+            }
+            finally
+            {
+                if (enumerator is IDisposable disposable)
+                {
+                    disposable.Dispose();
+                }
+            }
+        }
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+        public void Dispose()
+        {
+            if (_enumerable is IDisposable disposable)
+            {
+                disposable.Dispose();
+            }
+        }
+    }
 
     private MainForm _owner = null!;
 

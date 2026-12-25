@@ -35,6 +35,7 @@ Our current hack is nasty, but it does do what we want, is performant enough, an
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.Globalization;
@@ -264,6 +265,17 @@ public sealed partial class MainForm : DarkFormBase,
 
     private async void Test3Button_Click(object? sender, EventArgs e)
     {
+        if (FMsDGV.TryGetSelectedBandEnumerator(out DataGridViewCustom.SelectedBandIndexEnumerator? enumerator))
+        {
+            using (enumerator)
+            {
+                foreach (int item in enumerator)
+                {
+                    Trace.WriteLine(FMsDGV.GetFMFromIndex(item).GetId());
+                }
+            }
+        }
+
 #if false
         // @MGV: Remove test code when done
 
@@ -1585,6 +1597,7 @@ public sealed partial class MainForm : DarkFormBase,
                         {
                             // ignore
                         }
+                        // @DGV: Switch to selected band indexes
                         for (int i = 0; i < FMsDGV.RowCount; i++)
                         {
                             DataGridViewRow row = FMsDGV.Rows[i];
@@ -3227,6 +3240,7 @@ public sealed partial class MainForm : DarkFormBase,
                         {
                             if (hash.Contains(FMsDGV.GetFMFromIndex(i)))
                             {
+                                // @DGV: Use selected band index here and only set the row once after
                                 latestRow = FMsDGV.Rows[i];
                                 latestRow.Selected = true;
                             }
@@ -3639,6 +3653,7 @@ public sealed partial class MainForm : DarkFormBase,
             ? null
             : FMsDGV.GetFMPosInfoFromIndex(index);
 
+    // @DGV: Switch this to check selected band indexes, as it's called in loops
     public bool RowSelected(int index) => FMsDGV.RowCount > 0 && index > -1 && index < FMsDGV.RowCount &&
                                           FMsDGV.Rows[index].Selected;
 
@@ -3706,6 +3721,7 @@ public sealed partial class MainForm : DarkFormBase,
             // Save previous selection
             int mainRowIndex = FMsDGV.MainSelectedRow?.Index ?? -1;
             DataGridViewSelectedRowCollection selRows = FMsDGV.SelectedRows;
+            // @DGV: Switch to selected band indexes
             int[] selIndices = new int[selRows.Count];
             for (int i = 0; i < selRows.Count; i++)
             {
@@ -4803,6 +4819,8 @@ public sealed partial class MainForm : DarkFormBase,
 
             bool atLeastOnePinned = false;
             bool atLeastOneUnpinned = false;
+
+            // @DGV: Switch to selected band indexes here
 
             /*
             We iterate the whole list looking for selected FMs, rather than get SelectedRows every time.

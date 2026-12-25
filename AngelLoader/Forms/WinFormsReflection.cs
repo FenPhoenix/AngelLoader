@@ -8,6 +8,9 @@ internal static class WinFormsReflection
     internal const string DGV_TypeInternalBackingFieldName =
         "typeInternal";
 
+    internal const string DGV_SelectedBandIndexesFieldName =
+        "selectedBandIndexes";
+
     internal const string ToolTipNativeWindow_ToolTipFieldName =
         "control";
 
