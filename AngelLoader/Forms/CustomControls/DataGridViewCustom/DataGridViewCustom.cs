@@ -238,24 +238,55 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
     /// <returns></returns>
     internal FanMission[] GetSelectedFMs()
     {
-        DataGridViewSelectedRowCollection selRows = SelectedRows;
-        FanMission[] ret = new FanMission[selRows.Count];
-        for (int i = 0; i < selRows.Count; i++)
+        if (TryGetSelectedBandEnumerator(out IEnumerable? indexes))
         {
-            ret[i] = GetFMFromIndex(selRows[i].Index);
-        }
+            int selectedRowCount = GetRowSelectedCount();
 
-        return ret;
+            FanMission[] ret = new FanMission[selectedRowCount];
+
+            int i = 0;
+            foreach (int index in indexes)
+            {
+                ret[i] = GetFMFromIndex(index);
+                i++;
+            }
+
+            return ret;
+        }
+        else
+        {
+            DataGridViewSelectedRowCollection selRows = SelectedRows;
+            FanMission[] ret = new FanMission[selRows.Count];
+            for (int i = 0; i < selRows.Count; i++)
+            {
+                ret[i] = GetFMFromIndex(selRows[i].Index);
+            }
+
+            return ret;
+        }
     }
 
     private DataGridViewRow[] GetOrderedRowsArray()
     {
-        // Why. Why would Microsoft have all these infuriatingly stupid custom list types.
-        // DataGridViewSelectedRowCollection?! Not even a row collection, but a _SELECTED_ row collection.
-        // Jesus christ is that really necessary? And it has no sort methods either because it's custom, so
-        // it's copy with Cast and then copy with OrderBy and then copy to Array and then copy that to another
-        // array of actual FM objects. Hooray. We've got a garbage collector so who cares right?
+        // DataGridViewSelectedRowCollection has no sort methods, so let's munge it around ten thousand times
+        // until something usable comes out the other end.
         return SelectedRows.Cast<DataGridViewRow>().OrderBy(static x => x.Index).ToArray();
+    }
+
+    private int[] GetOrderedRowIndexesArray(IEnumerable indexes, int count)
+    {
+        int[] ret = new int[count];
+
+        int i = 0;
+        foreach (int index in indexes)
+        {
+            ret[i] = index;
+            i++;
+        }
+
+        Array.Sort(ret);
+
+        return ret;
     }
 
     /// <summary>
@@ -264,15 +295,32 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
     /// <returns></returns>
     internal FanMission[] GetSelectedFMs_InOrder()
     {
-        DataGridViewRow[] selRows = GetOrderedRowsArray();
-
-        FanMission[] ret = new FanMission[selRows.Length];
-        for (int i = 0; i < selRows.Length; i++)
+        if (TryGetSelectedBandEnumerator(out IEnumerable? indexes))
         {
-            ret[i] = GetFMFromIndex(selRows[i].Index);
-        }
+            int selectedRowCount = GetRowSelectedCount();
+            int[] sortedIndexes = GetOrderedRowIndexesArray(indexes, selectedRowCount);
 
-        return ret;
+            FanMission[] ret = new FanMission[selectedRowCount];
+
+            for (int i = 0; i < selectedRowCount; i++)
+            {
+                ret[i] = GetFMFromIndex(sortedIndexes[i]);
+            }
+
+            return ret;
+        }
+        else
+        {
+            DataGridViewRow[] selRows = GetOrderedRowsArray();
+
+            FanMission[] ret = new FanMission[selRows.Length];
+            for (int i = 0; i < selRows.Length; i++)
+            {
+                ret[i] = GetFMFromIndex(selRows[i].Index);
+            }
+
+            return ret;
+        }
     }
 
     /// <summary>
@@ -281,15 +329,32 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
     /// <returns></returns>
     internal ListFast<FanMission> GetSelectedFMs_InOrder_List()
     {
-        DataGridViewRow[] selRows = GetOrderedRowsArray();
-
-        ListFast<FanMission> ret = new(selRows.Length);
-        foreach (DataGridViewRow selRow in selRows)
+        if (TryGetSelectedBandEnumerator(out IEnumerable? indexes))
         {
-            ret.AddFast(GetFMFromIndex(selRow.Index));
-        }
+            int selectedRowCount = GetRowSelectedCount();
+            int[] sortedIndexes = GetOrderedRowIndexesArray(indexes, selectedRowCount);
 
-        return ret;
+            ListFast<FanMission> ret = new(selectedRowCount);
+
+            for (int i = 0; i < selectedRowCount; i++)
+            {
+                ret.AddFast(GetFMFromIndex(sortedIndexes[i]));
+            }
+
+            return ret;
+        }
+        else
+        {
+            DataGridViewRow[] selRows = GetOrderedRowsArray();
+
+            ListFast<FanMission> ret = new(selRows.Length);
+            foreach (DataGridViewRow selRow in selRows)
+            {
+                ret.AddFast(GetFMFromIndex(selRow.Index));
+            }
+
+            return ret;
+        }
     }
 
     internal int GetIndexFromInstalledName(string installedName, bool findNearest, int defaultValue = 0)
