@@ -39,7 +39,7 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
                     BindingFlags.Instance | BindingFlags.NonPublic);
 
             /*
-            The internal DataGridView code checks if the enumerator is disposable. It's not in this case, but if
+            The internal DataGridView code checks if the enumerator is disposable. In this case it's not, but if
             it was, we wouldn't really know if disposing it ourselves would mess up the internals by putting
             things in a state they're not supposed to be in, so if it's disposable then just fail and call it a
             day.
