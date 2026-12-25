@@ -1524,7 +1524,7 @@ public sealed partial class MainForm : DarkFormBase,
             }
             else
             {
-                FMsDGV.Rows[index].Selected = true;
+                FMsDGV.SetRowSelected(index, true, false);
             }
             FMsDGV.SelectProperly();
             e.SuppressKeyPress = true;
@@ -1535,9 +1535,10 @@ public sealed partial class MainForm : DarkFormBase,
             if (!FMsDGV.RowSelected() || (!FMsDGV.Focused && !CursorOverControl(FMsDGV))) return;
 
             DataGridViewRow edgeRow = FMsDGV.Rows[home ? 0 : FMsDGV.RowCount - 1];
+            int edgeRowIndex = edgeRow.Index;
             try
             {
-                FMsDGV.FirstDisplayedScrollingRowIndex = edgeRow.Index;
+                FMsDGV.FirstDisplayedScrollingRowIndex = edgeRowIndex;
             }
             catch
             {
@@ -1551,11 +1552,11 @@ public sealed partial class MainForm : DarkFormBase,
                     try
                     {
                         DisableEvents.Open(this);
-                        for (int i = 0; i < FMsDGV.RowCount; i++)
+                        int rowCount = FMsDGV.RowCount;
+                        for (int i = 0; i < rowCount; i++)
                         {
-                            DataGridViewRow row = FMsDGV.Rows[i];
-                            if (row == edgeRow) continue;
-                            FMsDGV.SetRowSelected(row.Index, selected: false, suppressEvent: true);
+                            if (i == edgeRowIndex) continue;
+                            FMsDGV.SetRowSelected(i, selected: false, suppressEvent: true);
                         }
                     }
                     finally
@@ -1601,14 +1602,13 @@ public sealed partial class MainForm : DarkFormBase,
                         {
                             // ignore
                         }
-                        // @DGV: Switch to selected band indexes
-                        for (int i = 0; i < FMsDGV.RowCount; i++)
+                        int rowCount = FMsDGV.RowCount;
+                        for (int i = 0; i < rowCount; i++)
                         {
-                            DataGridViewRow row = FMsDGV.Rows[i];
                             bool sel = home
-                                ? row.Index <= mainSelectedRowIndex
-                                : row.Index >= mainSelectedRowIndex;
-                            FMsDGV.SetRowSelected(row.Index, selected: sel, suppressEvent: true);
+                                ? i <= mainSelectedRowIndex
+                                : i >= mainSelectedRowIndex;
+                            FMsDGV.SetRowSelected(i, selected: sel, suppressEvent: true);
                         }
                     }
                     else

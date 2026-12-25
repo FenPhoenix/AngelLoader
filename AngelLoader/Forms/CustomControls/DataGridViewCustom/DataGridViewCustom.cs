@@ -543,10 +543,23 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
         // Crappy mitigation for losing horizontal scroll position, not perfect but better than nothing
         int origHSO = HorizontalScrollingOffset;
 
+        // Note: we need to do this null check here, otherwise we get an exception that doesn't get caught(!!!)
+        int columnIndexToSelect = FirstDisplayedCell?.ColumnIndex ?? 0;
+
         try
         {
-            // Note: we need to do this null check here, otherwise we get an exception that doesn't get caught(!!!)
-            SelectedRows[0].Cells[FirstDisplayedCell?.ColumnIndex ?? 0].Selected = true;
+            if (TryGetSelectedBandEnumerator(out IEnumerable? indexes))
+            {
+                foreach (int index in indexes)
+                {
+                    SetSelectedCellCore(columnIndexToSelect, index, true);
+                    break;
+                }
+            }
+            else
+            {
+                SelectedRows[0].Cells[columnIndexToSelect].Selected = true;
+            }
         }
         catch
         {
@@ -664,7 +677,7 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
         try
         {
             if (suppressEvent) SuppressSelectionEvent = true;
-            Rows[index].Selected = selected;
+            SetSelectedRowCore(index, selected);
         }
         finally
         {
