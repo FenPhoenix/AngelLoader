@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
@@ -23,18 +22,9 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
 {
     #region Private fields
 
-    /*
-    @DGV: Unsafe assumptions that need to be dealt with:
-    -As the field is a non-generic IEnumerable that doesn't specify its type, it could in theory be something
-     other than int. The only way to know for sure would be to get the first item in a non-empty list and check
-     its type with is-semantics. Even then I guess in THEORY it could just be a list of objects (probably) but I
-     mean at some point here.
-    -The .NET Framework 4.8 code checks if the enumerator is disposable and disposes it if so. It isn't disposable
-     in fact, but still. If we do the same and dispose it and then the enumerator were to be cached, we would have
-     disposed it when it shouldn't have been. But if we don't dispose it, it might need it, and we'd leak memory.
-    */
 
     private static readonly FieldInfo? _selectedBandIndexes_FieldInfo;
+    private static bool? _selectedBandIndexes_IsInt;
 
     static DataGridViewCustom()
     {
@@ -52,58 +42,64 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
         }
     }
 
-    internal bool TryGetSelectedBandEnumerator([NotNullWhen(true)] out SelectedBandIndexEnumerator? outEnumerator)
+    // It's a non-generic IEnumerable, not an IEnumerable<int>, but we check if its items are int before returning
+    // true, so we can just call the type int in foreach loops and it will work.
+    internal bool TryGetSelectedBandEnumerator([NotNullWhen(true)] out IEnumerable? result)
     {
-        if (_selectedBandIndexes_FieldInfo != null)
+        try
         {
-            if (_selectedBandIndexes_FieldInfo.GetValue(this) is IEnumerable en)
+            if (_selectedBandIndexes_IsInt != false &&
+                _selectedBandIndexes_FieldInfo != null &&
+                _selectedBandIndexes_FieldInfo.GetValue(this) is IEnumerable enumerable)
             {
-                outEnumerator = new SelectedBandIndexEnumerator(en.GetEnumerator());
+                /*
+                If it's disposable, we don't really know if disposing it ourselves would mess up the internals by
+                putting things in a state they're not supposed to be in, so just fail and call it a day.
+                @DGV: We can check this beforehand without needing a DGV instance by just instantiating types
+                like we do in the tooltip reflection check code. Then, we know our enumerator instance is not
+                used by anyone else, and we can dispose it if needed without affecting anything else.
+                */
+                if (enumerable.GetEnumerator() is IDisposable)
+                {
+                    // Efficiency, so we don't hit the GetValue() call in the future.
+                    _selectedBandIndexes_IsInt = false;
+                    result = null;
+                    return false;
+                }
+
+                /*
+                As the field is a non-generic IEnumerable that doesn't specify its type, it could in theory be
+                something other than int. So do a one-time hacky thing to find out. If there are no items in the
+                enumerable, then we'll fail MoveNext() and return the enumerator, but that's fine since an empty
+                list enumeration is a no-op, so an item type mismatch won't matter.
+                */
+                if (_selectedBandIndexes_IsInt == null)
+                {
+                    foreach (object? item in enumerable)
+                    {
+                        _selectedBandIndexes_IsInt = item is int;
+                        if (_selectedBandIndexes_IsInt == false)
+                        {
+                            result = null;
+                            return false;
+                        }
+                        break;
+                    }
+                }
+
+                result = enumerable;
                 return true;
             }
+
+            result = null;
+            return false;
         }
-
-        outEnumerator = null;
-        return false;
-    }
-
-    internal sealed class SelectedBandIndexEnumerator : IEnumerable<int>, IDisposable
-    {
-        private readonly IEnumerator _enumerable;
-
-        public SelectedBandIndexEnumerator(IEnumerator en) => _enumerable = en;
-
-        public IEnumerator<int> GetEnumerator()
+        catch
         {
-            IEnumerator enumerator = _enumerable;
-            try
-            {
-                while (enumerator.MoveNext())
-                {
-                    int current = (int)enumerator.Current;
-                    yield return current;
-                }
-            }
-            finally
-            {
-                if (enumerator is IDisposable disposable)
-                {
-                    disposable.Dispose();
-                }
-            }
-        }
-
-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-
-        public void Dispose()
-        {
-            if (_enumerable is IDisposable disposable)
-            {
-                disposable.Dispose();
-            }
+            result = null;
+            return false;
         }
     }
-
     private MainForm _owner = null!;
 
     private readonly Color DefaultRowBackColor;

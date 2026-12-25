@@ -33,6 +33,7 @@ Our current hack is nasty, but it does do what we want, is performant enough, an
 //#define HIDE_PERSONAL_CONTROLS
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -265,15 +266,18 @@ public sealed partial class MainForm : DarkFormBase,
 
     private async void Test3Button_Click(object? sender, EventArgs e)
     {
-        if (FMsDGV.TryGetSelectedBandEnumerator(out DataGridViewCustom.SelectedBandIndexEnumerator? enumerator))
+        if (FMsDGV.TryGetSelectedBandEnumerator(out IEnumerable? enumerator))
         {
-            using (enumerator)
+            Stopwatch sw = Stopwatch.StartNew();
+
+            foreach (int item in enumerator)
             {
-                foreach (int item in enumerator)
-                {
-                    Trace.WriteLine(FMsDGV.GetFMFromIndex(item).GetId());
-                }
+                //FanMission fm = FMsDGV.GetFMFromIndex(item);
+                //Trace.WriteLine(FMsDGV.GetFMFromIndex(item).GetId());
             }
+
+            sw.Stop();
+            Trace.WriteLine(sw.Elapsed);
         }
 
 #if false
