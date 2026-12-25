@@ -2112,7 +2112,7 @@ internal static class Core
         SelectedFM? selFM = null;
         if (!pin && rowCount > 1)
         {
-            selFM = View.FindNearestUnselectedFM(View.GetMainSelectedRowIndex(), rowCount);
+            selFM = View.FindNearestUnselectedFM();
         }
 
         return View.SortAndSetFilter(

@@ -3632,28 +3632,32 @@ public sealed partial class MainForm : DarkFormBase,
 
     public ListFast<FanMission> GetSelectedFMs_InOrder_List() => FMsDGV.GetSelectedFMs_InOrder_List();
 
-    public SelectedFM? FindNearestUnselectedFM(int index, int rowCount)
+    public SelectedFM? FindNearestUnselectedFM()
     {
+        int rowCount = FMsDGV.RowCount;
+
         if (rowCount <= 1) return null;
 
-        if (index == rowCount - 1)
+        int mainSelectedRowIndex = GetMainSelectedRowIndex();
+
+        if (mainSelectedRowIndex == rowCount - 1)
         {
-            return GetFMPosInfoFromIndex(index - 1);
+            return GetFMPosInfoFromIndex(mainSelectedRowIndex - 1);
         }
         else
         {
             // @DGV: This looks like a bunch of work, but it's <3ms worst case with the 25,000 set, while the
             // degenerate case on the fallback path with the same set is over a second.
-            if (FMsDGV.TryGetSelectedIndexEnumerable(out IEnumerable? selectedIndexes))
+            if (FMsDGV.TryGetSelectedIndexEnumerable(out IEnumerable? indexes))
             {
                 HashSet<int> selectedIndexesHash = new(FMsDGV.GetRowSelectedCount());
 
-                foreach (int selectedIndex in selectedIndexes)
+                foreach (int index in indexes)
                 {
-                    selectedIndexesHash.Add(selectedIndex);
+                    selectedIndexesHash.Add(index);
                 }
 
-                for (int i = index; i < rowCount; i++)
+                for (int i = mainSelectedRowIndex; i < rowCount; i++)
                 {
                     if (!selectedIndexesHash.Contains(i))
                     {
@@ -3663,9 +3667,9 @@ public sealed partial class MainForm : DarkFormBase,
             }
             else
             {
-                for (int i = index; i < rowCount; i++)
+                for (int i = mainSelectedRowIndex; i < rowCount; i++)
                 {
-                    if (!RowSelected(i))
+                    if (!FMsDGV.Rows[i].Selected)
                     {
                         return GetFMPosInfoFromIndex(i);
                     }
@@ -3678,16 +3682,12 @@ public sealed partial class MainForm : DarkFormBase,
 
     public FanMission? GetFMFromIndex(int index) => FMsDGV.RowSelected() ? FMsDGV.GetFMFromIndex(index) : null;
 
-    public int GetMainSelectedRowIndex() => FMsDGV.RowSelected() ? FMsDGV.MainSelectedRow!.Index : -1;
+    private int GetMainSelectedRowIndex() => FMsDGV.RowSelected() ? FMsDGV.MainSelectedRow!.Index : -1;
 
     public SelectedFM? GetFMPosInfoFromIndex(int index) =>
         FMsDGV.RowCount == 0 || index < 0 || index >= FMsDGV.RowCount
             ? null
             : FMsDGV.GetFMPosInfoFromIndex(index);
-
-    // @DGV: Switch this to check selected band indexes, as it's called in loops
-    public bool RowSelected(int index) => FMsDGV.RowCount > 0 && index > -1 && index < FMsDGV.RowCount &&
-                                          FMsDGV.Rows[index].Selected;
 
     public SelectedFM? GetMainSelectedFMPosInfo() => FMsDGV.RowSelected() ? FMsDGV.GetMainSelectedFMPosInfo() : null;
 
