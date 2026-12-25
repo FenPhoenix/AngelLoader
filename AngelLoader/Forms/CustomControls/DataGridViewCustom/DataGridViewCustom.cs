@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -31,14 +33,64 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
         try
         {
             _selectedBandIndexes_FieldInfo =
-                typeof(DataGridView).
-                GetField(
+                typeof(DataGridView)
+                .GetField(
                     WinFormsReflection.DGV_SelectedBandIndexesFieldName,
                     BindingFlags.Instance | BindingFlags.NonPublic);
+
+            /*
+            The internal DataGridView code checks if the enumerator is disposable. It's not in this case, but if
+            it was, we wouldn't really know if disposing it ourselves would mess up the internals by putting
+            things in a state they're not supposed to be in, so if it's disposable then just fail and call it a
+            day.
+            */
+            if (_selectedBandIndexes_FieldInfo != null)
+            {
+                Type? _selectedBandIndexes_FieldType = _selectedBandIndexes_FieldInfo.FieldType;
+                if (_selectedBandIndexes_FieldType != null)
+                {
+                    object? enumerableInstance = Activator.CreateInstance(
+                        type: _selectedBandIndexes_FieldType,
+                        bindingAttr: BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
+                        binder: null,
+                        args: new object[] { },
+                        culture: CultureInfo.InvariantCulture);
+
+                    if (enumerableInstance != null)
+                    {
+                        IEnumerable<MethodInfo>? enumerableClassMethods =
+                            enumerableInstance
+                            .GetType()
+                            .GetRuntimeMethods();
+
+                        if (enumerableClassMethods != null)
+                        {
+                            MethodInfo? getEnumeratorMethodInfo =
+                                enumerableClassMethods.FirstOrDefault(
+                                    x => x.Name == "GetEnumerator" ||
+                                    x.Name.EndsWith(".GetEnumerator"));
+
+                            if (getEnumeratorMethodInfo != null)
+                            {
+                                object? enumeratorInstance = getEnumeratorMethodInfo
+                                    .Invoke(enumerableInstance, new object[] { });
+
+                                if (enumeratorInstance is IDisposable disposable)
+                                {
+                                    disposable.Dispose();
+                                    _selectedBandIndexes_FieldInfo = null;
+                                    _selectedBandIndexes_IsInt = false;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
         catch
         {
             _selectedBandIndexes_FieldInfo = null;
+            _selectedBandIndexes_IsInt = false;
         }
     }
 
@@ -52,21 +104,6 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
                 _selectedBandIndexes_FieldInfo != null &&
                 _selectedBandIndexes_FieldInfo.GetValue(this) is IEnumerable enumerable)
             {
-                /*
-                If it's disposable, we don't really know if disposing it ourselves would mess up the internals by
-                putting things in a state they're not supposed to be in, so just fail and call it a day.
-                @DGV: We can check this beforehand without needing a DGV instance by just instantiating types
-                like we do in the tooltip reflection check code. Then, we know our enumerator instance is not
-                used by anyone else, and we can dispose it if needed without affecting anything else.
-                */
-                if (enumerable.GetEnumerator() is IDisposable)
-                {
-                    // Efficiency, so we don't hit the GetValue() call in the future.
-                    _selectedBandIndexes_IsInt = false;
-                    result = null;
-                    return false;
-                }
-
                 /*
                 As the field is a non-generic IEnumerable that doesn't specify its type, it could in theory be
                 something other than int. So do a one-time hacky thing to find out. If there are no items in the
