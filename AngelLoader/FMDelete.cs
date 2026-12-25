@@ -138,7 +138,7 @@ internal static class FMDelete
     private static Task DeleteFromDBRefresh()
     {
         Ini.WriteFullFMDataIni(makeBackup: true);
-        SelectedFM? selFM = Core.FindNearestUnselectedFM(Core.View.GetMainSelectedRowIndex(), Core.View.GetRowCount());
+        SelectedFM? selFM = Core.View.FindNearestUnselectedFM(Core.View.GetMainSelectedRowIndex(), Core.View.GetRowCount());
         return Core.RefreshFMsListFromDisk(selFM);
     }
 

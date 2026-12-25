@@ -478,4 +478,6 @@ public interface IView : ISettingsChangeableView
     void ShowUpdateNotification(bool show);
 
     void RefreshFMScreenshots(FanMission fm);
+
+    SelectedFM? FindNearestUnselectedFM(int index, int rowCount);
 }

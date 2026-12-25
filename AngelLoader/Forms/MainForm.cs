@@ -3632,6 +3632,50 @@ public sealed partial class MainForm : DarkFormBase,
 
     public ListFast<FanMission> GetSelectedFMs_InOrder_List() => FMsDGV.GetSelectedFMs_InOrder_List();
 
+    public SelectedFM? FindNearestUnselectedFM(int index, int rowCount)
+    {
+        if (rowCount <= 1) return null;
+
+        if (index == rowCount - 1)
+        {
+            return GetFMPosInfoFromIndex(index - 1);
+        }
+        else
+        {
+            // @DGV: This looks like a bunch of work, but it's <3ms worst case with the 25,000 set, while the
+            // degenerate case on the fallback path with the same set is over a second.
+            if (FMsDGV.TryGetSelectedBandEnumerator(out IEnumerable? selectedIndexes))
+            {
+                HashSet<int> selectedIndexesHash = new(FMsDGV.GetRowSelectedCount());
+
+                foreach (int selectedIndex in selectedIndexes)
+                {
+                    selectedIndexesHash.Add(selectedIndex);
+                }
+
+                for (int i = index; i < rowCount; i++)
+                {
+                    if (!selectedIndexesHash.Contains(i))
+                    {
+                        return GetFMPosInfoFromIndex(i);
+                    }
+                }
+            }
+            else
+            {
+                for (int i = index; i < rowCount; i++)
+                {
+                    if (!RowSelected(i))
+                    {
+                        return GetFMPosInfoFromIndex(i);
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
     public FanMission? GetFMFromIndex(int index) => FMsDGV.RowSelected() ? FMsDGV.GetFMFromIndex(index) : null;
 
     public int GetMainSelectedRowIndex() => FMsDGV.RowSelected() ? FMsDGV.MainSelectedRow!.Index : -1;

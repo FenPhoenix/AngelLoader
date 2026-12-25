@@ -2089,6 +2089,9 @@ internal static class Core
 
     #endregion
 
+    // @DGV(Pin/unpin): This method needs to pass a selected FM set through a loss of selection, so we can't
+    // really do anything about needing to take the selected FMs array copy and all that here, not without some
+    // re-architecting.
     internal static Task PinOrUnpinFM(bool pin)
     {
         FanMission[] selFMs = View.GetSelectedFMs();
@@ -2109,35 +2112,13 @@ internal static class Core
         SelectedFM? selFM = null;
         if (!pin && rowCount > 1)
         {
-            selFM = FindNearestUnselectedFM(View.GetMainSelectedRowIndex(), rowCount);
+            selFM = View.FindNearestUnselectedFM(View.GetMainSelectedRowIndex(), rowCount);
         }
 
         return View.SortAndSetFilter(
             selectedFM: selFM,
             keepSelection: pin,
             multiSelectedFMs: !singleFMSelected && pin ? selFMs : null);
-    }
-
-    internal static SelectedFM? FindNearestUnselectedFM(int index, int rowCount)
-    {
-        if (rowCount <= 1) return null;
-
-        if (index == rowCount - 1)
-        {
-            return View.GetFMPosInfoFromIndex(index - 1);
-        }
-        else
-        {
-            for (int i = index; i < rowCount; i++)
-            {
-                if (!View.RowSelected(i))
-                {
-                    return View.GetFMPosInfoFromIndex(i);
-                }
-            }
-        }
-
-        return null;
     }
 
     /*
