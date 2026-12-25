@@ -49,14 +49,14 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
                 Type? _selectedBandIndexes_FieldType = _selectedBandIndexes_FieldInfo.FieldType;
                 if (_selectedBandIndexes_FieldType != null)
                 {
-                    object? enumerableInstance = Activator.CreateInstance(
+                    object? instance = Activator.CreateInstance(
                         type: _selectedBandIndexes_FieldType,
                         bindingAttr: BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
                         binder: null,
                         args: new object[] { },
                         culture: CultureInfo.InvariantCulture);
 
-                    if (enumerableInstance != null)
+                    if (instance is IEnumerable enumerableInstance)
                     {
                         IEnumerable<MethodInfo>? enumerableClassMethods =
                             enumerableInstance
