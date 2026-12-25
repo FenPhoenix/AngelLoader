@@ -3723,12 +3723,25 @@ public sealed partial class MainForm : DarkFormBase,
 
             // Save previous selection
             int mainRowIndex = FMsDGV.MainSelectedRow?.Index ?? -1;
-            DataGridViewSelectedRowCollection selRows = FMsDGV.SelectedRows;
-            // @DGV: Switch to selected band indexes
-            int[] selIndices = new int[selRows.Count];
-            for (int i = 0; i < selRows.Count; i++)
+            int[] selIndices = new int[FMsDGV.GetRowSelectedCount()];
+            // Still doing an array copy so it's not optimally efficient, but it's only a small amount slower
+            // than when none are selected, so it's good enough for now.
+            if (FMsDGV.TryGetSelectedBandEnumerator(out IEnumerable? indexes))
             {
-                selIndices[i] = selRows[i].Index;
+                int i = 0;
+                foreach (int index in indexes)
+                {
+                    selIndices[i] = index;
+                    i++;
+                }
+            }
+            else
+            {
+                DataGridViewSelectedRowCollection selRows = FMsDGV.SelectedRows;
+                for (int i = 0; i < selRows.Count; i++)
+                {
+                    selIndices[i] = selRows[i].Index;
+                }
             }
 
             using (new DisableEvents(this))
