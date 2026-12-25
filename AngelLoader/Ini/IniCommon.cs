@@ -144,7 +144,13 @@ internal static partial class Ini
     }
 #endif
 
-    // @Import: Maybe we should expose an FMData.ini backup restore feature in the UI?
+    /*
+    @Import: Maybe we should expose an FMData.ini backup restore feature in the UI?
+
+    @DGV/@PERF_TODO: This thing blocks the UI thread, so if it takes a while, it can look like the UI is slow.
+    We already lock it, so we're partway to making it threadable, but then we would have to make sure nobody
+    else writes or reads the FM data ini lists, or file, either (Find FMs and delete, off the top of my head).
+    */
     internal static void WriteFullFMDataIni(bool makeBackup = false)
     {
         lock (_writeFMDataIniLock)
