@@ -4824,8 +4824,14 @@ public sealed partial class MainForm : DarkFormBase,
             bool atLeastOnePinned = false;
             bool atLeastOneUnpinned = false;
 
-            // @DGV: Switch to selected band indexes here
-
+            // But we can skip all that crap down there if we've got the fast path available to us.
+            if (FMsDGV.TryGetSelectedBandEnumerator(out IEnumerable? indexes))
+            {
+                foreach(int index in indexes)
+                {
+                    UpdateValues(FMsDGV.GetFMFromIndex(index));
+                }
+            }
             /*
             We iterate the whole list looking for selected FMs, rather than get SelectedRows every time.
             Drag-selecting the whole ~1694 list, profiling shows that doing the full-iteration way is
@@ -4841,7 +4847,7 @@ public sealed partial class MainForm : DarkFormBase,
             This whole stuff is business logic but it's the direct access of the DGV rows that prevents us from
             extracting it out without taking a large allocation hit.
             */
-            if (selRowsCount == 1)
+            else if (selRowsCount == 1)
             {
                 DataGridViewSelectedRowCollection selRows = FMsDGV.SelectedRows;
 
