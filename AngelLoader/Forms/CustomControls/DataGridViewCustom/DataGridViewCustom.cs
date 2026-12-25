@@ -231,6 +231,35 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
         return GetFMFromIndex(MainSelectedRow!.Index);
     }
 
+    internal readonly struct FanMissionEnumerable : IEnumerable<FanMission>
+    {
+        private readonly DataGridViewCustom _dgv;
+        private readonly IEnumerable _indexes;
+
+        public FanMissionEnumerable(DataGridViewCustom dgv, IEnumerable indexes)
+        {
+            _indexes = indexes;
+            _dgv = dgv;
+        }
+
+        public IEnumerator<FanMission> GetEnumerator()
+        {
+            foreach(int index in _indexes)
+            {
+                yield return _dgv.GetFMFromIndex(index);
+            }
+        }
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+    }
+
+    internal IEnumerable<FanMission> GetSelectedFMs_Enumerable()
+    {
+        return TryGetSelectedBandEnumerator(out IEnumerable? indexes)
+            ? new FanMissionEnumerable(this, indexes)
+            : GetSelectedFMs_Slow();
+    }
+
     /// <summary>
     /// Order is not guaranteed. Seems to be in reverse order currently but who knows. Use <see cref="GetSelectedFMs_InOrder"/>
     /// if you need them in visual order.
@@ -255,15 +284,20 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
         }
         else
         {
-            DataGridViewSelectedRowCollection selRows = SelectedRows;
-            FanMission[] ret = new FanMission[selRows.Count];
-            for (int i = 0; i < selRows.Count; i++)
-            {
-                ret[i] = GetFMFromIndex(selRows[i].Index);
-            }
-
-            return ret;
+            return GetSelectedFMs_Slow();
         }
+    }
+
+    private FanMission[] GetSelectedFMs_Slow()
+    {
+        DataGridViewSelectedRowCollection selRows = SelectedRows;
+        FanMission[] ret = new FanMission[selRows.Count];
+        for (int i = 0; i < selRows.Count; i++)
+        {
+            ret[i] = GetFMFromIndex(selRows[i].Index);
+        }
+
+        return ret;
     }
 
     private DataGridViewRow[] GetOrderedRowsArray()
