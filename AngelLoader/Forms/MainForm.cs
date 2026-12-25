@@ -4827,7 +4827,7 @@ public sealed partial class MainForm : DarkFormBase,
             // But we can skip all that crap down there if we've got the fast path available to us.
             if (FMsDGV.TryGetSelectedBandEnumerator(out IEnumerable? indexes))
             {
-                foreach(int index in indexes)
+                foreach (int index in indexes)
                 {
                     UpdateValues(FMsDGV.GetFMFromIndex(index));
                 }
