@@ -3235,7 +3235,7 @@ public sealed partial class MainForm : DarkFormBase,
                 if (multiSelectedFMs != null)
                 {
                     HashSet<FanMission> hash = multiSelectedFMs.ToHashSet();
-                    DataGridViewRow? latestRow = null;
+                    int latestRowIndex = -1;
                     try
                     {
                         FMsDGV.SuppressSelectionEvent = true;
@@ -3244,14 +3244,13 @@ public sealed partial class MainForm : DarkFormBase,
                         {
                             if (hash.Contains(FMsDGV.GetFMFromIndex(i)))
                             {
-                                // @DGV: Use selected band index here and only set the row once after
-                                latestRow = FMsDGV.Rows[i];
-                                latestRow.Selected = true;
+                                latestRowIndex = i;
+                                FMsDGV.SetRowSelected(latestRowIndex, true, false);
                             }
                         }
 
                         // Match original behavior
-                        if (latestRow != null) FMsDGV.MainSelectedRow = latestRow;
+                        if (latestRowIndex > -1) FMsDGV.MainSelectedRow = FMsDGV.Rows[latestRowIndex];
                     }
                     finally
                     {
