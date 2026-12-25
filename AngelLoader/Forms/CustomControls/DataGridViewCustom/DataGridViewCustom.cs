@@ -96,7 +96,7 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
 
     // It's a non-generic IEnumerable, not an IEnumerable<int>, but we check if its items are int before returning
     // true, so we can just call the type int in foreach loops and it will work.
-    internal bool TryGetSelectedBandEnumerator([NotNullWhen(true)] out IEnumerable? result)
+    internal bool TryGetSelectedIndexEnumerator([NotNullWhen(true)] out IEnumerable? result)
     {
         try
         {
@@ -257,7 +257,7 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
 
     internal IEnumerable<FanMission> GetSelectedFMs_Enumerable()
     {
-        return TryGetSelectedBandEnumerator(out IEnumerable? indexes)
+        return TryGetSelectedIndexEnumerator(out IEnumerable? indexes)
             ? new FanMissionEnumerable(this, indexes)
             : GetSelectedFMs_Slow();
     }
@@ -269,7 +269,7 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
     /// <returns></returns>
     internal FanMission[] GetSelectedFMs()
     {
-        if (TryGetSelectedBandEnumerator(out IEnumerable? indexes))
+        if (TryGetSelectedIndexEnumerator(out IEnumerable? indexes))
         {
             int selectedRowCount = GetRowSelectedCount();
 
@@ -331,7 +331,7 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
     /// <returns></returns>
     internal FanMission[] GetSelectedFMs_InOrder()
     {
-        if (TryGetSelectedBandEnumerator(out IEnumerable? indexes))
+        if (TryGetSelectedIndexEnumerator(out IEnumerable? indexes))
         {
             int selectedRowCount = GetRowSelectedCount();
             int[] sortedIndexes = GetOrderedRowIndexesArray(indexes, selectedRowCount);
@@ -365,7 +365,7 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
     /// <returns></returns>
     internal ListFast<FanMission> GetSelectedFMs_InOrder_List()
     {
-        if (TryGetSelectedBandEnumerator(out IEnumerable? indexes))
+        if (TryGetSelectedIndexEnumerator(out IEnumerable? indexes))
         {
             int selectedRowCount = GetRowSelectedCount();
             int[] sortedIndexes = GetOrderedRowIndexesArray(indexes, selectedRowCount);
@@ -584,7 +584,7 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
 
         try
         {
-            if (TryGetSelectedBandEnumerator(out IEnumerable? indexes))
+            if (TryGetSelectedIndexEnumerator(out IEnumerable? indexes))
             {
                 foreach (int index in indexes)
                 {

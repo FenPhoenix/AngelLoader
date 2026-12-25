@@ -3644,7 +3644,7 @@ public sealed partial class MainForm : DarkFormBase,
         {
             // @DGV: This looks like a bunch of work, but it's <3ms worst case with the 25,000 set, while the
             // degenerate case on the fallback path with the same set is over a second.
-            if (FMsDGV.TryGetSelectedBandEnumerator(out IEnumerable? selectedIndexes))
+            if (FMsDGV.TryGetSelectedIndexEnumerator(out IEnumerable? selectedIndexes))
             {
                 HashSet<int> selectedIndexesHash = new(FMsDGV.GetRowSelectedCount());
 
@@ -3755,7 +3755,7 @@ public sealed partial class MainForm : DarkFormBase,
             int[] selIndices = new int[FMsDGV.GetRowSelectedCount()];
             // Still doing an array copy so it's not optimally efficient, but it's only a small amount slower
             // than when none are selected, so it's good enough for now.
-            if (FMsDGV.TryGetSelectedBandEnumerator(out IEnumerable? indexes))
+            if (FMsDGV.TryGetSelectedIndexEnumerator(out IEnumerable? indexes))
             {
                 int i = 0;
                 foreach (int index in indexes)
@@ -4866,7 +4866,7 @@ public sealed partial class MainForm : DarkFormBase,
             bool atLeastOneUnpinned = false;
 
             // But we can skip all that crap down there if we've got the fast path available to us.
-            if (FMsDGV.TryGetSelectedBandEnumerator(out IEnumerable? indexes))
+            if (FMsDGV.TryGetSelectedIndexEnumerator(out IEnumerable? indexes))
             {
                 foreach (int index in indexes)
                 {
