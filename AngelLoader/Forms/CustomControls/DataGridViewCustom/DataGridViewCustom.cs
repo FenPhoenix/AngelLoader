@@ -457,7 +457,7 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
             using (new DisableZeroSelectCode(_owner))
             {
                 ClearSelection();
-                Rows[index].Selected = true;
+                SetSelectedRowCore(index, true);
             }
         }
         finally
@@ -824,6 +824,9 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
         {
             FanMission fm = GetFMFromIndex(e.RowIndex);
 
+            // @DGV(OnRowPrePaint): We access Rows here, and it's called repeatedly, but since we're only going
+            // to be drawing a relatively small number of rows (as many as will fit on screen), it's not really
+            // a problem in practice.
             Rows[e.RowIndex].DefaultCellStyle.BackColor =
                 fm.MarkedUnavailable
                     ? DarkColors.DGV_UnavailableColorLight

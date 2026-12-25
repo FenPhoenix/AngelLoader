@@ -36,7 +36,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.Globalization;
@@ -266,20 +265,6 @@ public sealed partial class MainForm : DarkFormBase,
 
     private async void Test3Button_Click(object? sender, EventArgs e)
     {
-        if (FMsDGV.TryGetSelectedBandEnumerator(out IEnumerable? enumerator))
-        {
-            Stopwatch sw = Stopwatch.StartNew();
-
-            foreach (int item in enumerator)
-            {
-                //FanMission fm = FMsDGV.GetFMFromIndex(item);
-                //Trace.WriteLine(FMsDGV.GetFMFromIndex(item).GetId());
-            }
-
-            sw.Stop();
-            Trace.WriteLine(sw.Elapsed);
-        }
-
 #if false
         // @MGV: Remove test code when done
 
