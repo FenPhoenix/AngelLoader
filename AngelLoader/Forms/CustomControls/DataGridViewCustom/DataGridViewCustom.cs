@@ -102,6 +102,8 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
         {
             if (_selectedBandIndexes_IsInt != false &&
                 _selectedBandIndexes_FieldInfo != null &&
+                // The field is not readonly, so even though it isn't ever assigned outside of the constructor
+                // currently, in theory it could be, so we can't cache its value safely.
                 _selectedBandIndexes_FieldInfo.GetValue(this) is IEnumerable enumerable)
             {
                 /*
