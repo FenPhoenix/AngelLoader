@@ -109,8 +109,8 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
                 /*
                 As the field is a non-generic IEnumerable that doesn't specify its type, it could in theory be
                 something other than int. So do a one-time hacky thing to find out. If there are no items in the
-                enumerable, then we'll fail MoveNext() and return the enumerator, but that's fine since an empty
-                list enumeration is a no-op, so an item type mismatch won't matter.
+                enumerable, then the check will be skipped and we'll just return it, but an empty list is safe
+                since we can't hit any items in it.
                 */
                 if (_selectedBandIndexes_IsInt == null)
                 {
