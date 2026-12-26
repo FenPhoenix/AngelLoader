@@ -416,19 +416,29 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
 
         if (findNearest)
         {
+            /*
+            Handle the degenerate case where the FMs list is very large and the first half has just been filtered
+            out. In that case, if the FMs list was 25,000 long, we'd be searching through the first half (12,500)
+            and for each item doing a linear search through the filtered shown list (also 12,500), for a nasty
+            O(n2) situation.
+            */
+            Dictionary<int, int> shownIndexHash = new(FilterShownIndexList.Count);
+            for (int i = 0; i < FilterShownIndexList.Count; i++)
+            {
+                shownIndexHash[FilterShownIndexList[i]] = i;
+            }
+
             for (int i = 0; i < FMsViewList.Count; i++)
             {
                 if (FMsViewList[i].InstalledDir.EqualsI(installedName))
                 {
                     for (int j = i; j < FMsViewList.Count; j++)
                     {
-                        int index = FilterShownIndexList.IndexOf(j);
-                        if (index > -1) return index;
+                        if (shownIndexHash.TryGetValue(j, out int index)) return index;
                     }
                     for (int j = i; j > 0; j--)
                     {
-                        int index = FilterShownIndexList.IndexOf(j);
-                        if (index > -1) return index;
+                        if (shownIndexHash.TryGetValue(j, out int index)) return index;
                     }
                     break;
                 }
