@@ -22,8 +22,23 @@ namespace AngelLoader.Forms.CustomControls;
 
 public sealed partial class DataGridViewCustom : DataGridView, IDarkable
 {
-    #region Private fields
+    #region Selected band indexes
 
+    /*
+    Normally, to get the selected items, you would either get SelectedRows (which builds an entire list of row
+    objects every single time you call it), or else you would iterate the Rows collection and check each row's
+    Selected value. However, a Row object has a bunch of lazy init crap it has to run the first time it's pulled
+    out of the Rows array (which SelectedRows also does!), and so even though you're not allocating and copying
+    an entire other Row collection, you're still taking a massive performance hit. However, 99% of the time what
+    you actually want is just the selected indexes so you can look them up in the backing array of FanMission
+    objects, and you don't care about the Row objects at all. So, there's a private field that's a linked list
+    that stores the selected indexes at all times. Literally when you call SelectedRows all it does is allocate
+    a new Row collection and then iterate the entire selected index linked list, copying the Row at each index
+    in the Row object collection to the new collection. It does nothing else. So it's completely safe to just
+    directly access this linked list of indexes as it requires no allocation and has no per-item init either.
+    But of course... it's private. So we do some reflection crap to get at it, and get the obvious thing you
+    would want.
+    */
 
     private static readonly FieldInfo? _selectedBandIndexes_FieldInfo;
     private static bool? _selectedBandIndexes_IsInt;
@@ -139,6 +154,9 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
             return false;
         }
     }
+
+    #endregion
+
     private MainForm _owner = null!;
 
     private readonly Color DefaultRowBackColor;
@@ -147,10 +165,6 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
     private int _mouseDownOnHeader = -1;
 
     internal bool SuppressSelectionEvent;
-
-    #endregion
-
-    #region Public fields
 
     #region Sort
 
@@ -167,8 +181,6 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
 
     internal readonly Filter Filter = new();
     internal readonly ListFast<int> FilterShownIndexList = new(0);
-
-    #endregion
 
     #endregion
 
@@ -246,7 +258,7 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
 
         public IEnumerator<FanMission> GetEnumerator()
         {
-            foreach(int index in _indexes)
+            foreach (int index in _indexes)
             {
                 yield return _dgv.GetFMFromIndex(index);
             }
