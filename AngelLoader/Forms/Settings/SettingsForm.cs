@@ -696,7 +696,7 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
                     DriveMultithreadingLevel.ReadWrite => 3,
                     _ => 0,
                 };
-                comboBox.SelectedIndexChanged += ComboBox_SelectedIndexChanged;
+                comboBox.SelectedIndexChanged += IOThreading_MultithreadingLevelsComboBoxes_SelectedIndexChanged;
             }
             IOThreadingPage.IOThreadingLevelGroupBox.Size = IOThreadingPage.IOThreadingLevelGroupBox.Size with
             {
@@ -933,18 +933,17 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
         void ResetLanguages() => ret.Clear();
     }
 
-    private void ComboBox_SelectedIndexChanged(object? sender, EventArgs e)
+    private void IOThreading_MultithreadingLevelsComboBoxes_SelectedIndexChanged(object? sender, EventArgs e)
     {
-        if (sender is DarkComboBox { Tag: int index } comboBox)
+        if (sender is not DarkComboBox { Tag: int index } comboBox) return;
+
+        IOThreadingLevelDriveDataSections[index].MultithreadingLevel = comboBox.SelectedIndex switch
         {
-            IOThreadingLevelDriveDataSections[index].MultithreadingLevel = comboBox.SelectedIndex switch
-            {
-                1 => DriveMultithreadingLevel.Single,
-                2 => DriveMultithreadingLevel.Read,
-                3 => DriveMultithreadingLevel.ReadWrite,
-                _ => DriveMultithreadingLevel.Auto,
-            };
-        }
+            1 => DriveMultithreadingLevel.Single,
+            2 => DriveMultithreadingLevel.Read,
+            3 => DriveMultithreadingLevel.ReadWrite,
+            _ => DriveMultithreadingLevel.Auto,
+        };
     }
 
     protected override void OnLoad(EventArgs e)
@@ -1675,18 +1674,17 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
     {
         if (EventsDisabled > 0) return;
 
-        if (sender is not DarkRadioButtonCustom s) return;
-        if (!s.Checked) return;
+        if (sender is not DarkRadioButtonCustom { Checked: true } radioButton) return;
 
         using (new DisableEvents(this))
         {
             foreach (var pageControl in PageControls)
             {
-                if (s != pageControl.Button) pageControl.Button.Checked = false;
+                if (radioButton != pageControl.Button) pageControl.Button.Checked = false;
             }
         }
 
-        ShowPage(Array.FindIndex(PageControls, x => x.Button == s));
+        ShowPage(Array.FindIndex(PageControls, x => x.Button == radioButton));
     }
 
     private void ShowPage(int index, bool initialCall = false)
@@ -1798,7 +1796,7 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
 
     private void BackupPathTextBox_Leave(object? sender, EventArgs e)
     {
-        if (sender is not DarkTextBox textBox) return;
+        DarkTextBox textBox = PathsPage.BackupPathTextBox;
         ShowPathError(textBox, BackupPathInvalid_Settings(textBox.Text, GameExeTextBoxes));
     }
 
@@ -1969,8 +1967,7 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
     private void VisualThemeRadioButtons_CheckedChanged(object? sender, EventArgs e)
     {
         if (EventsDisabled > 0) return;
-        if (sender is not DarkRadioButton button) return;
-        if (!button.Checked) return;
+        if (sender is not DarkRadioButton { Checked: true } button) return;
 
         VisualTheme theme =
             button == AppearancePage.DarkThemeRadioButton ? VisualTheme.Dark :

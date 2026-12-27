@@ -1,8 +1,13 @@
 ﻿using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Globalization;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 using AngelLoader.DataClasses;
@@ -17,7 +22,140 @@ namespace AngelLoader.Forms.CustomControls;
 
 public sealed partial class DataGridViewCustom : DataGridView, IDarkable
 {
-    #region Private fields
+    #region Selected band indexes
+
+    /*
+    Normally, to get the selected items, you would either get SelectedRows (which builds an entire list of row
+    objects every single time you call it), or else you would iterate the Rows collection and check each row's
+    Selected value. However, a Row object has a bunch of lazy init crap it has to run the first time it's pulled
+    out of the Rows array (which SelectedRows also does!), and so even though you're not allocating and copying
+    an entire other Row collection, you're still taking a massive performance hit. However, 99% of the time what
+    you actually want is just the selected indexes so you can look them up in the backing array of FanMission
+    objects, and you don't care about the Row objects at all. So, there's a private field that's a linked list
+    that stores the selected indexes at all times. Literally when you call SelectedRows all it does is allocate
+    a new Row collection and then iterate the entire selected index linked list, copying the Row at each index
+    in the Row object collection to the new collection. It does nothing else. So it's completely safe to just
+    directly access this linked list of indexes as it requires no allocation and has no per-item init either.
+    But of course... it's private. So we do some reflection crap to get at it, and get the obvious thing you
+    would want.
+    */
+
+    private static readonly FieldInfo? _selectedBandIndexes_FieldInfo;
+    private static bool? _selectedBandIndexes_IsInt;
+
+    static DataGridViewCustom()
+    {
+        try
+        {
+            _selectedBandIndexes_FieldInfo =
+                typeof(DataGridView)
+                .GetField(
+                    WinFormsReflection.DGV_SelectedBandIndexesFieldName,
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+
+            /*
+            The internal DataGridView code checks if the enumerator is disposable. In this case it's not, but if
+            it was, we wouldn't really know if disposing it ourselves would mess up the internals by putting
+            things in a state they're not supposed to be in, so if it's disposable then just fail and call it a
+            day.
+            */
+            if (_selectedBandIndexes_FieldInfo != null)
+            {
+                Type? _selectedBandIndexes_FieldType = _selectedBandIndexes_FieldInfo.FieldType;
+                if (_selectedBandIndexes_FieldType != null)
+                {
+                    object? instance = Activator.CreateInstance(
+                        type: _selectedBandIndexes_FieldType,
+                        bindingAttr: BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
+                        binder: null,
+                        args: new object[] { },
+                        culture: CultureInfo.InvariantCulture);
+
+                    if (instance is IEnumerable enumerableInstance)
+                    {
+                        IEnumerable<MethodInfo>? enumerableClassMethods =
+                            enumerableInstance
+                            .GetType()
+                            .GetRuntimeMethods();
+
+                        if (enumerableClassMethods != null)
+                        {
+                            MethodInfo? getEnumeratorMethodInfo =
+                                enumerableClassMethods.FirstOrDefault(
+                                    x => x.Name == "GetEnumerator" ||
+                                    x.Name.EndsWith(".GetEnumerator"));
+
+                            if (getEnumeratorMethodInfo != null)
+                            {
+                                object? enumeratorInstance = getEnumeratorMethodInfo
+                                    .Invoke(enumerableInstance, new object[] { });
+
+                                if (enumeratorInstance is IDisposable disposable)
+                                {
+                                    disposable.Dispose();
+                                    _selectedBandIndexes_FieldInfo = null;
+                                    _selectedBandIndexes_IsInt = false;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        catch
+        {
+            _selectedBandIndexes_FieldInfo = null;
+            _selectedBandIndexes_IsInt = false;
+        }
+    }
+
+    // It's a non-generic IEnumerable, not an IEnumerable<int>, but we check if its items are int before returning
+    // true, so we can just call the type int in foreach loops and it will work.
+    internal bool TryGetSelectedIndexEnumerable([NotNullWhen(true)] out IEnumerable? result)
+    {
+        try
+        {
+            if (_selectedBandIndexes_IsInt != false &&
+                _selectedBandIndexes_FieldInfo != null &&
+                // The field is not readonly, so even though it isn't ever assigned outside of the constructor
+                // currently, in theory it could be, so we can't cache its value safely.
+                _selectedBandIndexes_FieldInfo.GetValue(this) is IEnumerable enumerable)
+            {
+                /*
+                As the field is a non-generic IEnumerable that doesn't specify its type, it could in theory be
+                something other than int. So do a one-time hacky thing to find out. If there are no items in the
+                enumerable, then the check will be skipped and we'll just return it, but an empty list is safe
+                since we can't hit any items in it.
+                */
+                if (_selectedBandIndexes_IsInt == null)
+                {
+                    foreach (object? item in enumerable)
+                    {
+                        _selectedBandIndexes_IsInt = item is int;
+                        if (_selectedBandIndexes_IsInt == false)
+                        {
+                            result = null;
+                            return false;
+                        }
+                        break;
+                    }
+                }
+
+                result = enumerable;
+                return true;
+            }
+
+            result = null;
+            return false;
+        }
+        catch
+        {
+            result = null;
+            return false;
+        }
+    }
+
+    #endregion
 
     private MainForm _owner = null!;
 
@@ -27,10 +165,6 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
     private int _mouseDownOnHeader = -1;
 
     internal bool SuppressSelectionEvent;
-
-    #endregion
-
-    #region Public fields
 
     #region Sort
 
@@ -47,8 +181,6 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
 
     internal readonly Filter Filter = new();
     internal readonly ListFast<int> FilterShownIndexList = new(0);
-
-    #endregion
 
     #endregion
 
@@ -115,12 +247,64 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
         return GetFMFromIndex(MainSelectedRow!.Index);
     }
 
+    internal readonly struct FanMissionEnumerable : IEnumerable<FanMission>
+    {
+        private readonly DataGridViewCustom _dgv;
+        private readonly IEnumerable _indexes;
+
+        public FanMissionEnumerable(DataGridViewCustom dgv, IEnumerable indexes)
+        {
+            _indexes = indexes;
+            _dgv = dgv;
+        }
+
+        public IEnumerator<FanMission> GetEnumerator()
+        {
+            foreach (int index in _indexes)
+            {
+                yield return _dgv.GetFMFromIndex(index);
+            }
+        }
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+    }
+
+    internal IEnumerable<FanMission> GetSelectedFMs_Enumerable()
+    {
+        return TryGetSelectedIndexEnumerable(out IEnumerable? indexes)
+            ? new FanMissionEnumerable(this, indexes)
+            : GetSelectedFMs_Slow();
+    }
+
     /// <summary>
     /// Order is not guaranteed. Seems to be in reverse order currently but who knows. Use <see cref="GetSelectedFMs_InOrder"/>
     /// if you need them in visual order.
     /// </summary>
     /// <returns></returns>
     internal FanMission[] GetSelectedFMs()
+    {
+        if (TryGetSelectedIndexEnumerable(out IEnumerable? indexes))
+        {
+            int selectedRowCount = GetRowSelectedCount();
+
+            FanMission[] ret = new FanMission[selectedRowCount];
+
+            int i = 0;
+            foreach (int index in indexes)
+            {
+                ret[i] = GetFMFromIndex(index);
+                i++;
+            }
+
+            return ret;
+        }
+        else
+        {
+            return GetSelectedFMs_Slow();
+        }
+    }
+
+    private FanMission[] GetSelectedFMs_Slow()
     {
         DataGridViewSelectedRowCollection selRows = SelectedRows;
         FanMission[] ret = new FanMission[selRows.Count];
@@ -134,12 +318,25 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
 
     private DataGridViewRow[] GetOrderedRowsArray()
     {
-        // Why. Why would Microsoft have all these infuriatingly stupid custom list types.
-        // DataGridViewSelectedRowCollection?! Not even a row collection, but a _SELECTED_ row collection.
-        // Jesus christ is that really necessary? And it has no sort methods either because it's custom, so
-        // it's copy with Cast and then copy with OrderBy and then copy to Array and then copy that to another
-        // array of actual FM objects. Hooray. We've got a garbage collector so who cares right?
+        // DataGridViewSelectedRowCollection has no sort methods, so let's munge it around ten thousand times
+        // until something usable comes out the other end.
         return SelectedRows.Cast<DataGridViewRow>().OrderBy(static x => x.Index).ToArray();
+    }
+
+    private int[] GetOrderedRowIndexesArray(IEnumerable indexes, int count)
+    {
+        int[] ret = new int[count];
+
+        int i = 0;
+        foreach (int index in indexes)
+        {
+            ret[i] = index;
+            i++;
+        }
+
+        Array.Sort(ret);
+
+        return ret;
     }
 
     /// <summary>
@@ -148,15 +345,32 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
     /// <returns></returns>
     internal FanMission[] GetSelectedFMs_InOrder()
     {
-        DataGridViewRow[] selRows = GetOrderedRowsArray();
-
-        FanMission[] ret = new FanMission[selRows.Length];
-        for (int i = 0; i < selRows.Length; i++)
+        if (TryGetSelectedIndexEnumerable(out IEnumerable? indexes))
         {
-            ret[i] = GetFMFromIndex(selRows[i].Index);
-        }
+            int selectedRowCount = GetRowSelectedCount();
+            int[] sortedIndexes = GetOrderedRowIndexesArray(indexes, selectedRowCount);
 
-        return ret;
+            FanMission[] ret = new FanMission[selectedRowCount];
+
+            for (int i = 0; i < selectedRowCount; i++)
+            {
+                ret[i] = GetFMFromIndex(sortedIndexes[i]);
+            }
+
+            return ret;
+        }
+        else
+        {
+            DataGridViewRow[] selRows = GetOrderedRowsArray();
+
+            FanMission[] ret = new FanMission[selRows.Length];
+            for (int i = 0; i < selRows.Length; i++)
+            {
+                ret[i] = GetFMFromIndex(selRows[i].Index);
+            }
+
+            return ret;
+        }
     }
 
     /// <summary>
@@ -165,15 +379,32 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
     /// <returns></returns>
     internal ListFast<FanMission> GetSelectedFMs_InOrder_List()
     {
-        DataGridViewRow[] selRows = GetOrderedRowsArray();
-
-        ListFast<FanMission> ret = new(selRows.Length);
-        foreach (DataGridViewRow selRow in selRows)
+        if (TryGetSelectedIndexEnumerable(out IEnumerable? indexes))
         {
-            ret.AddFast(GetFMFromIndex(selRow.Index));
-        }
+            int selectedRowCount = GetRowSelectedCount();
+            int[] sortedIndexes = GetOrderedRowIndexesArray(indexes, selectedRowCount);
 
-        return ret;
+            ListFast<FanMission> ret = new(selectedRowCount);
+
+            for (int i = 0; i < selectedRowCount; i++)
+            {
+                ret.AddFast(GetFMFromIndex(sortedIndexes[i]));
+            }
+
+            return ret;
+        }
+        else
+        {
+            DataGridViewRow[] selRows = GetOrderedRowsArray();
+
+            ListFast<FanMission> ret = new(selRows.Length);
+            foreach (DataGridViewRow selRow in selRows)
+            {
+                ret.AddFast(GetFMFromIndex(selRow.Index));
+            }
+
+            return ret;
+        }
     }
 
     internal int GetIndexFromInstalledName(string installedName, bool findNearest, int defaultValue = 0)
@@ -187,19 +418,29 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
 
         if (findNearest)
         {
+            /*
+            Handle the degenerate case where the FMs list is very large and the first half has just been filtered
+            out. In that case, if the FMs list was 25,000 long, we'd be searching through the first half (12,500)
+            and for each item doing a linear search through the filtered shown list (also 12,500), for a nasty
+            O(n2) situation.
+            */
+            Dictionary<int, int> shownIndexHash = new(FilterShownIndexList.Count);
+            for (int i = 0; i < FilterShownIndexList.Count; i++)
+            {
+                shownIndexHash[FilterShownIndexList[i]] = i;
+            }
+
             for (int i = 0; i < FMsViewList.Count; i++)
             {
                 if (FMsViewList[i].InstalledDir.EqualsI(installedName))
                 {
                     for (int j = i; j < FMsViewList.Count; j++)
                     {
-                        int index = FilterShownIndexList.IndexOf(j);
-                        if (index > -1) return index;
+                        if (shownIndexHash.TryGetValue(j, out int index)) return index;
                     }
                     for (int j = i; j > 0; j--)
                     {
-                        int index = FilterShownIndexList.IndexOf(j);
-                        if (index > -1) return index;
+                        if (shownIndexHash.TryGetValue(j, out int index)) return index;
                     }
                     break;
                 }
@@ -276,7 +517,7 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
             using (new DisableZeroSelectCode(_owner))
             {
                 ClearSelection();
-                Rows[index].Selected = true;
+                SetSelectedRowCore(index, true);
             }
         }
         finally
@@ -362,10 +603,23 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
         // Crappy mitigation for losing horizontal scroll position, not perfect but better than nothing
         int origHSO = HorizontalScrollingOffset;
 
+        // Note: we need to do this null check here, otherwise we get an exception that doesn't get caught(!!!)
+        int columnIndexToSelect = FirstDisplayedCell?.ColumnIndex ?? 0;
+
         try
         {
-            // Note: we need to do this null check here, otherwise we get an exception that doesn't get caught(!!!)
-            SelectedRows[0].Cells[FirstDisplayedCell?.ColumnIndex ?? 0].Selected = true;
+            if (TryGetSelectedIndexEnumerable(out IEnumerable? indexes))
+            {
+                foreach (int index in indexes)
+                {
+                    SetSelectedCellCore(columnIndexToSelect, index, true);
+                    break;
+                }
+            }
+            else
+            {
+                SelectedRows[0].Cells[columnIndexToSelect].Selected = true;
+            }
         }
         catch
         {
@@ -483,7 +737,7 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
         try
         {
             if (suppressEvent) SuppressSelectionEvent = true;
-            Rows[index].Selected = selected;
+            SetSelectedRowCore(index, selected);
         }
         finally
         {
@@ -630,6 +884,9 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
         {
             FanMission fm = GetFMFromIndex(e.RowIndex);
 
+            // @DGV(OnRowPrePaint): We access Rows here, and it's called repeatedly, but since we're only going
+            // to be drawing a relatively small number of rows (as many as will fit on screen), it's not really
+            // a problem in practice.
             Rows[e.RowIndex].DefaultCellStyle.BackColor =
                 fm.MarkedUnavailable
                     ? DarkColors.DGV_UnavailableColorLight

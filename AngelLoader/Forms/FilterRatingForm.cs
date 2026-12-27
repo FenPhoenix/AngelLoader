@@ -62,7 +62,7 @@ public sealed partial class FilterRatingForm : DarkFormBase, IEventDisabler
 
     public override void RespondToSystemThemeChange() => SetThemeBase(Config.VisualTheme);
 
-    private void ResetButton_Click(object sender, EventArgs e)
+    private void ResetButton_Click(object? sender, EventArgs e)
     {
         using (new DisableEvents(this))
         {
@@ -71,7 +71,7 @@ public sealed partial class FilterRatingForm : DarkFormBase, IEventDisabler
         }
     }
 
-    private void ComboBoxes_SelectedIndexChanged(object sender, EventArgs e)
+    private void ComboBoxes_SelectedIndexChanged(object? sender, EventArgs e)
     {
         if (EventsDisabled > 0) return;
         if (ToComboBox.SelectedIndex < FromComboBox.SelectedIndex)

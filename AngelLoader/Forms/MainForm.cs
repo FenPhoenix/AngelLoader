@@ -38,6 +38,7 @@ Our current hack is nasty, but it does do what we want, is performant enough, an
 //#define HIDE_PERSONAL_CONTROLS
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
@@ -1513,7 +1514,7 @@ public sealed partial class MainForm : DarkFormBase,
             }
             else
             {
-                FMsDGV.Rows[index].Selected = true;
+                FMsDGV.SetRowSelected(index, true, false);
             }
             FMsDGV.SelectProperly();
             e.SuppressKeyPress = true;
@@ -1524,9 +1525,10 @@ public sealed partial class MainForm : DarkFormBase,
             if (!FMsDGV.RowSelected() || (!FMsDGV.Focused && !CursorOverControl(FMsDGV))) return;
 
             DataGridViewRow edgeRow = FMsDGV.Rows[home ? 0 : FMsDGV.RowCount - 1];
+            int edgeRowIndex = edgeRow.Index;
             try
             {
-                FMsDGV.FirstDisplayedScrollingRowIndex = edgeRow.Index;
+                FMsDGV.FirstDisplayedScrollingRowIndex = edgeRowIndex;
             }
             catch
             {
@@ -1540,11 +1542,11 @@ public sealed partial class MainForm : DarkFormBase,
                     try
                     {
                         DisableEvents.Open(this);
-                        for (int i = 0; i < FMsDGV.RowCount; i++)
+                        int rowCount = FMsDGV.RowCount;
+                        for (int i = 0; i < rowCount; i++)
                         {
-                            DataGridViewRow row = FMsDGV.Rows[i];
-                            if (row == edgeRow) continue;
-                            FMsDGV.SetRowSelected(row.Index, selected: false, suppressEvent: true);
+                            if (i == edgeRowIndex) continue;
+                            FMsDGV.SetRowSelected(i, selected: false, suppressEvent: true);
                         }
                     }
                     finally
@@ -1590,13 +1592,13 @@ public sealed partial class MainForm : DarkFormBase,
                         {
                             // ignore
                         }
-                        for (int i = 0; i < FMsDGV.RowCount; i++)
+                        int rowCount = FMsDGV.RowCount;
+                        for (int i = 0; i < rowCount; i++)
                         {
-                            DataGridViewRow row = FMsDGV.Rows[i];
                             bool sel = home
-                                ? row.Index <= mainSelectedRowIndex
-                                : row.Index >= mainSelectedRowIndex;
-                            FMsDGV.SetRowSelected(row.Index, selected: sel, suppressEvent: true);
+                                ? i <= mainSelectedRowIndex
+                                : i >= mainSelectedRowIndex;
+                            FMsDGV.SetRowSelected(i, selected: sel, suppressEvent: true);
                         }
                     }
                     else
@@ -2210,11 +2212,11 @@ public sealed partial class MainForm : DarkFormBase,
 
     internal async void GameFilterControlsMenuItems_Click(object? sender, EventArgs e)
     {
-        if (sender is not ToolStripMenuItemCustom s) return;
+        if (sender is not ToolStripMenuItemCustom menuItem) return;
 
-        if (!s.Checked && Lazy_GameFilterControlsMenu.GetCheckedStates().All(static x => !x))
+        if (!menuItem.Checked && Lazy_GameFilterControlsMenu.GetCheckedStates().All(static x => !x))
         {
-            s.Checked = true;
+            menuItem.Checked = true;
             return;
         }
 
@@ -2222,12 +2224,12 @@ public sealed partial class MainForm : DarkFormBase,
         {
             ToolStripButtonCustom button = GetObjectFromMenuItem(
                 Lazy_GameFilterControlsMenu.Menu,
-                s,
+                menuItem,
                 _filterByGameButtons,
                 SupportedGameCount);
 
-            button.Visible = s.Checked;
-            if (button.Checked && !s.Checked) button.Checked = false;
+            button.Visible = menuItem.Checked;
+            if (button.Checked && !menuItem.Checked) button.Checked = false;
 
             // We have to refresh manually because Checked change doesn't trigger the refresh, only Click
             await SortAndSetFilter(keepSelection: true);
@@ -2236,11 +2238,11 @@ public sealed partial class MainForm : DarkFormBase,
         {
             TabPage tab = GetObjectFromMenuItem(
                 Lazy_GameFilterControlsMenu.Menu,
-                s,
+                menuItem,
                 _gameTabs,
                 SupportedGameCount);
 
-            ShowGameTab(tab, s.Checked);
+            ShowGameTab(tab, menuItem.Checked);
         }
     }
 
@@ -2586,7 +2588,7 @@ public sealed partial class MainForm : DarkFormBase,
     {
         if (sender == FilterByReleaseDateButton || sender == FilterByLastPlayedButton)
         {
-            var button = (ToolStripButtonCustom)sender;
+            if (sender is not ToolStripButtonCustom button) return;
 
             bool lastPlayed = button == FilterByLastPlayedButton;
             DateTime? fromDate = lastPlayed ? FMsDGV.Filter.LastPlayedFrom : FMsDGV.Filter.ReleaseDateFrom;
@@ -2683,8 +2685,8 @@ public sealed partial class MainForm : DarkFormBase,
 
     internal void FMsListZoomButtons_Click(object? sender, EventArgs e)
     {
-        if (sender is not ToolStripButtonCustom s) return;
-        ZoomFMsDGVType zoomType = (ZoomFMsDGVType)Array.IndexOf(Lazy_FMsListZoomButtons.Buttons, s);
+        if (sender is not ToolStripButtonCustom menuItem) return;
+        ZoomFMsDGVType zoomType = (ZoomFMsDGVType)Array.IndexOf(Lazy_FMsListZoomButtons.Buttons, menuItem);
         ZoomFMsDGV(zoomType);
     }
 
@@ -2976,35 +2978,35 @@ public sealed partial class MainForm : DarkFormBase,
 
     internal async void FilterControlsMenuItems_Click(object? sender, EventArgs e)
     {
-        if (sender is not ToolStripMenuItemCustom s) return;
+        if (sender is not ToolStripMenuItemCustom menuItem) return;
 
         try
         {
             FilterBarFLP.SuspendDrawing();
 
-            Component[] filterItems = _hideableFilterControls[(int)s.Tag!];
+            Component[] filterItems = _hideableFilterControls[(int)menuItem.Tag!];
             foreach (Component filterItem in filterItems)
             {
                 switch (filterItem)
                 {
                     case Control control:
-                        control.Visible = s.Checked;
-                        if (control is TextBox textBox && !s.Checked)
+                        control.Visible = menuItem.Checked;
+                        if (control is TextBox textBox && !menuItem.Checked)
                         {
                             // Just let the normal event handle it
                             textBox.Clear();
                         }
                         break;
                     case ToolStripItem toolStripItem:
-                        toolStripItem.Visible = s.Checked;
-                        if (toolStripItem is ToolStripButton toolStripButton && !s.Checked)
+                        toolStripItem.Visible = menuItem.Checked;
+                        if (toolStripItem is ToolStripButton toolStripButton && !menuItem.Checked)
                         {
                             // Some buttons aren't just toggles but bring up windows, so we can't just call
                             // PerformClick() on them. So let's do like in the clear filters method but just
                             // for this one filter.
                             bool buttonWasChecked = toolStripButton.Checked;
                             toolStripButton.Checked = false;
-                            HideableFilterControls filterControl = (HideableFilterControls)s.Tag;
+                            HideableFilterControls filterControl = (HideableFilterControls)menuItem.Tag;
                             switch (filterControl)
                             {
                                 case HideableFilterControls.ReleaseDate:
@@ -3223,7 +3225,7 @@ public sealed partial class MainForm : DarkFormBase,
                 if (multiSelectedFMs != null)
                 {
                     HashSet<FanMission> hash = multiSelectedFMs.ToHashSet();
-                    DataGridViewRow? latestRow = null;
+                    int latestRowIndex = -1;
                     try
                     {
                         FMsDGV.SuppressSelectionEvent = true;
@@ -3232,13 +3234,13 @@ public sealed partial class MainForm : DarkFormBase,
                         {
                             if (hash.Contains(FMsDGV.GetFMFromIndex(i)))
                             {
-                                latestRow = FMsDGV.Rows[i];
-                                latestRow.Selected = true;
+                                latestRowIndex = i;
+                                FMsDGV.SetRowSelected(latestRowIndex, true, false);
                             }
                         }
 
                         // Match original behavior
-                        if (latestRow != null) FMsDGV.MainSelectedRow = latestRow;
+                        if (latestRowIndex > -1) FMsDGV.MainSelectedRow = FMsDGV.Rows[latestRowIndex];
                     }
                     finally
                     {
@@ -3339,11 +3341,11 @@ public sealed partial class MainForm : DarkFormBase,
 
     internal void FMTabsMenu_MenuItems_Click(object? sender, EventArgs e)
     {
-        if (sender is not ToolStripMenuItemCustom s) return;
+        if (sender is not ToolStripMenuItemCustom menuItem) return;
 
-        TabPage tab = GetObjectFromMenuItem(Lazy_FMTabsMenu.Menu, s, _fmTabPages, FMTabCount);
+        TabPage tab = GetObjectFromMenuItem(Lazy_FMTabsMenu.Menu, menuItem, _fmTabPages, FMTabCount);
 
-        WhichTabControl which = s.Owner is DarkContextMenu { Data: WhichTabControl dataWhich }
+        WhichTabControl which = menuItem.Owner is DarkContextMenu { Data: WhichTabControl dataWhich }
             ? dataWhich
             : WhichTabControl.Top;
 
@@ -3359,7 +3361,7 @@ public sealed partial class MainForm : DarkFormBase,
             explicitly run our custom ShowTab() method in order to keep the backing list synced. Otherwise, the
             tab order gets messed up.
             */
-            if (s.Checked)
+            if (menuItem.Checked)
             {
                 HideFMTab(which == WhichTabControl.Top ? WhichTabControl.Bottom : WhichTabControl.Top, tab);
                 ShowFMTab(which, tab);
@@ -3381,7 +3383,7 @@ public sealed partial class MainForm : DarkFormBase,
         }
         finally
         {
-            if (s.Checked)
+            if (menuItem.Checked)
             {
                 EverythingPanel.ResumeDrawingAndFocusControl(new Control?[] { tab, group.TabControl.SelectedTab });
             }
@@ -3635,17 +3637,62 @@ public sealed partial class MainForm : DarkFormBase,
 
     public ListFast<FanMission> GetSelectedFMs_InOrder_List() => FMsDGV.GetSelectedFMs_InOrder_List();
 
+    public SelectedFM? FindNearestUnselectedFM()
+    {
+        int rowCount = FMsDGV.RowCount;
+
+        if (rowCount <= 1) return null;
+
+        int mainSelectedRowIndex = GetMainSelectedRowIndex();
+
+        if (mainSelectedRowIndex == rowCount - 1)
+        {
+            return GetFMPosInfoFromIndex(mainSelectedRowIndex - 1);
+        }
+        else
+        {
+            // @DGV: This looks like a bunch of work, but it's <3ms worst case with the 25,000 set, while the
+            // degenerate case on the fallback path with the same set is over a second.
+            if (FMsDGV.TryGetSelectedIndexEnumerable(out IEnumerable? indexes))
+            {
+                HashSet<int> selectedIndexesHash = new(FMsDGV.GetRowSelectedCount());
+
+                foreach (int index in indexes)
+                {
+                    selectedIndexesHash.Add(index);
+                }
+
+                for (int i = mainSelectedRowIndex; i < rowCount; i++)
+                {
+                    if (!selectedIndexesHash.Contains(i))
+                    {
+                        return GetFMPosInfoFromIndex(i);
+                    }
+                }
+            }
+            else
+            {
+                for (int i = mainSelectedRowIndex; i < rowCount; i++)
+                {
+                    if (!FMsDGV.Rows[i].Selected)
+                    {
+                        return GetFMPosInfoFromIndex(i);
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
     public FanMission? GetFMFromIndex(int index) => FMsDGV.RowSelected() ? FMsDGV.GetFMFromIndex(index) : null;
 
-    public int GetMainSelectedRowIndex() => FMsDGV.RowSelected() ? FMsDGV.MainSelectedRow!.Index : -1;
+    private int GetMainSelectedRowIndex() => FMsDGV.RowSelected() ? FMsDGV.MainSelectedRow!.Index : -1;
 
     public SelectedFM? GetFMPosInfoFromIndex(int index) =>
         FMsDGV.RowCount == 0 || index < 0 || index >= FMsDGV.RowCount
             ? null
             : FMsDGV.GetFMPosInfoFromIndex(index);
-
-    public bool RowSelected(int index) => FMsDGV.RowCount > 0 && index > -1 && index < FMsDGV.RowCount &&
-                                          FMsDGV.Rows[index].Selected;
 
     public SelectedFM? GetMainSelectedFMPosInfo() => FMsDGV.RowSelected() ? FMsDGV.GetMainSelectedFMPosInfo() : null;
 
@@ -3710,11 +3757,25 @@ public sealed partial class MainForm : DarkFormBase,
 
             // Save previous selection
             int mainRowIndex = FMsDGV.MainSelectedRow?.Index ?? -1;
-            DataGridViewSelectedRowCollection selRows = FMsDGV.SelectedRows;
-            int[] selIndices = new int[selRows.Count];
-            for (int i = 0; i < selRows.Count; i++)
+            int[] selIndices = new int[FMsDGV.GetRowSelectedCount()];
+            // Still doing an array copy so it's not optimally efficient, but it's only a small amount slower
+            // than when none are selected, so it's good enough for now.
+            if (FMsDGV.TryGetSelectedIndexEnumerable(out IEnumerable? indexes))
             {
-                selIndices[i] = selRows[i].Index;
+                int i = 0;
+                foreach (int index in indexes)
+                {
+                    selIndices[i] = index;
+                    i++;
+                }
+            }
+            else
+            {
+                DataGridViewSelectedRowCollection selRows = FMsDGV.SelectedRows;
+                for (int i = 0; i < selRows.Count; i++)
+                {
+                    selIndices[i] = selRows[i].Index;
+                }
             }
 
             using (new DisableEvents(this))
@@ -4650,8 +4711,8 @@ public sealed partial class MainForm : DarkFormBase,
 
     internal async void PlayOriginalGameMenuItems_Click(object? sender, EventArgs e)
     {
-        if (sender is not ToolStripMenuItemCustom s) return;
-        GameIndex gameIndex = s.GameIndex;
+        if (sender is not ToolStripMenuItemCustom menuItem) return;
+        GameIndex gameIndex = menuItem.GameIndex;
 
         bool playMP = sender == Lazy_PlayOriginalGameMenu.Thief2MPMenuItem;
 
@@ -4660,8 +4721,8 @@ public sealed partial class MainForm : DarkFormBase,
 
     internal void PlayOriginalGameModMenuItems_Click(object? sender, EventArgs e)
     {
-        if (sender is not ToolStripMenuItemCustom s) return;
-        ShowPerGameModsWindow(s.GameIndex);
+        if (sender is not ToolStripMenuItemCustom menuItem) return;
+        ShowPerGameModsWindow(menuItem.GameIndex);
     }
 
     #endregion
@@ -4785,7 +4846,7 @@ public sealed partial class MainForm : DarkFormBase,
 
         // Crap-garbage code to loop through only once in case we have a large selection set
 
-        int selRowsCount = 0;
+        int selRowsCount = FMsDGV.GetRowSelectedCount();
 
         bool multiSelected;
         bool noneAreInstalled;
@@ -4809,6 +4870,14 @@ public sealed partial class MainForm : DarkFormBase,
             bool atLeastOnePinned = false;
             bool atLeastOneUnpinned = false;
 
+            // But we can skip all that crap down there if we've got the fast path available to us.
+            if (FMsDGV.TryGetSelectedIndexEnumerable(out IEnumerable? indexes))
+            {
+                foreach (int index in indexes)
+                {
+                    UpdateValues(FMsDGV.GetFMFromIndex(index));
+                }
+            }
             /*
             We iterate the whole list looking for selected FMs, rather than get SelectedRows every time.
             Drag-selecting the whole ~1694 list, profiling shows that doing the full-iteration way is
@@ -4824,10 +4893,9 @@ public sealed partial class MainForm : DarkFormBase,
             This whole stuff is business logic but it's the direct access of the DGV rows that prevents us from
             extracting it out without taking a large allocation hit.
             */
-            if (FMsDGV.GetRowSelectedCount() == 1)
+            else if (selRowsCount == 1)
             {
                 DataGridViewSelectedRowCollection selRows = FMsDGV.SelectedRows;
-                selRowsCount = selRows.Count;
 
                 for (int i = 0; i < selRowsCount; i++)
                 {
@@ -4839,12 +4907,17 @@ public sealed partial class MainForm : DarkFormBase,
                 DataGridViewRowCollection rows = FMsDGV.Rows;
                 int rowCount = rows.Count;
 
-                for (int i = 0; i < rowCount; i++)
+                // Stop when we've hit all selected rows. How much it helps depends on how many rows are selected
+                // and how close to the top the last selected row is. So there's cases where it doesn't help at
+                // all. Still, it's better than nothing.
+                for (int i = 0, selectedCount = 0; i < rowCount && selectedCount < selRowsCount; i++)
                 {
+                    // @PERF_TODO: Each DataGridViewRowCollection element has an initial wall of code it needs to
+                    // run when first accessed, and that's what makes this take forever on the first run only.
                     DataGridViewRow row = rows[i];
                     if (!row.Selected) continue;
 
-                    selRowsCount++;
+                    selectedCount++;
 
                     UpdateValues(FMsDGV.GetFMFromIndex(row.Index));
                 }
@@ -4855,14 +4928,12 @@ public sealed partial class MainForm : DarkFormBase,
             {
                 if (selectedFM.Installed) installedCount++;
                 if (selectedFM.MarkedUnavailable) markedUnavailableCount++;
-                if (selectedFM.Game == Game.TDM) gameIsTDMCount++;
-                if (selectedFM.Game.ConvertsToKnownAndSupported(out GameIndex gi))
+                Game selectedFMGame = selectedFM.Game;
+                if (selectedFMGame == Game.TDM) gameIsTDMCount++;
+                if (selectedFMGame.ConvertsToKnownAndSupported(out GameIndex gi))
                 {
                     knownAndSupportedCount++;
-                    if (GameIsDark(gi))
-                    {
-                        gameIsDarkCount++;
-                    }
+                    if (GameIsDark(gi)) gameIsDarkCount++;
                 }
 
                 if (!multiplePinnedStates)
@@ -5209,7 +5280,11 @@ public sealed partial class MainForm : DarkFormBase,
         SettingsButton.Enabled ? Images.Settings : Images.GetDisabledImage(Images.Settings),
         x: 10);
 
-    private void FMTabsMenuButton_Paint(object? sender, PaintEventArgs e) => Images.PaintHamburgerMenuButton_FMTabs((Button)sender!, e);
+    private void FMTabsMenuButtons_Paint(object? sender, PaintEventArgs e)
+    {
+        if (sender is not Button button) return;
+        Images.PaintHamburgerMenuButton_FMTabs(button, e);
+    }
 
     private void MainMenuButton_Paint(object? sender, PaintEventArgs e) => Images.PaintHamburgerMenuButton24(MainMenuButton, e);
 

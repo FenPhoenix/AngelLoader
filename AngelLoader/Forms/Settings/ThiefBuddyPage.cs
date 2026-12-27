@@ -14,8 +14,6 @@ public sealed partial class ThiefBuddyPage : UserControlCustom, Interfaces.ISett
 #endif
 
         TBHelpPictureBox.Image = Images.HelpSmall;
-
-        ThiefBuddyOptionsGroupBox.PaintCustom += ThiefBuddyOptionsGroupBox_PaintCustom;
     }
 
     private void ThiefBuddyOptionsGroupBox_PaintCustom(object? sender, PaintEventArgs e)

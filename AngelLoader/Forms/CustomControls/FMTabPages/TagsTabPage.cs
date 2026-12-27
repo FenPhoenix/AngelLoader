@@ -337,14 +337,14 @@ public sealed class TagsTabPage : Lazy_TabsBase
 
     private void AddTagMenuMiscItem_Click(object? sender, EventArgs e)
     {
-        if (sender is not ToolStripMenuItemWithBackingText s) return;
-        _page.AddTagTextBox.SetTextAndMoveCursorToEnd(s.BackingText);
+        if (sender is not ToolStripMenuItemWithBackingText menuItem) return;
+        _page.AddTagTextBox.SetTextAndMoveCursorToEnd(menuItem.BackingText);
     }
 
     private void AddTagMenuEmptyItem_Click(object? sender, EventArgs e)
     {
-        if (sender is not ToolStripMenuItemWithBackingText s) return;
-        _page.AddTagTextBox.SetTextAndMoveCursorToEnd(s.BackingText + " ");
+        if (sender is not ToolStripMenuItemWithBackingText menuItem) return;
+        _page.AddTagTextBox.SetTextAndMoveCursorToEnd(menuItem.BackingText + " ");
     }
 
     private void AddTagOperation(FanMission fm, string catAndTag)

@@ -133,7 +133,7 @@ public sealed partial class RTF_Visual_Test_Form : DarkFormBase, IWaitCursorSett
         }
     }
 
-    private void RTFFileComboBox_SelectedIndexChanged(object sender, EventArgs e)
+    private void RTFFileComboBox_SelectedIndexChanged(object? sender, EventArgs e)
     {
         RTFBox.LoadContent(RTFFileComboBox.SelectedItem.ToStringOrEmpty(), ReadmeType.RichText, null);
 
@@ -174,7 +174,7 @@ public sealed partial class RTF_Visual_Test_Form : DarkFormBase, IWaitCursorSett
         static int MsgAppNum(ref Message m) => m.WParam.ToInt32();
     }
 
-    private void RTFBox_VScroll(object sender, EventArgs e)
+    private void RTFBox_VScroll(object? sender, EventArgs e)
     {
         if (_broadcastEnabled)
         {
@@ -190,7 +190,7 @@ public sealed partial class RTF_Visual_Test_Form : DarkFormBase, IWaitCursorSett
             .ToForwardSlashes()
             .Replace("/", "___") + ".txt");
 
-    private void SaveButton_Click(object sender, EventArgs e)
+    private void SaveButton_Click(object? sender, EventArgs e)
     {
         Directory.CreateDirectory(SaveBaseDir);
         if (NotesTextBox.Text.IsWhiteSpace())
@@ -203,7 +203,7 @@ public sealed partial class RTF_Visual_Test_Form : DarkFormBase, IWaitCursorSett
         }
     }
 
-    private void RTF_Visual_Test_Form_FormClosing(object sender, FormClosingEventArgs e)
+    private void RTF_Visual_Test_Form_FormClosing(object? sender, FormClosingEventArgs e)
     {
         Directory.CreateDirectory(ConfigDir);
         File.WriteAllText(ConfigFile, RTFFileComboBox.SelectedIndex.ToStrInv());

@@ -186,12 +186,12 @@ public sealed partial class ModsControl : UserControlCustom, IEventDisabler
     {
         if (EventsDisabled > 0) return;
 
-        if (sender is not DarkCheckBox s) return;
+        if (sender is not DarkCheckBox checkBox) return;
 
-        int checkBoxIndex = Array.IndexOf(_checkBoxes, s, 0, CheckItems.Length);
+        int checkBoxIndex = Array.IndexOf(_checkBoxes, checkBox, 0, CheckItems.Length);
         if (checkBoxIndex == -1) return;
 
-        CheckItems[checkBoxIndex].Checked = s.Checked;
+        CheckItems[checkBoxIndex].Checked = checkBox.Checked;
 
         UpdateDisabledMods();
     }
@@ -397,7 +397,7 @@ public sealed partial class ModsControl : UserControlCustom, IEventDisabler
         CheckItems[index].Checked = value;
     }
 
-    private void EnableAllButton_Click(object sender, EventArgs e)
+    private void EnableAllButton_Click(object? sender, EventArgs e)
     {
         using (new DisableEvents(this))
         {
@@ -410,7 +410,7 @@ public sealed partial class ModsControl : UserControlCustom, IEventDisabler
         UpdateDisabledMods();
     }
 
-    private void DisableNonImportantButton_Click(object sender, EventArgs e)
+    private void DisableNonImportantButton_Click(object? sender, EventArgs e)
     {
         using (new DisableEvents(this))
         {
@@ -448,7 +448,7 @@ public sealed partial class ModsControl : UserControlCustom, IEventDisabler
         DisabledModsUpdated?.Invoke(CheckList, EventArgs.Empty);
     }
 
-    private void ShowImportantCheckBox_CheckedChanged(object sender, EventArgs e)
+    private void ShowImportantCheckBox_CheckedChanged(object? sender, EventArgs e)
     {
         if (EventsDisabled > 0) return;
 
@@ -470,13 +470,13 @@ public sealed partial class ModsControl : UserControlCustom, IEventDisabler
         CheckList.Refresh();
     }
 
-    private void DisabledModsTextBox_TextChanged(object sender, EventArgs e)
+    private void DisabledModsTextBox_TextChanged(object? sender, EventArgs e)
     {
         if (EventsDisabled > 0) return;
         DisabledModsTextBoxTextChanged?.Invoke(DisabledModsTextBox, e);
     }
 
-    private void DisabledModsTextBox_KeyDown(object sender, KeyEventArgs e)
+    private void DisabledModsTextBox_KeyDown(object? sender, KeyEventArgs e)
     {
         if (e.KeyCode == Keys.Enter)
         {
@@ -484,7 +484,7 @@ public sealed partial class ModsControl : UserControlCustom, IEventDisabler
         }
     }
 
-    private void DisabledModsTextBox_Leave(object sender, EventArgs e)
+    private void DisabledModsTextBox_Leave(object? sender, EventArgs e)
     {
         Commit();
     }

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows.Forms;
@@ -237,7 +238,7 @@ internal sealed class Lazy_FMsDGV_FM_Menu : IDarkable
         foreach (ToolStripMenuItemCustom item in RatingMenu.Items)
         {
             item.Click += RatingMenuItems_Click;
-            item.CheckedChanged += RatingRCMenuItems_CheckedChanged;
+            item.CheckedChanged += RatingMenuItems_CheckedChanged;
         }
 
         for (int i = 0; i < FinishedOnMenu.Items.Count; i++)
@@ -790,9 +791,9 @@ internal sealed class Lazy_FMsDGV_FM_Menu : IDarkable
         if (sender is not ToolStripMenuItemWithBackingField<int> item) return;
         int rating = item.Field;
 
-        FanMission[] sFMs = _owner.FMsDGV.GetSelectedFMs();
-        if (sFMs.Length > 0)
+        if (_owner.FMsDGV.GetRowSelectedCount() > 0)
         {
+            IEnumerable<FanMission> sFMs = _owner.FMsDGV.GetSelectedFMs_Enumerable();
             foreach (FanMission sFM in sFMs)
             {
                 sFM.Rating = rating;
@@ -802,14 +803,13 @@ internal sealed class Lazy_FMsDGV_FM_Menu : IDarkable
         Ini.WriteFullFMDataIni();
     }
 
-    private void RatingRCMenuItems_CheckedChanged(object? sender, EventArgs e)
+    private void RatingMenuItems_CheckedChanged(object? sender, EventArgs e)
     {
-        if (sender is not ToolStripMenuItemCustom s) return;
-        if (!s.Checked) return;
+        if (sender is not ToolStripMenuItemCustom { Checked: true } menuItem) return;
 
         foreach (ToolStripMenuItemCustom item in RatingMenu.Items)
         {
-            if (item != s) item.Checked = false;
+            if (item != menuItem) item.Checked = false;
         }
     }
 
@@ -817,10 +817,10 @@ internal sealed class Lazy_FMsDGV_FM_Menu : IDarkable
     {
         if (sender is not ToolStripMenuItemCustom senderItem) return;
 
-        FanMission[] selFMs = _owner.FMsDGV.GetSelectedFMs();
+        int selFMsCount = _owner.FMsDGV.GetRowSelectedCount();
         FanMission mainFM = _owner.FMsDGV.GetMainSelectedFM();
 
-        if (selFMs.Length > 1 &&
+        if (selFMsCount > 1 &&
             senderItem == FinishedOnUnknownMenuItem &&
             FinishedOnUnknownMenuItem.Checked)
         {
@@ -860,6 +860,7 @@ internal sealed class Lazy_FMsDGV_FM_Menu : IDarkable
             }
         }
 
+        IEnumerable<FanMission> selFMs = _owner.FMsDGV.GetSelectedFMs_Enumerable();
         foreach (FanMission fm in selFMs)
         {
             if (fm == mainFM) continue;

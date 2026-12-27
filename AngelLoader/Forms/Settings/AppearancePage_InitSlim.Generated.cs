@@ -140,6 +140,7 @@ sealed partial class AppearancePage
         this.FMsListGroupBox.Size = new System.Drawing.Size(480, 688);
         this.FMsListGroupBox.TabIndex = 2;
         this.FMsListGroupBox.TabStop = false;
+        this.FMsListGroupBox.PaintCustom += new System.EventHandler<System.Windows.Forms.PaintEventArgs>(this.FMsListGroupBox_PaintCustom);
         // 
         // DateFormatRBPanel
         // 

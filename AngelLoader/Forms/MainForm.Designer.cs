@@ -893,7 +893,7 @@ sealed partial class MainForm
         this.TopFMTabsMenuButton.Name = "TopFMTabsMenuButton";
         this.TopFMTabsMenuButton.Size = new System.Drawing.Size(18, 20);
         this.TopFMTabsMenuButton.TabIndex = 13;
-        this.TopFMTabsMenuButton.PaintCustom += new System.EventHandler<System.Windows.Forms.PaintEventArgs>(this.FMTabsMenuButton_Paint);
+        this.TopFMTabsMenuButton.PaintCustom += new System.EventHandler<System.Windows.Forms.PaintEventArgs>(this.FMTabsMenuButtons_Paint);
         this.TopFMTabsMenuButton.Click += new System.EventHandler(this.TopFMTabsMenuButton_Click);
         // 
         // TopFMTabsCollapseButton
@@ -1174,7 +1174,7 @@ sealed partial class MainForm
         this.BottomFMTabsMenuButton.Name = "BottomFMTabsMenuButton";
         this.BottomFMTabsMenuButton.Size = new System.Drawing.Size(18, 20);
         this.BottomFMTabsMenuButton.TabIndex = 15;
-        this.BottomFMTabsMenuButton.PaintCustom += new System.EventHandler<System.Windows.Forms.PaintEventArgs>(this.FMTabsMenuButton_Paint);
+        this.BottomFMTabsMenuButton.PaintCustom += new System.EventHandler<System.Windows.Forms.PaintEventArgs>(this.FMTabsMenuButtons_Paint);
         this.BottomFMTabsMenuButton.Click += new System.EventHandler(this.BottomFMTabsMenuButton_Click);
         // 
         // BottomFMTabsCollapseButton

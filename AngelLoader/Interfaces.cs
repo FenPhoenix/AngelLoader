@@ -401,10 +401,6 @@ public interface IView : ISettingsChangeableView
 
     bool MultipleFMsSelected();
 
-    bool RowSelected(int index);
-
-    int GetMainSelectedRowIndex();
-
     #endregion
 
     #region Dialogs
@@ -478,4 +474,6 @@ public interface IView : ISettingsChangeableView
     void ShowUpdateNotification(bool show);
 
     void RefreshFMScreenshots(FanMission fm);
+
+    SelectedFM? FindNearestUnselectedFM();
 }

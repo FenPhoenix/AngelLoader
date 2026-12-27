@@ -12,8 +12,6 @@ public sealed partial class AppearancePage : UserControlCustom, Interfaces.ISett
 #else
         InitSlim();
 #endif
-
-        FMsListGroupBox.PaintCustom += FMsListGroupBox_PaintCustom;
     }
 
     public void SetVScrollPos(int value) => PagePanel.VerticalScroll.Value = value.Clamp(PagePanel.VerticalScroll.Minimum, PagePanel.VerticalScroll.Maximum);

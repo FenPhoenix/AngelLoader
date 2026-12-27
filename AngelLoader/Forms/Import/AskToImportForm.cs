@@ -64,7 +64,7 @@ public sealed partial class AskToImportForm : DarkFormBase
         DontImportButton.CenterH(this, clientSize: true);
     }
 
-    private void ImportButtons_Click(object sender, EventArgs e)
+    private void ImportButtons_Click(object? sender, EventArgs e)
     {
         SelectedImportType =
             sender == DarkLoaderButton ? ImportType.DarkLoader :
@@ -74,7 +74,7 @@ public sealed partial class AskToImportForm : DarkFormBase
         Close();
     }
 
-    private void DontImportButton_Click(object sender, EventArgs e)
+    private void DontImportButton_Click(object? sender, EventArgs e)
     {
         DialogResult = DialogResult.Cancel;
         Close();

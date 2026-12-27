@@ -19,7 +19,7 @@ public sealed partial class User_DL_ImportControls : UserControlCustom
 
     internal string DarkLoaderIniText => DarkLoaderIniTextBox.Text;
 
-    private void DarkLoaderIniBrowseButton_Click(object sender, EventArgs e)
+    private void DarkLoaderIniBrowseButton_Click(object? sender, EventArgs e)
     {
         using OpenFileDialog d = new();
         d.Title = LText.Importing.ChooseDarkLoaderIni_DialogTitle;
@@ -29,7 +29,7 @@ public sealed partial class User_DL_ImportControls : UserControlCustom
         DarkLoaderIniTextBox.Text = d.FileName;
     }
 
-    private void AutodetectCheckBox_CheckedChanged(object sender, EventArgs e)
+    private void AutodetectCheckBox_CheckedChanged(object? sender, EventArgs e)
     {
         DarkLoaderIniTextBox.ReadOnly = AutodetectCheckBox.Checked;
         DarkLoaderIniBrowseButton.Enabled = !AutodetectCheckBox.Checked;

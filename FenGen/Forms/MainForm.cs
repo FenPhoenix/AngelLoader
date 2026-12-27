@@ -13,13 +13,13 @@ public partial class MainForm : Form
     }
 
 #pragma warning disable 1998
-    private async void GenerateButton_Click(object sender, EventArgs e)
+    private async void GenerateButton_Click(object? sender, EventArgs e)
 #pragma warning restore 1998
     {
         Core.ReadArgsAndDoTasks();
     }
 
-    private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
+    private void MainForm_FormClosing(object? sender, FormClosingEventArgs e)
     {
         Environment.Exit(0);
     }

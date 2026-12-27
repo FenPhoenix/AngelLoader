@@ -144,9 +144,9 @@ internal static class TDMWatchers
         await RefreshIfAllowed(TDM_FileChanged.MissionInfo);
     }
 
-    private static void TdmFMsListChangedWatcher_Changed(object sender, FileSystemEventArgs e) => _MissionInfoFileTimer.Reset();
+    private static void TdmFMsListChangedWatcher_Changed(object? sender, FileSystemEventArgs e) => _MissionInfoFileTimer.Reset();
 
-    private static async void TDMSelectedFMWatcher_Changed(object sender, FileSystemEventArgs e)
+    private static async void TDMSelectedFMWatcher_Changed(object? sender, FileSystemEventArgs e)
     {
         if (Core.View == null!) return;
         ChangeTdmFmForPlayTimeTrackingIfRequired();

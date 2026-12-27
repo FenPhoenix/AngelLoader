@@ -1,4 +1,5 @@
-﻿using System.Drawing;
+﻿using System;
+using System.Drawing;
 using System.Windows.Forms;
 using JetBrains.Annotations;
 
@@ -175,7 +176,7 @@ internal sealed class Lazy_BottomTabControl : IDarkable, IOptionallyLazyTabContr
 
     private void TabControl_Selected(object? sender, TabControlEventArgs e) => Selected?.Invoke(_tabControl, e);
 
-    private void TabControl_VisibleChanged(object? sender, System.EventArgs e)
+    private void TabControl_VisibleChanged(object? sender, EventArgs e)
     {
         if (_tabControl is { Visible: true, SelectedTab: Lazy_TabsBase lazyTab } &&
             !_owner.BottomSplitContainer.FullScreen)

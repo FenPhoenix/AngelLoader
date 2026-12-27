@@ -47,6 +47,7 @@ sealed partial class ThiefBuddyPage
         this.ThiefBuddyOptionsGroupBox.Size = new System.Drawing.Size(424, 168);
         this.ThiefBuddyOptionsGroupBox.TabIndex = 0;
         this.ThiefBuddyOptionsGroupBox.TabStop = false;
+        this.ThiefBuddyOptionsGroupBox.PaintCustom += new System.EventHandler<System.Windows.Forms.PaintEventArgs>(this.ThiefBuddyOptionsGroupBox_PaintCustom);
         // 
         // TBInstallStatusLabel
         // 
