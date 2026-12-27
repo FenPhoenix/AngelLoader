@@ -4924,17 +4924,11 @@ public sealed partial class MainForm : DarkFormBase,
                 if (selectedFM.Installed) installedCount++;
                 if (selectedFM.MarkedUnavailable) markedUnavailableCount++;
                 Game selectedFMGame = selectedFM.Game;
-                if (selectedFMGame == Game.TDM)
-                {
-                    gameIsTDMCount++;
-                }
+                if (selectedFMGame == Game.TDM) gameIsTDMCount++;
                 if (selectedFMGame.ConvertsToKnownAndSupported(out GameIndex gi))
                 {
                     knownAndSupportedCount++;
-                    if (GameIsDark(gi))
-                    {
-                        gameIsDarkCount++;
-                    }
+                    if (GameIsDark(gi)) gameIsDarkCount++;
                 }
 
                 if (!multiplePinnedStates)
