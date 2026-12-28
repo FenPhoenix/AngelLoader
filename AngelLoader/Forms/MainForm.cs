@@ -333,6 +333,8 @@ public sealed partial class MainForm : DarkFormBase,
         base.WndProc(ref m);
     }
 
+    private bool _lastMouseMoveWasOverReadmeScrollBar;
+
     public bool PreFilterMessage(ref Message m)
     {
         const bool BlockMessage = true;
@@ -442,14 +444,37 @@ public sealed partial class MainForm : DarkFormBase,
         // NC = Non-Client, ie. the mouse was in a non-client area of the control
         else if (m.Msg is Native.WM_MOUSEMOVE or Native.WM_NCMOUSEMOVE)
         {
-            if (ModalDialogUp()) return PassMessageOn;
+            bool cursorOverReadmeScrollBar = false;
+            try
+            {
+                if (ModalDialogUp()) return PassMessageOn;
 
-            if (CursorOutsideAddTagsDropDownArea() || ViewBlocked) return BlockMessage;
+                if (CursorOutsideAddTagsDropDownArea() || ViewBlocked) return BlockMessage;
 
-            Control? control = Control.FromHandle(Native.WindowFromPoint(Cursor.Position));
-            if (control is ToolStripDropDown) return PassMessageOn;
+                Control? control = Control.FromHandle(Native.WindowFromPoint(Cursor.Position));
+                if (control is ToolStripDropDown) return PassMessageOn;
 
-            ShowReadmeControls(CursorOverReadmeArea());
+                /*
+                Calling this twice, once for full area and once for client only, is totally fine because it's
+                fractions of a millisecond to run. The "proper" way would be to get the scroll bar visible state
+                and area and all that, but no need.
+                */
+                bool cursorOverReadmeClientArea = CursorOverReadmeArea(fullArea: false);
+                cursorOverReadmeScrollBar = !cursorOverReadmeClientArea && CursorOverReadmeArea(fullArea: true);
+
+                ShowReadmeControls(cursorOverReadmeClientArea);
+
+                // Fix readme scrollbar not visually responding to mouse movement (changing its colors etc.)
+                // after having just hidden the readme controls.
+                if (cursorOverReadmeScrollBar && !_lastMouseMoveWasOverReadmeScrollBar)
+                {
+                    Native.SendMessageW(ReadmeRichTextBox.Handle, Native.WM_NCPAINT, 0, 0);
+                }
+            }
+            finally
+            {
+                _lastMouseMoveWasOverReadmeScrollBar = cursorOverReadmeScrollBar;
+            }
         }
         else if (m.Msg is
                  Native.WM_LBUTTONDOWN or Native.WM_NCLBUTTONDOWN or
@@ -5524,9 +5549,9 @@ public sealed partial class MainForm : DarkFormBase,
 
     #region Cursor over area detection
 
-    private bool CursorOverReadmeArea()
+    private bool CursorOverReadmeArea(bool fullArea = false)
     {
-        return ReadmeRichTextBox.Visible ? CursorOverControl(ReadmeRichTextBox) :
+        return ReadmeRichTextBox.Visible ? CursorOverControl(ReadmeRichTextBox, fullArea) :
             Lazy_ViewHTMLReadmeButton.Visible && CursorOverControl(ReadmeContainer);
     }
 
