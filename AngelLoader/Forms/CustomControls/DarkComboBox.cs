@@ -442,7 +442,7 @@ public class DarkComboBox : ComboBox, IDarkable, IUpdateRegion
     [PublicAPI]
     public void DoAutoSize(int rightPadding = 0)
     {
-        Native.COMBOBOXINFO cbInfo = new() { cbSize = Native.ComboboxInfoSize };
+        Native.COMBOBOXINFO cbInfo = new();
         Native.GetComboBoxInfo(Handle, ref cbInfo);
         Size = Size with { Width = cbInfo.rcButton.Width + GetLongestItemTextWidth() + rightPadding };
     }
@@ -458,7 +458,7 @@ public class DarkComboBox : ComboBox, IDarkable, IUpdateRegion
         }
         foreach (DarkComboBox comboBox in comboBoxes)
         {
-            Native.COMBOBOXINFO cbInfo = new() { cbSize = Native.ComboboxInfoSize };
+            Native.COMBOBOXINFO cbInfo = new();
             Native.GetComboBoxInfo(comboBox.Handle, ref cbInfo);
             comboBox.Size = comboBox.Size with { Width = cbInfo.rcButton.Width + finalWidth + rightPadding };
         }

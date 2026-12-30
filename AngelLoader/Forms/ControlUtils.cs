@@ -190,9 +190,7 @@ internal static class ControlUtils
 
     internal static Native.SCROLLINFO GetCurrentScrollInfo(nint handle, int direction)
     {
-        Native.SCROLLINFO si = new();
-        si.cbSize = (uint)Marshal.SizeOf(si);
-        si.fMask = (uint)Native.ScrollInfoMask.SIF_ALL;
+        Native.SCROLLINFO si = new() { fMask = (uint)Native.ScrollInfoMask.SIF_ALL };
         Native.GetScrollInfo(handle, direction, ref si);
         return si;
     }
@@ -257,8 +255,6 @@ internal static class ControlUtils
                 _
                     => throw new ArgumentOutOfRangeException(),
             };
-
-            sii.cbSize = (uint)Marshal.SizeOf(typeof(Native.SHSTOCKICONINFO));
 
             int result = Native.SHGetStockIconInfo(sysIcon, Native.SHGSI_ICON, ref sii);
             Marshal.ThrowExceptionForHR(result, new IntPtr(-1));
@@ -1112,7 +1108,7 @@ internal static class ControlUtils
 
         nint controlHandle = control.Handle;
 
-        Native.SCROLLBARINFO sbi_v = new() { cbSize = Marshal.SizeOf(typeof(Native.SCROLLBARINFO)) };
+        Native.SCROLLBARINFO sbi_v = new();
         Native.GetScrollBarInfo(controlHandle, Native.OBJID_VSCROLL, ref sbi_v);
 
         Rectangle sbr = sbi_v.rcScrollBar.ToRectangle();
