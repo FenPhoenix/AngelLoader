@@ -550,6 +550,7 @@ internal sealed class TagsFilter
 #endregion
 
 [FenGenEnumCount]
+[FenGenEnumumeratedArray]
 internal enum SettingsTab
 {
     Paths,

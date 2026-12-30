@@ -68,28 +68,13 @@ internal static partial class FMInstallAndPlay
 
     #region Private fields
 
-    private enum NewDarkArgument
+    private static readonly string[] _newDarkArguments = GetEnumeratedArray(new (NewDarkArgument, string)[NewDarkArgumentCount]
     {
-        force_windowed,
-        new_mantle,
-        legacy_32bit_txtpal,
-        postprocess,
-        enable_subtitles,
-    }
-    private static readonly int _newDarkArgumentCount = Enum.GetValues(typeof(NewDarkArgument)).Length;
-
-    private static readonly string[] _newDarkArguments = RunFunc(static () =>
-    {
-        string[] array = new string[_newDarkArgumentCount];
-        array[(int)NewDarkArgument.force_windowed] = "force_windowed";
-        array[(int)NewDarkArgument.new_mantle] = "new_mantle";
-        array[(int)NewDarkArgument.legacy_32bit_txtpal] = "legacy_32bit_txtpal";
-        array[(int)NewDarkArgument.postprocess] = "postprocess";
-        array[(int)NewDarkArgument.enable_subtitles] = "enable_subtitles";
-
-        AssertR(array.All(static x => x != null), nameof(_newDarkArguments) + " is missing at least one item");
-
-        return array;
+        (NewDarkArgument.force_windowed, "force_windowed"),
+        (NewDarkArgument.new_mantle, "new_mantle"),
+        (NewDarkArgument.legacy_32bit_txtpal, "legacy_32bit_txtpal"),
+        (NewDarkArgument.postprocess, "postprocess"),
+        (NewDarkArgument.enable_subtitles, "enable_subtitles"),
     });
 
     private enum InstallResultType

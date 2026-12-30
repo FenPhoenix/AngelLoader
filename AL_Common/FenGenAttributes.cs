@@ -361,6 +361,10 @@ public static class FenGenAttributes
     public sealed class FenGenEnumNamesAttribute : Attribute;
 
     [Conditional("compile_FenGen_attributes")]
+    [AttributeUsage(AttributeTargets.Enum)]
+    public sealed class FenGenEnumumeratedArrayAttribute : Attribute;
+
+    [Conditional("compile_FenGen_attributes")]
     [AttributeUsage(AttributeTargets.Class)]
     public sealed class FenGenEnumDataDestClassAttribute : Attribute;
 

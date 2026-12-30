@@ -152,7 +152,7 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
     public readonly ConfigData OutConfig;
     public bool AskForImport;
 
-    private void CreateButtonAndPage<T>(SettingsTab tab, out T Page) where T : Control, ISettingsPage, new()
+    private PageButtonAndPage CreateButtonAndPage<T>(SettingsTab tab, out T Page) where T : Control, ISettingsPage, new()
     {
         DarkRadioButtonCustom button = new();
 
@@ -166,7 +166,7 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
 
         Page = new T { Visible = false };
 
-        PageControls[(int)tab] = new PageButtonAndPage(button, Page);
+        return new PageButtonAndPage(button, Page);
     }
 
     private DarkRadioButtonCustom GetPageButton(SettingsTab tab) => PageControls[(int)tab].Button;
@@ -242,19 +242,16 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
 
         OutConfig = new ConfigData();
 
-        PageControls = new PageButtonAndPage[SettingsTabCount];
-
-        CreateButtonAndPage(SettingsTab.Paths, out PathsPage);
-        CreateButtonAndPage(SettingsTab.Appearance, out AppearancePage);
-        CreateButtonAndPage(SettingsTab.AudioFiles, out AudioFilesPage);
-        CreateButtonAndPage(SettingsTab.Other, out OtherPage);
-        CreateButtonAndPage(SettingsTab.ThiefBuddy, out ThiefBuddyPage);
-        CreateButtonAndPage(SettingsTab.Update, out UpdatePage);
-        CreateButtonAndPage(SettingsTab.IOThreading, out IOThreadingPage);
-
-        // IMPORTANT: If there exists a page field that isn't in the array, we'll get a non-compiling null error,
-        // but if we have a SettingsTab item but no field yet, then we need this to catch that (at runtime, unfortunately).
-        Utils.AssertR(PageControls.All(static x => x != null), nameof(PageControls) + " is missing at least one item");
+        PageControls = GetEnumeratedArray(new (SettingsTab, PageButtonAndPage)[SettingsTabCount]
+        {
+            (SettingsTab.Paths, CreateButtonAndPage(SettingsTab.Paths, out PathsPage)),
+            (SettingsTab.Appearance, CreateButtonAndPage(SettingsTab.Appearance, out AppearancePage)),
+            (SettingsTab.AudioFiles, CreateButtonAndPage(SettingsTab.AudioFiles, out AudioFilesPage)),
+            (SettingsTab.Other, CreateButtonAndPage(SettingsTab.Other, out OtherPage)),
+            (SettingsTab.ThiefBuddy, CreateButtonAndPage(SettingsTab.ThiefBuddy, out ThiefBuddyPage)),
+            (SettingsTab.Update, CreateButtonAndPage(SettingsTab.Update, out UpdatePage)),
+            (SettingsTab.IOThreading, CreateButtonAndPage(SettingsTab.IOThreading, out IOThreadingPage)),
+        });
 
         LangGroupBox = AppearancePage.LanguageGroupBox;
         LangComboBox = AppearancePage.LanguageComboBox;

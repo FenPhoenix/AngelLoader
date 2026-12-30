@@ -122,20 +122,15 @@ public static partial class Misc
     {
         internal static readonly string InitialSettings = "#initial_setup";
 
-        internal static readonly string[] SettingsPages = RunFunc(static () =>
+        internal static readonly string[] SettingsPages = GetEnumeratedArray(new (SettingsTab, string)[SettingsTabCount]
         {
-            string[] array = new string[SettingsTabCount];
-            array[(int)SettingsTab.Paths] = "#settings_paths_section";
-            array[(int)SettingsTab.Appearance] = "#settings_appearance_section";
-            array[(int)SettingsTab.AudioFiles] = "#settings_audio_files_section";
-            array[(int)SettingsTab.Other] = "#settings_other_section";
-            array[(int)SettingsTab.ThiefBuddy] = "#settings_thief_buddy_section";
-            array[(int)SettingsTab.Update] = "#settings_update_section";
-            array[(int)SettingsTab.IOThreading] = "#settings_io_threading_section";
-
-            Utils.AssertR(array.All(static x => x != null), nameof(SettingsPages) + " is missing at least one item");
-
-            return array;
+            (SettingsTab.Paths, "#settings_paths_section"),
+            (SettingsTab.Appearance, "#settings_appearance_section"),
+            (SettingsTab.AudioFiles, "#settings_audio_files_section"),
+            (SettingsTab.Other, "#settings_other_section"),
+            (SettingsTab.ThiefBuddy, "#settings_thief_buddy_section"),
+            (SettingsTab.Update, "#settings_update_section"),
+            (SettingsTab.IOThreading, "#settings_io_threading_section"),
         });
 
         internal static readonly string MainWindow = "#main_window";
