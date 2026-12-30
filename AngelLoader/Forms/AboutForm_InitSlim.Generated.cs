@@ -7,109 +7,111 @@ partial class AboutForm
     /// </summary>
     private void InitSlim()
     {
-        LogoPictureBox = new System.Windows.Forms.PictureBox();
-        VersionLabel = new CustomControls.DarkLabel();
-        GitHubLinkLabel = new CustomControls.DarkLinkLabel();
-        LicenseTextBox = new CustomControls.DarkTextBox();
-        OKButton = new CustomControls.StandardButton();
-        AngelLoaderUsesLabel = new CustomControls.DarkLabel();
-        LogoTextPictureBox = new System.Windows.Forms.PictureBox();
-        OK_FLP = new AngelLoader.Forms.CustomControls.FlowLayoutPanelCustom();
-        BuildDateLabel = new CustomControls.DarkLabel();
-        ((System.ComponentModel.ISupportInitialize)LogoPictureBox).BeginInit();
-        ((System.ComponentModel.ISupportInitialize)LogoTextPictureBox).BeginInit();
-        OK_FLP.SuspendLayout();
-        SuspendLayout();
+        this.LogoPictureBox = new System.Windows.Forms.PictureBox();
+        this.VersionLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
+        this.GitHubLinkLabel = new AngelLoader.Forms.CustomControls.DarkLinkLabel();
+        this.LicenseTextBox = new AngelLoader.Forms.CustomControls.DarkTextBox();
+        this.OKButton = new AngelLoader.Forms.CustomControls.StandardButton();
+        this.AngelLoaderUsesLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
+        this.LogoTextPictureBox = new System.Windows.Forms.PictureBox();
+        this.OK_FLP = new AngelLoader.Forms.CustomControls.FlowLayoutPanelCustom();
+        this.BuildDateLabel = new AngelLoader.Forms.CustomControls.DarkLabel();
+        ((System.ComponentModel.ISupportInitialize)(this.LogoPictureBox)).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)(this.LogoTextPictureBox)).BeginInit();
+        this.OK_FLP.SuspendLayout();
+        this.SuspendLayout();
         // 
         // LogoPictureBox
         // 
-        LogoPictureBox.Location = new System.Drawing.Point(16, 16);
-        LogoPictureBox.Size = new System.Drawing.Size(48, 48);
-        LogoPictureBox.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
+        this.LogoPictureBox.Location = new System.Drawing.Point(16, 16);
+        this.LogoPictureBox.Size = new System.Drawing.Size(48, 48);
+        this.LogoPictureBox.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
         // 
         // VersionLabel
         // 
-        VersionLabel.AutoSize = true;
-        VersionLabel.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0);
-        VersionLabel.Location = new System.Drawing.Point(352, 26);
+        this.VersionLabel.AutoSize = true;
+        this.VersionLabel.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+        this.VersionLabel.Location = new System.Drawing.Point(352, 26);
         // 
         // GitHubLinkLabel
         // 
-        GitHubLinkLabel.AutoSize = true;
-        GitHubLinkLabel.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0);
-        GitHubLinkLabel.Location = new System.Drawing.Point(72, 68);
-        GitHubLinkLabel.TabIndex = 3;
-        GitHubLinkLabel.TabStop = true;
-        GitHubLinkLabel.LinkClicked += LinkLabels_LinkClicked;
+        this.GitHubLinkLabel.AutoSize = true;
+        this.GitHubLinkLabel.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+        this.GitHubLinkLabel.Location = new System.Drawing.Point(72, 68);
+        this.GitHubLinkLabel.TabIndex = 3;
+        this.GitHubLinkLabel.TabStop = true;
+        this.GitHubLinkLabel.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.LinkLabels_LinkClicked);
         // 
         // LicenseTextBox
         // 
-        LicenseTextBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
-        LicenseTextBox.BackColor = System.Drawing.SystemColors.Window;
-        LicenseTextBox.DarkModeReadOnlyColorsAreDefault = true;
-        LicenseTextBox.Location = new System.Drawing.Point(32, 108);
-        LicenseTextBox.Multiline = true;
-        LicenseTextBox.ReadOnly = true;
-        LicenseTextBox.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-        LicenseTextBox.Size = new System.Drawing.Size(464, 240);
-        LicenseTextBox.TabIndex = 4;
+        this.LicenseTextBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+        | System.Windows.Forms.AnchorStyles.Right)));
+        this.LicenseTextBox.BackColor = System.Drawing.SystemColors.Window;
+        this.LicenseTextBox.DarkModeReadOnlyColorsAreDefault = true;
+        this.LicenseTextBox.Location = new System.Drawing.Point(32, 108);
+        this.LicenseTextBox.Multiline = true;
+        this.LicenseTextBox.ReadOnly = true;
+        this.LicenseTextBox.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
+        this.LicenseTextBox.Size = new System.Drawing.Size(464, 240);
+        this.LicenseTextBox.TabIndex = 4;
         // 
         // OKButton
         // 
-        OKButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-        OKButton.Margin = new System.Windows.Forms.Padding(3, 8, 9, 3);
-        OKButton.TabIndex = 0;
+        this.OKButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
+        this.OKButton.Margin = new System.Windows.Forms.Padding(3, 8, 9, 3);
+        this.OKButton.TabIndex = 0;
         // 
         // AngelLoaderUsesLabel
         // 
-        AngelLoaderUsesLabel.AutoSize = true;
-        AngelLoaderUsesLabel.Location = new System.Drawing.Point(32, 364);
+        this.AngelLoaderUsesLabel.AutoSize = true;
+        this.AngelLoaderUsesLabel.Location = new System.Drawing.Point(32, 364);
         // 
         // LogoTextPictureBox
         // 
-        LogoTextPictureBox.Location = new System.Drawing.Point(64, 16);
-        LogoTextPictureBox.Size = new System.Drawing.Size(290, 50);
+        this.LogoTextPictureBox.Location = new System.Drawing.Point(64, 16);
+        this.LogoTextPictureBox.Size = new System.Drawing.Size(290, 50);
         // 
         // OK_FLP
         // 
-        OK_FLP.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
-        OK_FLP.Controls.Add(OKButton);
-        OK_FLP.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
-        OK_FLP.Location = new System.Drawing.Point(0, 523);
-        OK_FLP.Size = new System.Drawing.Size(529, 40);
-        OK_FLP.TabIndex = 0;
+        this.OK_FLP.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)
+        | System.Windows.Forms.AnchorStyles.Right)));
+        this.OK_FLP.Controls.Add(this.OKButton);
+        this.OK_FLP.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
+        this.OK_FLP.Location = new System.Drawing.Point(0, 523);
+        this.OK_FLP.Size = new System.Drawing.Size(529, 40);
+        this.OK_FLP.TabIndex = 0;
         // 
         // BuildDateLabel
         // 
-        BuildDateLabel.AutoSize = true;
-        BuildDateLabel.Location = new System.Drawing.Point(352, 50);
+        this.BuildDateLabel.AutoSize = true;
+        this.BuildDateLabel.Location = new System.Drawing.Point(352, 50);
         // 
         // AboutForm
         // 
-        AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-        AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-        BackColor = System.Drawing.SystemColors.Window;
-        CancelButton = OKButton;
-        ClientSize = new System.Drawing.Size(529, 563);
-        Controls.Add(BuildDateLabel);
-        Controls.Add(VersionLabel);
-        Controls.Add(OK_FLP);
-        Controls.Add(LogoTextPictureBox);
-        Controls.Add(AngelLoaderUsesLabel);
-        Controls.Add(LicenseTextBox);
-        Controls.Add(GitHubLinkLabel);
-        Controls.Add(LogoPictureBox);
-        FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
-        MaximizeBox = false;
-        MinimizeBox = false;
-        StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
+        this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+        this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+        this.BackColor = System.Drawing.SystemColors.Window;
+        this.CancelButton = this.OKButton;
+        this.ClientSize = new System.Drawing.Size(529, 563);
+        this.Controls.Add(this.BuildDateLabel);
+        this.Controls.Add(this.VersionLabel);
+        this.Controls.Add(this.OK_FLP);
+        this.Controls.Add(this.LogoTextPictureBox);
+        this.Controls.Add(this.AngelLoaderUsesLabel);
+        this.Controls.Add(this.LicenseTextBox);
+        this.Controls.Add(this.GitHubLinkLabel);
+        this.Controls.Add(this.LogoPictureBox);
+        this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
+        this.MaximizeBox = false;
+        this.MinimizeBox = false;
+        this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
         // Hack to prevent slow first render on some forms if Text is blank
         this.Text = " ";
-        ((System.ComponentModel.ISupportInitialize)LogoPictureBox).EndInit();
-        ((System.ComponentModel.ISupportInitialize)LogoTextPictureBox).EndInit();
-        OK_FLP.ResumeLayout(false);
-        OK_FLP.PerformLayout();
-        ResumeLayout(false);
-        PerformLayout();
+        ((System.ComponentModel.ISupportInitialize)(this.LogoPictureBox)).EndInit();
+        ((System.ComponentModel.ISupportInitialize)(this.LogoTextPictureBox)).EndInit();
+        this.OK_FLP.ResumeLayout(false);
+        this.OK_FLP.PerformLayout();
+        this.ResumeLayout(false);
+        this.PerformLayout();
     }
 }

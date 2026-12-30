@@ -1,7 +1,6 @@
 ﻿using System;
 using System.ComponentModel;
 using System.Drawing;
-using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using AngelLoader.DataClasses;
 using AngelLoader.Forms.WinFormsNative;
@@ -9,7 +8,7 @@ using JetBrains.Annotations;
 
 namespace AngelLoader.Forms.CustomControls;
 
-public partial class DarkComboBox : ComboBox, IDarkable, IUpdateRegion
+public class DarkComboBox : ComboBox, IDarkable, IUpdateRegion
 {
     private const int _padding = 10;
 
@@ -443,8 +442,8 @@ public partial class DarkComboBox : ComboBox, IDarkable, IUpdateRegion
     [PublicAPI]
     public void DoAutoSize(int rightPadding = 0)
     {
-        COMBOBOXINFO cbInfo = new() { cbSize = _comboboxInfoSize };
-        GetComboBoxInfo(Handle, ref cbInfo);
+        Native.COMBOBOXINFO cbInfo = new() { cbSize = Native.ComboboxInfoSize };
+        Native.GetComboBoxInfo(Handle, ref cbInfo);
         Size = Size with { Width = cbInfo.rcButton.Width + GetLongestItemTextWidth() + rightPadding };
     }
 
@@ -459,29 +458,11 @@ public partial class DarkComboBox : ComboBox, IDarkable, IUpdateRegion
         }
         foreach (DarkComboBox comboBox in comboBoxes)
         {
-            COMBOBOXINFO cbInfo = new() { cbSize = _comboboxInfoSize };
-            GetComboBoxInfo(comboBox.Handle, ref cbInfo);
+            Native.COMBOBOXINFO cbInfo = new() { cbSize = Native.ComboboxInfoSize };
+            Native.GetComboBoxInfo(comboBox.Handle, ref cbInfo);
             comboBox.Size = comboBox.Size with { Width = cbInfo.rcButton.Width + finalWidth + rightPadding };
         }
     }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct COMBOBOXINFO
-    {
-        internal int cbSize;
-        internal Native.RECT rcItem;
-        internal Native.RECT rcButton;
-        internal int stateButton;
-        internal nint hwndCombo;
-        internal nint hwndItem;
-        internal nint hwndList;
-    }
-
-    private static readonly int _comboboxInfoSize = Marshal.SizeOf<COMBOBOXINFO>();
-
-    [LibraryImport("user32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool GetComboBoxInfo(nint hwnd, ref COMBOBOXINFO cbInfo);
 
     #endregion
 }

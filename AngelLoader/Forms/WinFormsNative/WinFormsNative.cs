@@ -95,7 +95,7 @@ internal static partial class Native
         public readonly int Y = y;
     }
 
-    #region Cursor
+    #region Cursor position
 
     public static Point ClientCursorPos(this Control c) => c.PointToClient(Cursor.Position);
 
@@ -267,6 +267,28 @@ internal static partial class Native
     internal const int AURL_ENABLEEMAILADDR = 2;
 
     #endregion
+
+    #endregion
+
+    #region ComboBox
+
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct COMBOBOXINFO
+    {
+        internal int cbSize;
+        internal RECT rcItem;
+        internal RECT rcButton;
+        internal int stateButton;
+        internal nint hwndCombo;
+        internal nint hwndItem;
+        internal nint hwndList;
+    }
+
+    internal static readonly int ComboboxInfoSize = Marshal.SizeOf<COMBOBOXINFO>();
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool GetComboBoxInfo(nint hwnd, ref COMBOBOXINFO cbInfo);
 
     #endregion
 
@@ -1038,7 +1060,7 @@ internal static partial class Native
 
     #endregion
 
-    #region Cursor
+    #region Cursor icon
 
     [PublicAPI]
     internal struct ICONINFO
