@@ -138,19 +138,16 @@ public static partial class Misc
         internal static readonly string ColumnHeaderContextMenu = "#column_header_context_menu";
         internal static readonly string FMContextMenu = "#fm_context_menu";
 
-#pragma warning disable IDE0300 // Simplify collection initialization
-        [SuppressMessage("ReSharper", "RedundantExplicitArraySize")]
-        private static readonly string[] FMTabs = new string[FMTabCount]
+        private static readonly string[] FMTabs = GetEnumeratedArray(new (FMTab, string)[FMTabCount]
         {
-            "#stats_tab",
-            "#edit_fm_tab",
-            "#comment_tab",
-            "#tags_tab",
-            "#patch_tab",
-            "#mods_tab",
-            "#screenshots_tab",
-        };
-#pragma warning restore IDE0300 // Simplify collection initialization
+            (FMTab.Statistics, "#stats_tab"),
+            (FMTab.EditFM, "#edit_fm_tab"),
+            (FMTab.Comment, "#comment_tab"),
+            (FMTab.Tags, "#tags_tab"),
+            (FMTab.Patch, "#patch_tab"),
+            (FMTab.Mods, "#mods_tab"),
+            (FMTab.Screenshots, "#screenshots_tab"),
+        });
 
         internal static string GetFMTab(FMTab fmTab) => FMTabs[(int)fmTab];
 
@@ -177,8 +174,20 @@ public static partial class Misc
         ColumnDefaultSortDirections[(int)Column.PlayTime] = SortDirection.Descending;
     }
 
-    internal static readonly ReadOnlyCollection<string> ValidDateFormats =
-        new(new[] { "", "d", "dd", "ddd", "dddd", "M", "MM", "MMM", "MMMM", "yy", "yyyy" });
+    internal static readonly string[] ValidDateFormats = new[]
+    {
+        "",
+        "d",
+        "dd",
+        "ddd",
+        "dddd",
+        "M",
+        "MM",
+        "MMM",
+        "MMMM",
+        "yy",
+        "yyyy"
+    };
 
     internal static readonly Action NullAction = static () => { };
 
@@ -220,14 +229,13 @@ public static partial class Misc
         internal const string DateCustomSeparator3 = "";
         internal const string DateCustomFormat4 = "";
 
-        [SuppressMessage("ReSharper", "RedundantExplicitArraySize")]
-        internal static readonly ReadOnlyCollection<string> WebSearchUrls = new(new string[SupportedGameCount]
+        public static readonly string[] WebSearchUrls = GetEnumeratedArray(new (GameIndex, string)[SupportedGameCount]
         {
-            "https://www.google.com/search?q=\"$TITLE$\" site:ttlg.com",
-            "https://www.google.com/search?q=\"$TITLE$\" site:ttlg.com",
-            "https://www.google.com/search?q=\"$TITLE$\" site:ttlg.com",
-            "https://www.google.com/search?q=\"$TITLE$\" site:systemshock.org",
-            "https://www.google.com/search?q=\"$TITLE$\" site:thedarkmod.com",
+            (GameIndex.Thief1, "https://www.google.com/search?q=\"$TITLE$\" site:ttlg.com"),
+            (GameIndex.Thief2, "https://www.google.com/search?q=\"$TITLE$\" site:ttlg.com"),
+            (GameIndex.Thief3, "https://www.google.com/search?q=\"$TITLE$\" site:ttlg.com"),
+            (GameIndex.SS2,    "https://www.google.com/search?q=\"$TITLE$\" site:systemshock.org"),
+            (GameIndex.TDM,    "https://www.google.com/search?q=\"$TITLE$\" site:thedarkmod.com"),
         });
 
         internal const uint DaysRecent = 15;
@@ -249,40 +257,42 @@ public static partial class Misc
     };
 
     // ReSharper disable once RedundantExplicitArraySize
-    public static readonly Func<string>[] FMTabTextLocalizedStrings = new Func<string>[FMTabCount]
+    public static readonly Func<string>[] FMTabTextLocalizedStrings = GetEnumeratedArray(new (FMTab, Func<string>)[FMTabCount]
     {
-        static () => LText.StatisticsTab.TabText,
-        static () => LText.EditFMTab.TabText,
-        static () => LText.CommentTab.TabText,
-        static () => LText.TagsTab.TabText,
-        static () => LText.PatchTab.TabText,
-        static () => LText.ModsTab.TabText,
-        static () => LText.ScreenshotsTab.TabText,
-    };
+        (FMTab.Statistics,  static () => LText.StatisticsTab.TabText),
+        (FMTab.EditFM,      static () => LText.EditFMTab.TabText),
+        (FMTab.Comment,     static () => LText.CommentTab.TabText),
+        (FMTab.Tags,        static () => LText.TagsTab.TabText),
+        (FMTab.Patch,       static () => LText.PatchTab.TabText),
+        (FMTab.Mods,        static () => LText.ModsTab.TabText),
+        (FMTab.Screenshots, static () => LText.ScreenshotsTab.TabText),
+    });
 
     // ReSharper disable once RedundantExplicitArraySize
-    public static readonly Func<string>[] ColumnLocalizedStrings = new Func<string>[ColumnCount]
+    public static readonly Func<string>[] ColumnLocalizedStrings = GetEnumeratedArray(new (Column, Func<string>)[ColumnCount]
     {
 #if DateAccTest
-        static () => "Date accuracy",
+        (Column.DateAccuracy, static () => "Date accuracy"),
 #endif
-        static () => LText.FMsList.GameColumn,
-        static () => LText.FMsList.InstalledColumn,
-        static () => LText.FMsList.MissionCountColumn,
-        static () => LText.FMsList.TitleColumn,
-        static () => LText.FMsList.ArchiveColumn,
-        static () => LText.FMsList.AuthorColumn,
-        static () => LText.FMsList.SizeColumn,
-        static () => LText.FMsList.RatingColumn,
-        static () => LText.FMsList.FinishedColumn,
-        static () => LText.FMsList.ReleaseDateColumn,
-        static () => LText.FMsList.LastPlayedColumn,
-        static () => LText.FMsList.DateAddedColumn,
-        static () => LText.FMsList.PlayTimeColumn,
-        static () => LText.FMsList.DisabledModsColumn,
-        static () => LText.FMsList.CommentColumn,
-    };
+        (Column.Game,         static () => LText.FMsList.GameColumn),
+        (Column.Installed,    static () => LText.FMsList.InstalledColumn),
+        (Column.MissionCount, static () => LText.FMsList.MissionCountColumn),
+        (Column.Title,        static () => LText.FMsList.TitleColumn),
+        (Column.Archive,      static () => LText.FMsList.ArchiveColumn),
+        (Column.Author,       static () => LText.FMsList.AuthorColumn),
+        (Column.Size,         static () => LText.FMsList.SizeColumn),
+        (Column.Rating,       static () => LText.FMsList.RatingColumn),
+        (Column.Finished,     static () => LText.FMsList.FinishedColumn),
+        (Column.ReleaseDate,  static () => LText.FMsList.ReleaseDateColumn),
+        (Column.LastPlayed,   static () => LText.FMsList.LastPlayedColumn),
+        (Column.DateAdded,    static () => LText.FMsList.DateAddedColumn),
+        (Column.PlayTime,     static () => LText.FMsList.PlayTimeColumn),
+        (Column.DisabledMods, static () => LText.FMsList.DisabledModsColumn),
+        (Column.Comment,      static () => LText.FMsList.CommentColumn),
+    });
 
+    // CustomResources is flags, so we can't do an enumerated array here. But we don't really need to, as these
+    // should never change order for reasons anyway, so meh.
     // ReSharper disable once RedundantExplicitArraySize
     public static readonly Func<string>[] CustomResourceLocalizedStrings = new Func<string>[CustomResourcesCount - 1]
     {

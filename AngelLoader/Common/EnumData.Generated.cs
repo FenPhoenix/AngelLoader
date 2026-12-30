@@ -50,6 +50,28 @@ public static partial class Misc
         return retArray;
     }
 
+    internal static TValue[] GetEnumeratedArray<TValue>((Column, TValue)[] inArray)
+    {
+        TValue[] retArray = new TValue[inArray.Length];
+        for (int i = 0; i < inArray.Length; i++)
+        {
+            (Column key, TValue value) = inArray[i];
+            retArray[(int)key] = value;
+        }
+        return retArray;
+    }
+
+    internal static TValue[] GetEnumeratedArray<TValue>((FMTab, TValue)[] inArray)
+    {
+        TValue[] retArray = new TValue[inArray.Length];
+        for (int i = 0; i < inArray.Length; i++)
+        {
+            (FMTab key, TValue value) = inArray[i];
+            retArray[(int)key] = value;
+        }
+        return retArray;
+    }
+
     internal static TValue[] GetEnumeratedArray<TValue>((SettingsTab, TValue)[] inArray)
     {
         TValue[] retArray = new TValue[inArray.Length];

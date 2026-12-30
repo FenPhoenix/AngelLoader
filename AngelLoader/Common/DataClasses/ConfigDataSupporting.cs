@@ -124,6 +124,7 @@ public sealed class ColumnDataArray
 }
 
 [FenGenEnumCount]
+[FenGenEnumumeratedArray]
 public enum Column
 {
 #if DateAccTest
@@ -256,6 +257,7 @@ public enum ThreadablePathType
 
 // IMPORTANT(FM tabs enum): Do not rename members, they're used in the config file
 [FenGenEnumCount]
+[FenGenEnumumeratedArray]
 internal enum FMTab
 {
     Statistics,
