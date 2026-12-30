@@ -959,9 +959,9 @@ internal static class Import
         DictionaryI<FanMission> archivesDict = new();
         foreach (FanMission fm in FMDataIniList)
         {
-            if (!fm.Archive.IsEmpty() && !archivesDict.ContainsKey(fm.Archive))
+            if (!fm.Archive.IsEmpty())
             {
-                archivesDict[fm.Archive] = fm;
+                archivesDict.TryAdd(fm.Archive, fm);
             }
         }
 
@@ -1052,14 +1052,11 @@ internal static class Import
         DictionaryI<FanMission> instDirsDict = new();
         foreach (FanMission fm in FMDataIniList)
         {
-            if (!fm.Archive.IsEmpty() && !archivesDict.ContainsKey(fm.Archive))
+            if (!fm.Archive.IsEmpty())
             {
-                archivesDict[fm.Archive] = fm;
+                archivesDict.TryAdd(fm.Archive, fm);
             }
-            if (!instDirsDict.ContainsKey(fm.InstalledDir))
-            {
-                instDirsDict[fm.InstalledDir] = fm;
-            }
+            instDirsDict.TryAdd(fm.InstalledDir, fm);
         }
 
         foreach (FanMission importedFM in importedFMs)
@@ -1184,14 +1181,11 @@ internal static class Import
         DictionaryI<FanMission> instDirsDict = new();
         foreach (FanMission fm in FMDataIniList)
         {
-            if (!fm.Archive.IsEmpty() && !archivesDict.ContainsKey(fm.Archive))
+            if (!fm.Archive.IsEmpty())
             {
-                archivesDict[fm.Archive] = fm;
+                archivesDict.TryAdd(fm.Archive, fm);
             }
-            if (!instDirsDict.ContainsKey(fm.InstalledDir))
-            {
-                instDirsDict[fm.InstalledDir] = fm;
-            }
+            instDirsDict.TryAdd(fm.InstalledDir, fm);
         }
 
         foreach (FanMission importedFM in importedFMs)

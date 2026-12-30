@@ -181,4 +181,18 @@ public static partial class Common
 
         public TValue GetValueOrDefault(TKey key, TValue defaultValue) => dictionary.TryGetValue(key, out TValue? value) ? value : defaultValue;
     }
+
+    extension<TKey, TValue>(IDictionary<TKey, TValue> dictionary)
+    {
+        public bool TryAdd(TKey key, TValue value)
+        {
+            if (!dictionary.ContainsKey(key))
+            {
+                dictionary.Add(key, value);
+                return true;
+            }
+
+            return false;
+        }
+    }
 }

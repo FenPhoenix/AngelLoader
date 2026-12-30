@@ -50,9 +50,9 @@ internal static class FindFMs
                     {
                         string value = item.Key;
                         string key = value.ToInstDirNameFMSel(_instDirNameContext, true);
-                        if (!key.IsEmpty() && !value.IsEmpty() && !_archivesToInstDirNameFMSelTruncated.ContainsKey(key))
+                        if (!key.IsEmpty() && !value.IsEmpty())
                         {
-                            _archivesToInstDirNameFMSelTruncated.Add(key, value);
+                            _archivesToInstDirNameFMSelTruncated.TryAdd(key, value);
                         }
                     }
                 }
@@ -67,9 +67,9 @@ internal static class FindFMs
                     {
                         string value = item.Key;
                         string key = value.ToInstDirNameFMSel(_instDirNameContext, false);
-                        if (!key.IsEmpty() && !value.IsEmpty() && !_archivesToInstDirNameFMSelNotTruncated.ContainsKey(key))
+                        if (!key.IsEmpty() && !value.IsEmpty())
                         {
-                            _archivesToInstDirNameFMSelNotTruncated.Add(key, value);
+                            _archivesToInstDirNameFMSelNotTruncated.TryAdd(key, value);
                         }
                     }
                 }
@@ -86,9 +86,9 @@ internal static class FindFMs
                 {
                     string value = item.Key;
                     string key = value.ToInstDirNameNDL(_instDirNameContext, truncate: true);
-                    if (!key.IsEmpty() && !value.IsEmpty() && !_archivesToInstDirNameNDLTruncated.ContainsKey(key))
+                    if (!key.IsEmpty() && !value.IsEmpty())
                     {
-                        _archivesToInstDirNameNDLTruncated.Add(key, value);
+                        _archivesToInstDirNameNDLTruncated.TryAdd(key, value);
                     }
                 }
             }
@@ -105,9 +105,9 @@ internal static class FindFMs
                     string key = item.Key;
                     // ReSharper disable once InlineTemporaryVariable
                     string value = key;
-                    if (!key.IsEmpty() && !value.IsEmpty() && !_archives.ContainsKey(key))
+                    if (!key.IsEmpty() && !value.IsEmpty())
                     {
-                        _archives.Add(key, value);
+                        _archives.TryAdd(key, value);
                     }
                 }
             }
@@ -125,9 +125,9 @@ internal static class FindFMs
                     {
                         string value = FMDataIniList[i].Archive;
                         string key = value.ToInstDirNameFMSel(_instDirNameContext, truncate: true);
-                        if (!key.IsEmpty() && !value.IsEmpty() && !_archivesToInstDirNameFMSelTruncated_FromFMDataIniList.ContainsKey(key))
+                        if (!key.IsEmpty() && !value.IsEmpty())
                         {
-                            _archivesToInstDirNameFMSelTruncated_FromFMDataIniList.Add(key, value);
+                            _archivesToInstDirNameFMSelTruncated_FromFMDataIniList.TryAdd(key, value);
                         }
                     }
                 }
@@ -142,9 +142,9 @@ internal static class FindFMs
                     {
                         string value = FMDataIniList[i].Archive;
                         string key = value.ToInstDirNameFMSel(_instDirNameContext, truncate: false);
-                        if (!key.IsEmpty() && !value.IsEmpty() && !_archivesToInstDirNameFMSelNotTruncated_FromFMDataIniList.ContainsKey(key))
+                        if (!key.IsEmpty() && !value.IsEmpty())
                         {
-                            _archivesToInstDirNameFMSelNotTruncated_FromFMDataIniList.Add(key, value);
+                            _archivesToInstDirNameFMSelNotTruncated_FromFMDataIniList.TryAdd(key, value);
                         }
                     }
                 }
@@ -161,9 +161,9 @@ internal static class FindFMs
                 {
                     string value = FMDataIniList[i].Archive;
                     string key = value.ToInstDirNameNDL(_instDirNameContext, truncate: true);
-                    if (!key.IsEmpty() && !value.IsEmpty() && !_archivesToInstDirNameNDLTruncated_FromFMDataIniList.ContainsKey(key))
+                    if (!key.IsEmpty() && !value.IsEmpty())
                     {
-                        _archivesToInstDirNameNDLTruncated_FromFMDataIniList.Add(key, value);
+                        _archivesToInstDirNameNDLTruncated_FromFMDataIniList.TryAdd(key, value);
                     }
                 }
             }
@@ -179,9 +179,9 @@ internal static class FindFMs
                 {
                     string value = FMDataIniList[i].Archive;
                     string key = FMDataIniList[i].InstalledDir;
-                    if (!key.IsEmpty() && !value.IsEmpty() && !_installedDirs_FromFMDataIniList.ContainsKey(key))
+                    if (!key.IsEmpty() && !value.IsEmpty())
                     {
-                        _installedDirs_FromFMDataIniList.Add(key, value);
+                        _installedDirs_FromFMDataIniList.TryAdd(key, value);
                     }
                 }
             }
@@ -412,9 +412,9 @@ internal static class FindFMs
         for (int i = 0; i < fmDataIniListCount; i++)
         {
             FanMission fm = FMDataIniList[i];
-            if (!fm.InstalledDir.IsEmpty() && !fmDataIniInstDirDict.ContainsKey(fm.InstalledDir))
+            if (!fm.InstalledDir.IsEmpty())
             {
-                fmDataIniInstDirDict.Add(fm.InstalledDir, fm);
+                fmDataIniInstDirDict.TryAdd(fm.InstalledDir, fm);
             }
         }
 
@@ -637,9 +637,9 @@ internal static class FindFMs
                 for (int i = 0; i < FMDataIniList.Count; i++)
                 {
                     FanMission fm = FMDataIniList[i];
-                    if (!fm.Archive.IsEmpty() && !archivesDict.ContainsKey(fm.Archive))
+                    if (!fm.Archive.IsEmpty())
                     {
-                        archivesDict.Add(fm.Archive, fm);
+                        archivesDict.TryAdd(fm.Archive, fm);
                     }
                 }
             }
@@ -740,13 +740,13 @@ internal static class FindFMs
         for (int i = 0; i < fmDataIniListCount; i++)
         {
             FanMission fm = FMDataIniList[i];
-            if (fm.Archive.IsEmpty() && !fm.InstalledDir.IsEmpty() && !fmDataIniInstDirDict.ContainsKey(fm.InstalledDir))
+            if (fm.Archive.IsEmpty() && !fm.InstalledDir.IsEmpty())
             {
-                fmDataIniInstDirDict.Add(fm.InstalledDir, fm);
+                fmDataIniInstDirDict.TryAdd(fm.InstalledDir, fm);
             }
-            if (!fm.Archive.IsEmpty() && !fmDataIniArchiveDict.ContainsKey(fm.Archive))
+            if (!fm.Archive.IsEmpty())
             {
-                fmDataIniArchiveDict.Add(fm.Archive, fm);
+                fmDataIniArchiveDict.TryAdd(fm.Archive, fm);
             }
         }
 
