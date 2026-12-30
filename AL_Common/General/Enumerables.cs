@@ -644,12 +644,12 @@ public static partial class Common
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static T[] Cleared<T>(this T[] array)
     {
-        Array.Clear(array, 0, array.Length);
+        Array.Clear(array);
         return array;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void Clear<T>(this T[] array) => Array.Clear(array, 0, array.Length);
+    public static void Clear<T>(this T[] array) => Array.Clear(array);
 
     public static bool StartsWith(this byte[] first, byte[] second)
     {
