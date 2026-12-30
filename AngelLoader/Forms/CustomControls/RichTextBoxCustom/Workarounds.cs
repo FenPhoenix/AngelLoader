@@ -214,9 +214,9 @@ internal sealed partial class RichTextBoxCustom
                 hwnd: Handle,
                 fFlags: Native.ReaderModeFlags.VerticalOnly,
                 prc: rectPtr,
-                lParam: 0,
                 fFlags2: Marshal.GetFunctionPointerForDelegate<Native.TranslateDispatchCallbackDelegate>(TranslateDispatchCallback),
-                pfnScroll: Marshal.GetFunctionPointerForDelegate<Native.ReaderScrollCallbackDelegate>(ReaderScrollCallback)
+                pfnScroll: Marshal.GetFunctionPointerForDelegate<Native.ReaderScrollCallbackDelegate>(ReaderScrollCallback),
+                lParam: 0
             );
 
             Native.DoReaderMode(ref readerInfo);
