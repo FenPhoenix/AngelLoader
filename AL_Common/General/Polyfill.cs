@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -193,6 +194,54 @@ public static partial class Common
             }
 
             return false;
+        }
+    }
+}
+
+public static class FileSymLinkExtensions
+{
+    extension(File)
+    {
+        /// <summary>
+        /// Gets the target of the specified file link.
+        /// </summary>
+        /// <param name="linkPath">The path of the file link.</param>
+        /// <param name="returnFinalTarget"><see langword="true"/> to follow links to the final target; <see langword="false"/> to return the immediate next link.</param>
+        /// <returns>A <see cref="FileInfo"/> instance if <paramref name="linkPath"/> exists, independently if the target exists or not. <see langword="null"/> if <paramref name="linkPath"/> is not a link.</returns>
+        /// <exception cref="IOException">The file on <paramref name="linkPath"/> does not exist.
+        /// -or-
+        /// The link's file system entry type is inconsistent with that of its target.
+        /// -or-
+        /// Too many levels of symbolic links.</exception>
+        /// <remarks>When <paramref name="returnFinalTarget"/> is <see langword="true"/>, the maximum number of symbolic links that are followed are 40 on Unix and 63 on Windows.</remarks>
+        public static FileSystemInfo? ResolveLinkTarget(string linkPath, bool returnFinalTarget)
+        {
+            FileSystem_SymLink.VerifyValidPath(linkPath, nameof(linkPath));
+            return FileSystem_SymLink.ResolveLinkTarget(linkPath, returnFinalTarget, isDirectory: false);
+        }
+    }
+}
+
+public static class DirectorySymLinkExtensions
+{
+    extension(Directory)
+    {
+        /// <summary>
+        /// Gets the target of the specified directory link.
+        /// </summary>
+        /// <param name="linkPath">The path of the directory link.</param>
+        /// <param name="returnFinalTarget"><see langword="true"/> to follow links to the final target; <see langword="false"/> to return the immediate next link.</param>
+        /// <returns>A <see cref="DirectoryInfo"/> instance if <paramref name="linkPath"/> exists, independently if the target exists or not. <see langword="null"/> if <paramref name="linkPath"/> is not a link.</returns>
+        /// <exception cref="IOException">The directory on <paramref name="linkPath"/> does not exist.
+        /// -or-
+        /// The link's file system entry type is inconsistent with that of its target.
+        /// -or-
+        /// Too many levels of symbolic links.</exception>
+        /// <remarks>When <paramref name="returnFinalTarget"/> is <see langword="true"/>, the maximum number of symbolic links that are followed are 40 on Unix and 63 on Windows.</remarks>
+        public static FileSystemInfo? ResolveLinkTarget(string linkPath, bool returnFinalTarget)
+        {
+            FileSystem_SymLink.VerifyValidPath(linkPath, nameof(linkPath));
+            return FileSystem_SymLink.ResolveLinkTarget(linkPath, returnFinalTarget, isDirectory: true);
         }
     }
 }

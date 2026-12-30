@@ -410,7 +410,7 @@ internal static class DetectDriveData
                 }
             }
 
-            FileSystemInfo? fsi = Directory_ResolveLinkTarget(path, returnFinalTarget: true);
+            FileSystemInfo? fsi = Directory.ResolveLinkTarget(path, returnFinalTarget: true);
             if (fsi != null)
             {
                 path = fsi.FullName;
