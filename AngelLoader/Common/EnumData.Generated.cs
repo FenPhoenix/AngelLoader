@@ -8,9 +8,6 @@ namespace AngelLoader;
 public static partial class Misc
 {
     public const int ColumnCount = 15;
-    public const int HideableFilterControlsCount = 10;
-    public const int FMTabCount = 7;
-    public const int SettingsTabCount = 7;
     public static readonly string[] CustomResourcesNames =
     {
         "None",
@@ -27,4 +24,8 @@ public static partial class Misc
     };
     public const int CustomResourcesCount = 11;
     public const int DifficultyCount = 4;
+    public const int FMTabCount = 7;
+    public const int HideableFilterControlsCount = 10;
+    public const int NewDarkArgumentCount = 5;
+    public const int SettingsTabCount = 7;
 }

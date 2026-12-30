@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
-using System.Linq;
 using System.Windows.Forms;
 using AngelLoader.DataClasses;
 using AngelLoader.Properties;
@@ -889,8 +888,6 @@ public static class Images
 
     private static readonly PerGameImage[] _perGameImageGetters = RunFunc(static () =>
     {
-        PerGameImage[] ret = new PerGameImage[SupportedGameCount];
-
         // @GENGAMES (Images.InitPerGameImageGetters()) - Begin
         PerGameSizedImage t1Primary = new(large: Thief1_21, small: Thief1_16);
         PerGameSizedImage t1Secondary = new(large: Thief1_21_DGV, small: Thief1_16);
@@ -900,16 +897,15 @@ public static class Images
         PerGameSizedImage ss2 = new(large: Shock2_21, small: Shock2_16);
         PerGameSizedImage tdm = new(large: TDM_21, small: TDM_16);
 
-        ret[(int)GameIndex.Thief1] = new PerGameImage(t1Primary, t1Secondary);
-        ret[(int)GameIndex.Thief2] = new PerGameImage(t2, t2);
-        ret[(int)GameIndex.Thief3] = new PerGameImage(t3, t3);
-        ret[(int)GameIndex.SS2] = new PerGameImage(ss2, ss2);
-        ret[(int)GameIndex.TDM] = new PerGameImage(tdm, tdm);
+        return GetEnumeratedArray(new (int, PerGameImage)[SupportedGameCount]
+        {
+            ((int)GameIndex.Thief1, new PerGameImage(t1Primary, t1Secondary)),
+            ((int)GameIndex.Thief2, new PerGameImage(t2, t2)),
+            ((int)GameIndex.Thief3, new PerGameImage(t3, t3)),
+            ((int)GameIndex.SS2, new PerGameImage(ss2, ss2)),
+            ((int)GameIndex.TDM, new PerGameImage(tdm, tdm)),
+        });
         // @GENGAMES (Images.InitPerGameImageGetters()) - End
-
-        AssertR(ret.All(static x => x != null), nameof(_perGameImageGetters) + " is missing at least one item");
-
-        return ret;
     });
 
     public static PerGameImage GetPerGameImage(GameIndex gameIndex) => _perGameImageGetters[(int)gameIndex];

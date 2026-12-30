@@ -68,28 +68,13 @@ internal static partial class FMInstallAndPlay
 
     #region Private fields
 
-    private enum NewDarkArgument
+    private static readonly string[] _newDarkArguments = GetEnumeratedArray(new (int, string)[NewDarkArgumentCount]
     {
-        force_windowed,
-        new_mantle,
-        legacy_32bit_txtpal,
-        postprocess,
-        enable_subtitles,
-    }
-    private static readonly int _newDarkArgumentCount = Enum.GetValues<NewDarkArgument>().Length;
-
-    private static readonly string[] _newDarkArguments = RunFunc(static () =>
-    {
-        string[] array = new string[_newDarkArgumentCount];
-        array[(int)NewDarkArgument.force_windowed] = "force_windowed";
-        array[(int)NewDarkArgument.new_mantle] = "new_mantle";
-        array[(int)NewDarkArgument.legacy_32bit_txtpal] = "legacy_32bit_txtpal";
-        array[(int)NewDarkArgument.postprocess] = "postprocess";
-        array[(int)NewDarkArgument.enable_subtitles] = "enable_subtitles";
-
-        AssertR(array.All(static x => x != null), nameof(_newDarkArguments) + " is missing at least one item");
-
-        return array;
+        ((int)NewDarkArgument.force_windowed, "force_windowed"),
+        ((int)NewDarkArgument.new_mantle, "new_mantle"),
+        ((int)NewDarkArgument.legacy_32bit_txtpal, "legacy_32bit_txtpal"),
+        ((int)NewDarkArgument.postprocess, "postprocess"),
+        ((int)NewDarkArgument.enable_subtitles, "enable_subtitles"),
     });
 
     private enum InstallResultType
@@ -1508,7 +1493,16 @@ internal static partial class FMInstallAndPlay
     We're not going to try the palette fix for SS2 because I don't see any pal\ dirs in any SS2 FM I have
     so I'm just going to assume it's not supported to do the palette thing for SS2.
     */
-    private static bool FMRequiresPaletteFix(FanMission fm, bool checkForOldDark = true)
+    /// <summary>
+    /// Detects if the FM requires the fix for the issue of certain objects retaining their original palettes
+    /// in FMs that are meant to have all objects in monochrome or similar. The fix is to pass the "legacy_32bit_txtpal"
+    /// parameter to the game. This only applies to OldDark Thief 1 and Thief 2 FMs.
+    /// </summary>
+    /// <param name="fm"></param>
+    /// <param name="checkForOldDark">If you've already checked for OldDark, pass <see langword="false"/> to
+    /// suppress a second check. Otherwise, pass <see langword="true"/>. The FM palette fix is only required for OldDark FMs.</param>
+    /// <returns></returns>
+    private static bool FMRequiresPaletteFix(FanMission fm, bool checkForOldDark)
     {
         #region Local functions
 
