@@ -775,4 +775,54 @@ public static partial class Common
     }
 
     #endregion
+
+    /*
+    We want to be able to assign items to an enum-specified index in an array, while also still receiving a
+    compile-time error if the item count is not exactly as specified. This is the closest we can get short of
+    writing a custom analyzer. It incurs two array allocations instead of one (the one you pass in and the one
+    you get back), but the time cost is minimal (300µs first time, 0-to-a-rounding-error thereafter).
+    We also take the minor ergonomics hit of requiring the user to cast the enum values to int in the passed
+    array, to avoid having to generate a new function for every enum type (as Enum-constrained generic types
+    can't be cast to numeric types in any kind of simple or performant manner). But we had to do that before
+    anyway, so we're no worse off.
+    */
+
+    /// <summary>
+    /// Call the function like this:<br/>
+    /// <br/>
+    /// string[] enumeratedStringArray = GetEnumeratedArray(new (int, string)[5]<br/>
+    /// {<br/>
+    ///     ((int)SomeEnum.One, "First"),<br/>
+    ///     ((int)SomeEnum.Three, "Third"),<br/>
+    ///     ((int)SomeEnum.Two, "Second"),<br/>
+    ///     ((int)SomeEnum.Five, "Fifth"),<br/>
+    ///     ((int)SomeEnum.Four, "Fourth"),<br/>
+    /// });<br/>
+    /// <br/>
+    /// The resulting array, if printed, will be:<br/>
+    /// First<br/>
+    /// Second<br/>
+    /// Third<br/>
+    /// Fourth<br/>
+    /// Fifth<br/>
+    /// <br/>
+    /// The indices can be specified in any order, but the returned array will always have its items in enum-indexed
+    /// order. In this way, you will still get a compiler error if the item count doesn't match the specified count,
+    /// but without having to set the values in implicit order in the array initializer. This allows changing
+    /// the order of the enum fields without having to remember to change the order of the values in the array
+    /// initializer.
+    /// </summary>
+    /// <typeparam name="TValue"></typeparam>
+    /// <param name="inArray"></param>
+    /// <returns></returns>
+    public static TValue[] GetEnumeratedArray<TValue>((int, TValue)[] inArray)
+    {
+        TValue[] retArray = new TValue[inArray.Length];
+        for (int i = 0; i < inArray.Length; i++)
+        {
+            (int key, TValue value) = inArray[i];
+            retArray[key] = value;
+        }
+        return retArray;
+    }
 }

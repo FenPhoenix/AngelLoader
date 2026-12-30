@@ -68,13 +68,13 @@ internal static partial class FMInstallAndPlay
 
     #region Private fields
 
-    private static readonly string[] _newDarkArguments = GetEnumeratedArray(new (NewDarkArgument, string)[NewDarkArgumentCount]
+    private static readonly string[] _newDarkArguments = GetEnumeratedArray(new (int, string)[NewDarkArgumentCount]
     {
-        (NewDarkArgument.force_windowed, "force_windowed"),
-        (NewDarkArgument.new_mantle, "new_mantle"),
-        (NewDarkArgument.legacy_32bit_txtpal, "legacy_32bit_txtpal"),
-        (NewDarkArgument.postprocess, "postprocess"),
-        (NewDarkArgument.enable_subtitles, "enable_subtitles"),
+        ((int)NewDarkArgument.force_windowed, "force_windowed"),
+        ((int)NewDarkArgument.new_mantle, "new_mantle"),
+        ((int)NewDarkArgument.legacy_32bit_txtpal, "legacy_32bit_txtpal"),
+        ((int)NewDarkArgument.postprocess, "postprocess"),
+        ((int)NewDarkArgument.enable_subtitles, "enable_subtitles"),
     });
 
     private enum InstallResultType

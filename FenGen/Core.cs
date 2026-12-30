@@ -259,7 +259,6 @@ internal static class GenAttributes
 
     internal const string FenGenEnumCount = nameof(FenGenEnumCount);
     internal const string FenGenEnumNames = nameof(FenGenEnumNames);
-    internal const string FenGenEnumumeratedArray = nameof(FenGenEnumumeratedArray);
 
     internal const string FenGenEnumDataDestClass = nameof(FenGenEnumDataDestClass);
 

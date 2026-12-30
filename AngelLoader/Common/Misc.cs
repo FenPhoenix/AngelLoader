@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.Linq;
@@ -122,15 +121,15 @@ public static partial class Misc
     {
         internal static readonly string InitialSettings = "#initial_setup";
 
-        internal static readonly string[] SettingsPages = GetEnumeratedArray(new (SettingsTab, string)[SettingsTabCount]
+        internal static readonly string[] SettingsPages = GetEnumeratedArray(new (int, string)[SettingsTabCount]
         {
-            (SettingsTab.Paths, "#settings_paths_section"),
-            (SettingsTab.Appearance, "#settings_appearance_section"),
-            (SettingsTab.AudioFiles, "#settings_audio_files_section"),
-            (SettingsTab.Other, "#settings_other_section"),
-            (SettingsTab.ThiefBuddy, "#settings_thief_buddy_section"),
-            (SettingsTab.Update, "#settings_update_section"),
-            (SettingsTab.IOThreading, "#settings_io_threading_section"),
+            ((int)SettingsTab.Paths, "#settings_paths_section"),
+            ((int)SettingsTab.Appearance, "#settings_appearance_section"),
+            ((int)SettingsTab.AudioFiles, "#settings_audio_files_section"),
+            ((int)SettingsTab.Other, "#settings_other_section"),
+            ((int)SettingsTab.ThiefBuddy, "#settings_thief_buddy_section"),
+            ((int)SettingsTab.Update, "#settings_update_section"),
+            ((int)SettingsTab.IOThreading, "#settings_io_threading_section"),
         });
 
         internal static readonly string MainWindow = "#main_window";
@@ -138,15 +137,15 @@ public static partial class Misc
         internal static readonly string ColumnHeaderContextMenu = "#column_header_context_menu";
         internal static readonly string FMContextMenu = "#fm_context_menu";
 
-        private static readonly string[] FMTabs = GetEnumeratedArray(new (FMTab, string)[FMTabCount]
+        private static readonly string[] FMTabs = GetEnumeratedArray(new (int, string)[FMTabCount]
         {
-            (FMTab.Statistics, "#stats_tab"),
-            (FMTab.EditFM, "#edit_fm_tab"),
-            (FMTab.Comment, "#comment_tab"),
-            (FMTab.Tags, "#tags_tab"),
-            (FMTab.Patch, "#patch_tab"),
-            (FMTab.Mods, "#mods_tab"),
-            (FMTab.Screenshots, "#screenshots_tab"),
+            ((int)FMTab.Statistics, "#stats_tab"),
+            ((int)FMTab.EditFM, "#edit_fm_tab"),
+            ((int)FMTab.Comment, "#comment_tab"),
+            ((int)FMTab.Tags, "#tags_tab"),
+            ((int)FMTab.Patch, "#patch_tab"),
+            ((int)FMTab.Mods, "#mods_tab"),
+            ((int)FMTab.Screenshots, "#screenshots_tab"),
         });
 
         internal static string GetFMTab(FMTab fmTab) => FMTabs[(int)fmTab];
@@ -229,13 +228,13 @@ public static partial class Misc
         internal const string DateCustomSeparator3 = "";
         internal const string DateCustomFormat4 = "";
 
-        public static readonly string[] WebSearchUrls = GetEnumeratedArray(new (GameIndex, string)[SupportedGameCount]
+        public static readonly string[] WebSearchUrls = GetEnumeratedArray(new (int, string)[SupportedGameCount]
         {
-            (GameIndex.Thief1, "https://www.google.com/search?q=\"$TITLE$\" site:ttlg.com"),
-            (GameIndex.Thief2, "https://www.google.com/search?q=\"$TITLE$\" site:ttlg.com"),
-            (GameIndex.Thief3, "https://www.google.com/search?q=\"$TITLE$\" site:ttlg.com"),
-            (GameIndex.SS2,    "https://www.google.com/search?q=\"$TITLE$\" site:systemshock.org"),
-            (GameIndex.TDM,    "https://www.google.com/search?q=\"$TITLE$\" site:thedarkmod.com"),
+            ((int)GameIndex.Thief1, "https://www.google.com/search?q=\"$TITLE$\" site:ttlg.com"),
+            ((int)GameIndex.Thief2, "https://www.google.com/search?q=\"$TITLE$\" site:ttlg.com"),
+            ((int)GameIndex.Thief3, "https://www.google.com/search?q=\"$TITLE$\" site:ttlg.com"),
+            ((int)GameIndex.SS2,    "https://www.google.com/search?q=\"$TITLE$\" site:systemshock.org"),
+            ((int)GameIndex.TDM,    "https://www.google.com/search?q=\"$TITLE$\" site:thedarkmod.com"),
         });
 
         internal const uint DaysRecent = 15;
@@ -257,38 +256,38 @@ public static partial class Misc
     };
 
     // ReSharper disable once RedundantExplicitArraySize
-    public static readonly Func<string>[] FMTabTextLocalizedStrings = GetEnumeratedArray(new (FMTab, Func<string>)[FMTabCount]
+    public static readonly Func<string>[] FMTabTextLocalizedStrings = GetEnumeratedArray(new (int, Func<string>)[FMTabCount]
     {
-        (FMTab.Statistics,  static () => LText.StatisticsTab.TabText),
-        (FMTab.EditFM,      static () => LText.EditFMTab.TabText),
-        (FMTab.Comment,     static () => LText.CommentTab.TabText),
-        (FMTab.Tags,        static () => LText.TagsTab.TabText),
-        (FMTab.Patch,       static () => LText.PatchTab.TabText),
-        (FMTab.Mods,        static () => LText.ModsTab.TabText),
-        (FMTab.Screenshots, static () => LText.ScreenshotsTab.TabText),
+        ((int)FMTab.Statistics,  static () => LText.StatisticsTab.TabText),
+        ((int)FMTab.EditFM,      static () => LText.EditFMTab.TabText),
+        ((int)FMTab.Comment,     static () => LText.CommentTab.TabText),
+        ((int)FMTab.Tags,        static () => LText.TagsTab.TabText),
+        ((int)FMTab.Patch,       static () => LText.PatchTab.TabText),
+        ((int)FMTab.Mods,        static () => LText.ModsTab.TabText),
+        ((int)FMTab.Screenshots, static () => LText.ScreenshotsTab.TabText),
     });
 
     // ReSharper disable once RedundantExplicitArraySize
-    public static readonly Func<string>[] ColumnLocalizedStrings = GetEnumeratedArray(new (Column, Func<string>)[ColumnCount]
+    public static readonly Func<string>[] ColumnLocalizedStrings = GetEnumeratedArray(new (int, Func<string>)[ColumnCount]
     {
 #if DateAccTest
-        (Column.DateAccuracy, static () => "Date accuracy"),
+        ((int)Column.DateAccuracy, static () => "Date accuracy"),
 #endif
-        (Column.Game,         static () => LText.FMsList.GameColumn),
-        (Column.Installed,    static () => LText.FMsList.InstalledColumn),
-        (Column.MissionCount, static () => LText.FMsList.MissionCountColumn),
-        (Column.Title,        static () => LText.FMsList.TitleColumn),
-        (Column.Archive,      static () => LText.FMsList.ArchiveColumn),
-        (Column.Author,       static () => LText.FMsList.AuthorColumn),
-        (Column.Size,         static () => LText.FMsList.SizeColumn),
-        (Column.Rating,       static () => LText.FMsList.RatingColumn),
-        (Column.Finished,     static () => LText.FMsList.FinishedColumn),
-        (Column.ReleaseDate,  static () => LText.FMsList.ReleaseDateColumn),
-        (Column.LastPlayed,   static () => LText.FMsList.LastPlayedColumn),
-        (Column.DateAdded,    static () => LText.FMsList.DateAddedColumn),
-        (Column.PlayTime,     static () => LText.FMsList.PlayTimeColumn),
-        (Column.DisabledMods, static () => LText.FMsList.DisabledModsColumn),
-        (Column.Comment,      static () => LText.FMsList.CommentColumn),
+        ((int)Column.Game,         static () => LText.FMsList.GameColumn),
+        ((int)Column.Installed,    static () => LText.FMsList.InstalledColumn),
+        ((int)Column.MissionCount, static () => LText.FMsList.MissionCountColumn),
+        ((int)Column.Title,        static () => LText.FMsList.TitleColumn),
+        ((int)Column.Archive,      static () => LText.FMsList.ArchiveColumn),
+        ((int)Column.Author,       static () => LText.FMsList.AuthorColumn),
+        ((int)Column.Size,         static () => LText.FMsList.SizeColumn),
+        ((int)Column.Rating,       static () => LText.FMsList.RatingColumn),
+        ((int)Column.Finished,     static () => LText.FMsList.FinishedColumn),
+        ((int)Column.ReleaseDate,  static () => LText.FMsList.ReleaseDateColumn),
+        ((int)Column.LastPlayed,   static () => LText.FMsList.LastPlayedColumn),
+        ((int)Column.DateAdded,    static () => LText.FMsList.DateAddedColumn),
+        ((int)Column.PlayTime,     static () => LText.FMsList.PlayTimeColumn),
+        ((int)Column.DisabledMods, static () => LText.FMsList.DisabledModsColumn),
+        ((int)Column.Comment,      static () => LText.FMsList.CommentColumn),
     });
 
     // CustomResources is flags, so we can't do an enumerated array here. But we don't really need to, as these

@@ -897,13 +897,13 @@ public static class Images
         PerGameSizedImage ss2 = new(large: Shock2_21, small: Shock2_16);
         PerGameSizedImage tdm = new(large: TDM_21, small: TDM_16);
 
-        return GetEnumeratedArray(new (GameIndex, PerGameImage)[SupportedGameCount]
+        return GetEnumeratedArray(new (int, PerGameImage)[SupportedGameCount]
         {
-            (GameIndex.Thief1, new PerGameImage(t1Primary, t1Secondary)),
-            (GameIndex.Thief2, new PerGameImage(t2, t2)),
-            (GameIndex.Thief3, new PerGameImage(t3, t3)),
-            (GameIndex.SS2, new PerGameImage(ss2, ss2)),
-            (GameIndex.TDM, new PerGameImage(tdm, tdm)),
+            ((int)GameIndex.Thief1, new PerGameImage(t1Primary, t1Secondary)),
+            ((int)GameIndex.Thief2, new PerGameImage(t2, t2)),
+            ((int)GameIndex.Thief3, new PerGameImage(t3, t3)),
+            ((int)GameIndex.SS2, new PerGameImage(ss2, ss2)),
+            ((int)GameIndex.TDM, new PerGameImage(tdm, tdm)),
         });
         // @GENGAMES (Images.InitPerGameImageGetters()) - End
     });

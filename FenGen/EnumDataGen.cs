@@ -23,7 +23,6 @@ internal static class EnumDataGen
         internal bool GenerateCount;
         internal int CountPlusOrMinus;
         internal bool GenerateNames;
-        internal bool GenerateEnumeratedArrayMethod;
 
         public EnumData(string name) => Name = name;
     }
@@ -43,8 +42,7 @@ internal static class EnumDataGen
                 tree,
                 SyntaxKind.EnumDeclaration,
                 GenAttributes.FenGenEnumCount,
-                GenAttributes.FenGenEnumNames,
-                GenAttributes.FenGenEnumumeratedArray);
+                GenAttributes.FenGenEnumNames);
 
             foreach (AttrMarkedItem attrMarkedItem in attrMarkedItems)
             {
@@ -73,10 +71,6 @@ internal static class EnumDataGen
                     else if (GetAttributeName(attr.Name.ToString(), GenAttributes.FenGenEnumNames))
                     {
                         enumData.GenerateNames = true;
-                    }
-                    else if (GetAttributeName(attr.Name.ToString(), GenAttributes.FenGenEnumumeratedArray))
-                    {
-                        enumData.GenerateEnumeratedArrayMethod = true;
                     }
                 }
 
@@ -114,42 +108,8 @@ internal static class EnumDataGen
             }
         }
 
-        w.WL();
-        w.WL("// We want to be able to assign items to an enum-specified index in an array, while also still receiving a");
-        w.WL("// compile-time error if the item count is not exactly as specified. This is the closest we can get short of");
-        w.WL("// writing a custom analyzer. It incurs two array allocations instead of one (the one you pass in and the one");
-        w.WL("// you get back), but the time cost is minimal (300µs first time, 0-to-a-rounding-error thereafter).");
-        w.WL();
-        w.WL("// All enums are cast to int because that's the largest type that can be an array index, so no need to go");
-        w.WL("// larger.");
-
-        WriteEnumeratedArrayMethod(w, Cache.GamesEnum.GameIndexName);
-
-        foreach (var enumData in enumDataList)
-        {
-            if (enumData.GenerateEnumeratedArrayMethod)
-            {
-                WriteEnumeratedArrayMethod(w, enumData.Name);
-            }
-        }
-
         w.CloseClassAndNamespace();
 
         File.WriteAllText(destFile, w.ToString());
-    }
-
-    internal static void WriteEnumeratedArrayMethod(CodeWriters.IndentingWriter w, string enumName)
-    {
-        w.WL();
-        w.WL("internal static TValue[] GetEnumeratedArray<TValue>((" + enumName + ", TValue)[] inArray)");
-        w.WL("{");
-        w.WL("TValue[] retArray = new TValue[inArray.Length];");
-        w.WL("for (int i = 0; i < inArray.Length; i++)");
-        w.WL("{");
-        w.WL("(" + enumName + " key, TValue value) = inArray[i];");
-        w.WL("retArray[(int)key] = value;");
-        w.WL("}");
-        w.WL("return retArray;");
-        w.WL("}");
     }
 }

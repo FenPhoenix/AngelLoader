@@ -242,15 +242,15 @@ internal sealed partial class SettingsForm : DarkFormBase, IEventDisabler
 
         OutConfig = new ConfigData();
 
-        PageControls = GetEnumeratedArray(new (SettingsTab, PageButtonAndPage)[SettingsTabCount]
+        PageControls = GetEnumeratedArray(new (int, PageButtonAndPage)[SettingsTabCount]
         {
-            (SettingsTab.Paths, CreateButtonAndPage(SettingsTab.Paths, out PathsPage)),
-            (SettingsTab.Appearance, CreateButtonAndPage(SettingsTab.Appearance, out AppearancePage)),
-            (SettingsTab.AudioFiles, CreateButtonAndPage(SettingsTab.AudioFiles, out AudioFilesPage)),
-            (SettingsTab.Other, CreateButtonAndPage(SettingsTab.Other, out OtherPage)),
-            (SettingsTab.ThiefBuddy, CreateButtonAndPage(SettingsTab.ThiefBuddy, out ThiefBuddyPage)),
-            (SettingsTab.Update, CreateButtonAndPage(SettingsTab.Update, out UpdatePage)),
-            (SettingsTab.IOThreading, CreateButtonAndPage(SettingsTab.IOThreading, out IOThreadingPage)),
+            ((int)SettingsTab.Paths, CreateButtonAndPage(SettingsTab.Paths, out PathsPage)),
+            ((int)SettingsTab.Appearance, CreateButtonAndPage(SettingsTab.Appearance, out AppearancePage)),
+            ((int)SettingsTab.AudioFiles, CreateButtonAndPage(SettingsTab.AudioFiles, out AudioFilesPage)),
+            ((int)SettingsTab.Other, CreateButtonAndPage(SettingsTab.Other, out OtherPage)),
+            ((int)SettingsTab.ThiefBuddy, CreateButtonAndPage(SettingsTab.ThiefBuddy, out ThiefBuddyPage)),
+            ((int)SettingsTab.Update, CreateButtonAndPage(SettingsTab.Update, out UpdatePage)),
+            ((int)SettingsTab.IOThreading, CreateButtonAndPage(SettingsTab.IOThreading, out IOThreadingPage)),
         });
 
         LangGroupBox = AppearancePage.LanguageGroupBox;
