@@ -1,7 +1,6 @@
 ﻿using System;
 using System.ComponentModel;
 using System.Drawing;
-using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using AngelLoader.DataClasses;
 using AngelLoader.Forms.WinFormsNative;
@@ -443,8 +442,8 @@ public class DarkComboBox : ComboBox, IDarkable, IUpdateRegion
     [PublicAPI]
     public void DoAutoSize(int rightPadding = 0)
     {
-        COMBOBOXINFO cbInfo = new() { cbSize = _comboboxInfoSize };
-        GetComboBoxInfo(Handle, ref cbInfo);
+        Native.COMBOBOXINFO cbInfo = new() { cbSize = Native.ComboboxInfoSize };
+        Native.GetComboBoxInfo(Handle, ref cbInfo);
         Size = Size with { Width = cbInfo.rcButton.Width + GetLongestItemTextWidth() + rightPadding };
     }
 
@@ -459,29 +458,11 @@ public class DarkComboBox : ComboBox, IDarkable, IUpdateRegion
         }
         foreach (DarkComboBox comboBox in comboBoxes)
         {
-            COMBOBOXINFO cbInfo = new() { cbSize = _comboboxInfoSize };
-            GetComboBoxInfo(comboBox.Handle, ref cbInfo);
+            Native.COMBOBOXINFO cbInfo = new() { cbSize = Native.ComboboxInfoSize };
+            Native.GetComboBoxInfo(comboBox.Handle, ref cbInfo);
             comboBox.Size = comboBox.Size with { Width = cbInfo.rcButton.Width + finalWidth + rightPadding };
         }
     }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct COMBOBOXINFO
-    {
-        internal int cbSize;
-        internal Native.RECT rcItem;
-        internal Native.RECT rcButton;
-        internal int stateButton;
-        internal nint hwndCombo;
-        internal nint hwndItem;
-        internal nint hwndList;
-    }
-
-    private static readonly int _comboboxInfoSize = Marshal.SizeOf<COMBOBOXINFO>();
-
-    [DllImport("user32.dll", ExactSpelling = true, SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool GetComboBoxInfo(nint hwnd, [In, Out] ref COMBOBOXINFO cbInfo);
 
     #endregion
 }

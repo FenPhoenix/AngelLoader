@@ -224,6 +224,8 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
 
     #endregion
 
+    internal Font GetDefaultCellStyleFontOrFallback => DefaultCellStyle.Font ?? Font;
+
     #region Get FM / FM data
 
     /// <summary>
@@ -900,6 +902,8 @@ public sealed partial class DataGridViewCustom : DataGridView, IDarkable
     {
         bool fmShouldBePinned = fm.Pinned && !_owner.GetShowUnavailableFMsFilter();
         if (!fmShouldBePinned) return;
+        if (e.CellStyle == null) return;
+        if (e.Graphics == null) return;
 
         if ((this.Columns[(int)Column.Title].Visible &&
              e.ColumnIndex == (int)Column.Title) ||

@@ -95,7 +95,7 @@ internal static class Native
         public int y;
     }
 
-    #region Cursor
+    #region Cursor position
 
     private static readonly HandleRef NullHandleRef = new(null, IntPtr.Zero);
 
@@ -311,6 +311,28 @@ internal static class Native
     internal const int AURL_ENABLEEMAILADDR = 2;
 
     #endregion
+
+    #endregion
+
+    #region ComboBox
+
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct COMBOBOXINFO
+    {
+        internal int cbSize;
+        internal RECT rcItem;
+        internal RECT rcButton;
+        internal int stateButton;
+        internal nint hwndCombo;
+        internal nint hwndItem;
+        internal nint hwndList;
+    }
+
+    internal static readonly int ComboboxInfoSize = Marshal.SizeOf<COMBOBOXINFO>();
+
+    [DllImport("user32.dll", ExactSpelling = true, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool GetComboBoxInfo(nint hwnd, [In, Out] ref COMBOBOXINFO cbInfo);
 
     #endregion
 
@@ -1082,7 +1104,7 @@ internal static class Native
 
     #endregion
 
-    #region Cursor
+    #region Cursor icon
 
     [PublicAPI]
     internal struct ICONINFO
