@@ -59,8 +59,10 @@ internal static partial class Native
     internal struct LOGBRUSH
     {
         public uint lbStyle;
-        public UInt32 lbColor;
+        public uint lbColor;
         public HatchStyle lbHatch;
+
+        public static readonly int Size = Marshal.SizeOf<LOGBRUSH>();
     }
 
     [DllImport("gdi32.dll")]
@@ -154,6 +156,9 @@ internal static partial class Native
         internal int iSysIconIndex;
         internal int iIcon;
         internal fixed char szPath[MAX_PATH];
+
+        private static readonly uint _size = (uint)Marshal.SizeOf<SHSTOCKICONINFO>();
+        public SHSTOCKICONINFO() => cbSize = _size;
     }
 
     [LibraryImport("Shell32.dll", SetLastError = false)]
@@ -210,6 +215,24 @@ internal static partial class Native
         internal nint pfnScroll;
         internal nint fFlags2;
         internal nint lParam;
+
+        private static readonly int _size = Marshal.SizeOf<READERMODEINFO>();
+        public READERMODEINFO(
+            nint hwnd,
+            ReaderModeFlags fFlags,
+            nint prc,
+            nint pfnScroll,
+            nint fFlags2,
+            nint lParam)
+        {
+            cbSize = _size;
+            this.hwnd = hwnd;
+            this.fFlags = fFlags;
+            this.prc = prc;
+            this.pfnScroll = pfnScroll;
+            this.fFlags2 = fFlags2;
+            this.lParam = lParam;
+        }
     }
 
     [LibraryImport("comctl32.dll", EntryPoint = "#383", SetLastError = true)]
@@ -282,9 +305,10 @@ internal static partial class Native
         internal nint hwndCombo;
         internal nint hwndItem;
         internal nint hwndList;
-    }
 
-    internal static readonly int ComboboxInfoSize = Marshal.SizeOf<COMBOBOXINFO>();
+        private static readonly int _size = Marshal.SizeOf<COMBOBOXINFO>();
+        public COMBOBOXINFO() => cbSize = _size;
+    }
 
     [LibraryImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
@@ -517,6 +541,9 @@ internal static partial class Native
         internal uint nPage;
         internal int nPos;
         internal int nTrackPos;
+
+        private static readonly uint _size = (uint)Marshal.SizeOf<SCROLLINFO>();
+        public SCROLLINFO() => cbSize = _size;
     }
 
     [PublicAPI]
@@ -545,6 +572,9 @@ internal static partial class Native
         /// An array of DWORD elements. Each element indicates the state of a scroll bar component.
         /// </summary>
         internal fixed int rgstate[6];
+
+        private static readonly int _size = Marshal.SizeOf<SCROLLBARINFO>();
+        public SCROLLBARINFO() => cbSize = _size;
     }
 
     [Flags]
@@ -675,6 +705,9 @@ internal static partial class Native
         internal nint hwndEdit;
         internal nint hwndUD;
         internal nint hwndDropDown;
+
+        private static readonly int _size = Marshal.SizeOf<DATETIMEPICKERINFO>();
+        public DATETIMEPICKERINFO() => cbSize = _size;
     }
 
     #endregion
@@ -905,18 +938,11 @@ internal static partial class Native
         /// </summary>
         internal readonly RECT NormalPosition;
 
+        private static readonly uint _size = (uint)Marshal.SizeOf<WINDOWPLACEMENT>();
         /// <summary>
         /// Gets the default (empty) value.
         /// </summary>
-        internal static WINDOWPLACEMENT Default
-        {
-            get
-            {
-                WINDOWPLACEMENT result = new();
-                result.Length = (uint)Marshal.SizeOf(result);
-                return result;
-            }
-        }
+        internal static WINDOWPLACEMENT Default => new() { Length = _size };
     }
 
     [LibraryImport("user32.dll", SetLastError = true)]
@@ -990,6 +1016,9 @@ internal static partial class Native
         internal LOGFONTW lfStatusFont;
         internal LOGFONTW lfMessageFont;
         internal int iPaddedBorderWidth;
+
+        private static readonly int _size = Marshal.SizeOf<NONCLIENTMETRICSW>();
+        public NONCLIENTMETRICSW() => cbSize = _size;
     }
 
     [LibraryImport("user32.dll")]
@@ -1008,11 +1037,10 @@ internal static partial class Native
 
     public static NONCLIENTMETRICSW GetNonClientMetrics()
     {
-        NONCLIENTMETRICSW metrics = new() { cbSize = Marshal.SizeOf<NONCLIENTMETRICSW>() };
+        NONCLIENTMETRICSW metrics = new();
         SystemParametersInfoW(SPI_GETNONCLIENTMETRICS, 0, ref metrics, 0);
         return metrics;
     }
-
 
     [Flags]
     private enum HIGHCONTRASTW_FLAGS : uint

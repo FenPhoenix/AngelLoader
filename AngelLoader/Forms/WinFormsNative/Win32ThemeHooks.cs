@@ -515,10 +515,10 @@ internal static class Win32ThemeHooks
             Control? c = Control.FromHandle(wnd);
             if (c is DateTimePicker dtp)
             {
-                nint logBrushPtr = Marshal.AllocHGlobal(Marshal.SizeOf<Native.LOGBRUSH>());
+                nint logBrushPtr = Marshal.AllocHGlobal(Native.LOGBRUSH.Size);
                 try
                 {
-                    Native.GetObject(hbr, Marshal.SizeOf<Native.LOGBRUSH>(), logBrushPtr);
+                    Native.GetObject(hbr, Native.LOGBRUSH.Size, logBrushPtr);
                     Native.LOGBRUSH logBrush = Marshal.PtrToStructure<Native.LOGBRUSH>(logBrushPtr);
                     Color color = ColorTranslator.FromWin32((int)logBrush.lbColor);
                     nint brush;
@@ -1126,7 +1126,7 @@ internal static class Win32ThemeHooks
 
     private static bool PointIsOnScrollBarTrackArea(ScrollBar scrollBar, int x, int y)
     {
-        Native.SCROLLBARINFO sbi = new() { cbSize = Marshal.SizeOf<Native.SCROLLBARINFO>() };
+        Native.SCROLLBARINFO sbi = new();
         Native.GetScrollBarInfo(scrollBar.Handle, Native.OBJID_CLIENT, ref sbi);
 
         Rectangle thumbRect;

@@ -12,7 +12,6 @@ internal sealed partial class RichTextBoxCustom
     private void InitWorkarounds()
     {
         // Make sure this is valid right from the start
-        _scrollInfo.cbSize = (uint)Marshal.SizeOf(_scrollInfo);
         _scrollInfo.fMask = (uint)Native.ScrollInfoMask.SIF_ALL;
 
         _autoScrollTimer.Tick += AutoScrollTimer_Tick;
@@ -74,15 +73,16 @@ internal sealed partial class RichTextBoxCustom
 
     #region Better vertical scrolling - original contribution by Xanfre
 
-    private Native.SCROLLINFO _scrollInfo;
+    private Native.SCROLLINFO _scrollInfo = new();
     private int _wheelAccum;
 
     private void ResetScrollInfo()
     {
-        Native.SCROLLINFO si = new();
-        si.cbSize = (uint)Marshal.SizeOf(si);
-        si.fMask = (uint)Native.ScrollInfoMask.SIF_ALL;
-        si.nPos = 0;
+        Native.SCROLLINFO si = new()
+        {
+            fMask = (uint)Native.ScrollInfoMask.SIF_ALL,
+            nPos = 0
+        };
         _scrollInfo = si;
         ControlUtils.RepositionScroll(Handle, si, Native.SB_VERT);
     }
@@ -210,17 +210,14 @@ internal sealed partial class RichTextBoxCustom
         {
             Marshal.StructureToPtr(scrollBounds, rectPtr, true);
 
-            Native.READERMODEINFO readerInfo = new()
-            {
-                hwnd = Handle,
-                fFlags = Native.ReaderModeFlags.VerticalOnly,
-                prc = rectPtr,
-                lParam = 0,
-                fFlags2 = Marshal.GetFunctionPointerForDelegate<Native.TranslateDispatchCallbackDelegate>(TranslateDispatchCallback),
-                pfnScroll = Marshal.GetFunctionPointerForDelegate<Native.ReaderScrollCallbackDelegate>(ReaderScrollCallback),
-            };
-
-            readerInfo.cbSize = Marshal.SizeOf(readerInfo);
+            Native.READERMODEINFO readerInfo = new(
+                hwnd: Handle,
+                fFlags: Native.ReaderModeFlags.VerticalOnly,
+                prc: rectPtr,
+                lParam: 0,
+                fFlags2: Marshal.GetFunctionPointerForDelegate<Native.TranslateDispatchCallbackDelegate>(TranslateDispatchCallback),
+                pfnScroll: Marshal.GetFunctionPointerForDelegate<Native.ReaderScrollCallbackDelegate>(ReaderScrollCallback)
+            );
 
             Native.DoReaderMode(ref readerInfo);
         }

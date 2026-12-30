@@ -1,7 +1,6 @@
 ﻿using System;
 using System.ComponentModel;
 using System.Drawing;
-using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using AngelLoader.DataClasses;
 using AngelLoader.Forms.WinFormsNative;
@@ -450,7 +449,7 @@ public class DarkListBox : ListView, IDarkable, IUpdateRegion
 
     private unsafe bool VerticalScrollBarVisible()
     {
-        Native.SCROLLBARINFO sbi_v = new() { cbSize = Marshal.SizeOf(typeof(Native.SCROLLBARINFO)) };
+        Native.SCROLLBARINFO sbi_v = new();
         int result_v = Native.GetScrollBarInfo(Handle, Native.OBJID_VSCROLL, ref sbi_v);
 
         return result_v != 0 &&
