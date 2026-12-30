@@ -425,7 +425,7 @@ public sealed class EditFMTabPage : Lazy_TabsBase
         else
         {
             string backingItem = _page.EditFMLanguageComboBox.SelectedBackingItem();
-            return LangStringsToEnums.TryGetValue(backingItem, out Language language) ? language : Language.Default;
+            return LangStringsToEnums.GetValueOrDefault(backingItem, Language.Default);
         }
     }
 

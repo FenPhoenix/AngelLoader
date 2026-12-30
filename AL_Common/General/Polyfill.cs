@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -172,5 +173,12 @@ public static partial class Common
     extension(Math)
     {
         public static double Cbrt(double d) => Math.Pow(d, 1f / 3f);
+    }
+
+    extension<TKey, TValue>(IReadOnlyDictionary<TKey, TValue> dictionary)
+    {
+        public TValue? GetValueOrDefault(TKey key) => dictionary.GetValueOrDefault(key, default!);
+
+        public TValue GetValueOrDefault(TKey key, TValue defaultValue) => dictionary.TryGetValue(key, out TValue? value) ? value : defaultValue;
     }
 }
