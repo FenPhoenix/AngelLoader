@@ -1,8 +1,6 @@
 #define FenGen_EnumDataDest
 
-using AngelLoader.DataClasses;
 using static AL_Common.FenGenAttributes;
-using static AngelLoader.GameSupport;
 
 namespace AngelLoader;
 

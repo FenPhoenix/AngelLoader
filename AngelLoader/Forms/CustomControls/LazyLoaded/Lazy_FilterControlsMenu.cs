@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Linq;
-using System.Windows.Forms;
 using AngelLoader.DataClasses;
 using JetBrains.Annotations;
 using static AngelLoader.Global;
@@ -57,8 +56,7 @@ internal sealed class Lazy_FilterControlsMenu : IDarkable
         if (_constructed) return;
 
         _menu = new DarkContextMenu(_owner);
-        _menu.Items.AddRange(new ToolStripItem[]
-        {
+        _menu.Items.AddRange(
             TitleMenuItem = new ToolStripMenuItemCustom { Tag = HideableFilterControls.Title },
             AuthorMenuItem = new ToolStripMenuItemCustom { Tag = HideableFilterControls.Author },
             ReleaseDateMenuItem = new ToolStripMenuItemCustom { Tag = HideableFilterControls.ReleaseDate },
@@ -68,8 +66,8 @@ internal sealed class Lazy_FilterControlsMenu : IDarkable
             RatingMenuItem = new ToolStripMenuItemCustom { Tag = HideableFilterControls.Rating },
             ShowUnsupportedMenuItem = new ToolStripMenuItemCustom { Tag = HideableFilterControls.ShowUnsupported },
             ShowUnavailableFMsMenuItem = new ToolStripMenuItemCustom { Tag = HideableFilterControls.ShowUnavailable },
-            ShowRecentAtTopMenuItem = new ToolStripMenuItemCustom { Tag = HideableFilterControls.ShowRecentAtTop },
-        });
+            ShowRecentAtTopMenuItem = new ToolStripMenuItemCustom { Tag = HideableFilterControls.ShowRecentAtTop }
+        );
 
         for (int i = 0; i < _menu.Items.Count; i++)
         {
