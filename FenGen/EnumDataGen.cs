@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -82,6 +83,10 @@ internal static class EnumDataGen
                 ret.Add(enumData);
             }
         }
+
+        // Write in a deterministic order to prevent spurious changes in the generated code if it happens to get
+        // the source enums in a different order.
+        ret = ret.OrderBy(x => x.Name).ToList();
 
         return ret;
     }
