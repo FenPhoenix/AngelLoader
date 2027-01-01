@@ -56,6 +56,9 @@ internal static partial class Native
         internal int iSysIconIndex;
         internal int iIcon;
         internal fixed char szPath[MAX_PATH];
+
+        private static readonly uint _size = (uint)Marshal.SizeOf<SHSTOCKICONINFO>();
+        public SHSTOCKICONINFO() => cbSize = _size;
     }
 
     [LibraryImport("Shell32.dll", SetLastError = false)]
